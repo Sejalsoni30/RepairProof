@@ -16,7 +16,7 @@ interface BaseFieldProps {
 }
 
 const inputBaseClasses =
-  'w-full rounded-xl border bg-[var(--surface-input)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors disabled:cursor-not-allowed disabled:bg-[var(--surface-secondary)] disabled:text-[var(--text-muted)]'
+  'w-full rounded-xl border bg-(--surface-input) text-sm text-(--text-primary) placeholder:text-(--text-muted) transition-colors disabled:cursor-not-allowed disabled:bg-(--surface-secondary) disabled:text-(--text-muted)'
 
 export const TextField = forwardRef<
   HTMLInputElement,
@@ -26,9 +26,9 @@ export const TextField = forwardRef<
   return (
     <div className="space-y-1.5">
       {label && (
-        <label htmlFor={fieldId} className="block text-sm font-semibold text-[var(--text-primary)]">
+        <label htmlFor={fieldId} className="block text-sm font-semibold text-(--text-primary)">
           {label}
-          {required && <span className="ml-1 text-[var(--primary-ink)]">*</span>}
+          {required && <span className="ml-1 text-(--primary-ink)">*</span>}
         </label>
       )}
       <input
@@ -38,14 +38,14 @@ export const TextField = forwardRef<
           'min-h-11 px-3.5 py-2.5',
           inputBaseClasses,
           error
-            ? 'border-[var(--danger)] focus:border-[var(--danger)]'
-            : 'border-[var(--border)] hover:border-[var(--border-hover)] focus:border-[var(--primary)]',
+            ? 'border-(--danger) focus:border-(--danger)'
+            : 'border-(--border) hover:border-(--border-hover) focus:border-(--primary)',
           className,
         )}
         {...props}
       />
-      {helper && !error && <p className="text-xs leading-relaxed text-[var(--text-muted)]">{helper}</p>}
-      {error && <p className="text-xs font-medium text-[var(--danger)]">{error}</p>}
+      {helper && !error && <p className="text-xs leading-relaxed text-(--text-muted)">{helper}</p>}
+      {error && <p className="text-xs font-medium text-(--danger)">{error}</p>}
     </div>
   )
 })
@@ -58,9 +58,9 @@ export const TextAreaField = forwardRef<
   return (
     <div className="space-y-1.5">
       {label && (
-        <label htmlFor={fieldId} className="block text-sm font-semibold text-[var(--text-primary)]">
+        <label htmlFor={fieldId} className="block text-sm font-semibold text-(--text-primary)">
           {label}
-          {required && <span className="ml-1 text-[var(--primary-ink)]">*</span>}
+          {required && <span className="ml-1 text-(--primary-ink)">*</span>}
         </label>
       )}
       <textarea
@@ -71,14 +71,14 @@ export const TextAreaField = forwardRef<
           'resize-y px-3.5 py-2.5 leading-relaxed',
           inputBaseClasses,
           error
-            ? 'border-[var(--danger)] focus:border-[var(--danger)]'
-            : 'border-[var(--border)] hover:border-[var(--border-hover)] focus:border-[var(--primary)]',
+            ? 'border-(--danger) focus:border-(--danger)'
+            : 'border-(--border) hover:border-(--border-hover) focus:border-(--primary)',
           className,
         )}
         {...props}
       />
-      {helper && !error && <p className="text-xs leading-relaxed text-[var(--text-muted)]">{helper}</p>}
-      {error && <p className="text-xs font-medium text-[var(--danger)]">{error}</p>}
+      {helper && !error && <p className="text-xs leading-relaxed text-(--text-muted)">{helper}</p>}
+      {error && <p className="text-xs font-medium text-(--danger)">{error}</p>}
     </div>
   )
 })
@@ -91,9 +91,9 @@ export const SelectField = forwardRef<
   return (
     <div className="space-y-1.5">
       {label && (
-        <label htmlFor={fieldId} className="block text-sm font-semibold text-[var(--text-primary)]">
+        <label htmlFor={fieldId} className="block text-sm font-semibold text-(--text-primary)">
           {label}
-          {required && <span className="ml-1 text-[var(--primary-ink)]">*</span>}
+          {required && <span className="ml-1 text-(--primary-ink)">*</span>}
         </label>
       )}
       <div className="relative">
@@ -104,18 +104,18 @@ export const SelectField = forwardRef<
             'min-h-11 cursor-pointer appearance-none py-2.5 pr-10 pl-3.5',
             inputBaseClasses,
             error
-              ? 'border-[var(--danger)] focus:border-[var(--danger)]'
-              : 'border-[var(--border)] hover:border-[var(--border-strong)] focus:border-[var(--primary)]',
+              ? 'border-(--danger) focus:border-(--danger)'
+              : 'border-(--border) hover:border-(--border-strong) focus:border-(--primary)',
             className,
           )}
           {...props}
         >
           {children}
         </select>
-        <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+        <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-(--text-muted)" />
       </div>
-      {helper && !error && <p className="text-xs leading-relaxed text-[var(--text-muted)]">{helper}</p>}
-      {error && <p className="text-xs font-medium text-[var(--danger)]">{error}</p>}
+      {helper && !error && <p className="text-xs leading-relaxed text-(--text-muted)">{helper}</p>}
+      {error && <p className="text-xs font-medium text-(--danger)">{error}</p>}
     </div>
   )
 })

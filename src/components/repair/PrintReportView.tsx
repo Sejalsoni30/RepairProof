@@ -17,9 +17,9 @@ export function PrintReportView({ record, photoPreviews, videoAttachments = [] }
   const photoEntries = Object.entries(photoPreviews)
 
   return (
-    <div className="print-only mx-auto max-w-[210mm] bg-white p-2 text-[#111827]">
+    <div className="print-only mx-auto max-w-[210mm] bg-white p-2 text-charcoal">
       {/* Header */}
-      <div className="flex items-start justify-between rounded-xl bg-[#111827] p-5 text-white">
+      <div className="flex items-start justify-between rounded-xl bg-charcoal p-5 text-white">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight">RepairProof</h1>
           <p className="mt-0.5 text-xs text-gray-300">{t.brand.tagline}</p>
@@ -58,7 +58,7 @@ export function PrintReportView({ record, photoPreviews, videoAttachments = [] }
 
       {/* Device Info */}
       <section className="print-avoid-break mt-4">
-        <h2 className="mb-1.5 border-b border-gray-300 pb-1 text-xs font-bold text-[#111827] uppercase">
+        <h2 className="mb-1.5 border-b border-gray-300 pb-1 text-xs font-bold text-charcoal uppercase">
           1. {t.wizard.review.deviceSummary}
         </h2>
         <div className="grid grid-cols-3 gap-2 text-xs">
@@ -91,12 +91,12 @@ export function PrintReportView({ record, photoPreviews, videoAttachments = [] }
 
       {/* Hardware Table */}
       <section className="mt-4">
-        <h2 className="mb-1.5 border-b border-gray-300 pb-1 text-xs font-bold text-[#111827] uppercase">
+        <h2 className="mb-1.5 border-b border-gray-300 pb-1 text-xs font-bold text-charcoal uppercase">
           2. {t.detail.beforeSectionTitle} {hasAfter ? `/ ${t.detail.comparisonSectionTitle}` : ''}
         </h2>
         <table className="w-full border-collapse text-[11px]">
           <thead>
-            <tr className="bg-[#F8FAFC] text-left text-[#111827]">
+            <tr className="bg-soft-white text-left text-charcoal">
               <th className="border border-slate-300 px-2 py-1">{t.after.colCheck}</th>
               <th className="border border-slate-300 px-2 py-1">{t.after.colBefore}</th>
               {hasAfter && <th className="border border-slate-300 px-2 py-1">{t.after.colAfter}</th>}
@@ -142,7 +142,7 @@ export function PrintReportView({ record, photoPreviews, videoAttachments = [] }
       {/* Damage & Repair Details */}
       <section className="print-avoid-break mt-4 grid grid-cols-2 gap-4 text-[11px]">
         <div>
-          <h2 className="mb-1.5 border-b border-gray-300 pb-1 text-xs font-bold text-[#111827] uppercase">
+          <h2 className="mb-1.5 border-b border-gray-300 pb-1 text-xs font-bold text-charcoal uppercase">
             3. {t.detail.damageSectionTitle}
           </h2>
           <ul className="space-y-1">
@@ -189,7 +189,7 @@ export function PrintReportView({ record, photoPreviews, videoAttachments = [] }
           </ul>
         </div>
         <div>
-          <h2 className="mb-1.5 border-b border-gray-300 pb-1 text-xs font-bold text-[#111827] uppercase">
+          <h2 className="mb-1.5 border-b border-gray-300 pb-1 text-xs font-bold text-charcoal uppercase">
             4. {t.detail.repairSectionTitle}
           </h2>
           <ul className="space-y-1">
@@ -253,7 +253,7 @@ export function PrintReportView({ record, photoPreviews, videoAttachments = [] }
       {/* Photos & Video Evidence */}
       {(photoEntries.length > 0 || videoAttachments.length > 0) && (
         <section className="print-avoid-break mt-4">
-          <h2 className="mb-1.5 border-b border-gray-300 pb-1 text-xs font-bold text-[#111827] uppercase">
+          <h2 className="mb-1.5 border-b border-gray-300 pb-1 text-xs font-bold text-charcoal uppercase">
             {t.detail.photosTitle}
           </h2>
           {photoEntries.length > 0 && (
@@ -283,7 +283,7 @@ export function PrintReportView({ record, photoPreviews, videoAttachments = [] }
 
       {/* Dual Signatures */}
       <section className="print-avoid-break mt-4">
-        <h2 className="mb-1.5 border-b border-gray-300 pb-1 text-xs font-bold text-[#111827] uppercase">
+        <h2 className="mb-1.5 border-b border-gray-300 pb-1 text-xs font-bold text-charcoal uppercase">
           5. {t.detail.signaturesTitle}
         </h2>
         <div className="grid grid-cols-2 gap-4 text-[11px]">
@@ -380,7 +380,7 @@ export function PrintReportView({ record, photoPreviews, videoAttachments = [] }
 
       {record.feedback && (
         <section className="print-avoid-break mt-3 rounded border border-slate-300 p-2.5 text-[11px]">
-          <p className="font-bold text-[#111827]">
+          <p className="font-bold text-charcoal">
             Customer Feedback: {record.feedback.rating} / 5 ({formatDateTime(record.feedback.submittedAt, lang)})
           </p>
           {record.feedback.comment && <p className="mt-1 text-slate-700">{record.feedback.comment}</p>}

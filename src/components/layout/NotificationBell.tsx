@@ -185,8 +185,8 @@ export function NotificationBell() {
         onClick={() => setOpen((v) => !v)}
         className={cn(
           'relative inline-flex h-8.5 w-8.5 cursor-pointer items-center justify-center rounded-lg border transition-all',
-          'border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)]',
-          'hover:border-[var(--border-hover)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary-ink-hover)]',
+          'border-(--border) bg-(--surface) text-(--text-primary)',
+          'hover:border-(--border-hover) hover:bg-(--primary-soft) hover:text-(--primary-ink-hover)',
         )}
         aria-haspopup="menu"
         aria-expanded={open}
@@ -195,7 +195,7 @@ export function NotificationBell() {
       >
         <Bell className="h-4 w-4" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--primary)] px-1 text-[10px] font-extrabold text-white">
+          <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-(--primary) px-1 text-[10px] font-extrabold text-white">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -208,15 +208,15 @@ export function NotificationBell() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.97 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 z-50 mt-2 flex max-h-[75dvh] w-80 max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-elevated)] sm:w-96"
+            className="absolute right-0 z-50 mt-2 flex max-h-[75dvh] w-80 max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-2xl border border-(--border) bg-(--surface) shadow-(--shadow-elevated) sm:w-96"
             role="menu"
           >
-            <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
+            <div className="flex items-center justify-between border-b border-(--border) px-4 py-3">
               <div>
-                <p className="text-xs font-extrabold tracking-wider text-[var(--text-primary)] uppercase">
+                <p className="text-xs font-extrabold tracking-wider text-(--text-primary) uppercase">
                   {lang === 'hi' ? 'सूचना केंद्र' : 'Notifications'}
                 </p>
-                <p className="text-[11px] text-[var(--text-muted)]">
+                <p className="text-[11px] text-(--text-muted)">
                   {unreadCount > 0
                     ? `${unreadCount} unread updates`
                     : lang === 'hi'
@@ -228,7 +228,7 @@ export function NotificationBell() {
                 <button
                   type="button"
                   onClick={markAllRead}
-                  className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-[var(--primary-ink)] hover:text-[var(--primary-ink-hover)] hover:underline"
+                  className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-(--primary-ink) hover:text-(--primary-ink-hover) hover:underline"
                 >
                   <CheckCheck className="h-3.5 w-3.5" />
                   {lang === 'hi' ? 'सब पढ़ा हुआ चिह्नित करें' : 'Mark all read'}
@@ -238,7 +238,7 @@ export function NotificationBell() {
 
             <div className="flex-1 overflow-y-auto p-2">
               {notifications.length === 0 ? (
-                <div className="py-10 text-center text-xs text-[var(--text-muted)]">
+                <div className="py-10 text-center text-xs text-(--text-muted)">
                   {lang === 'hi'
                     ? 'अभी कोई गतिविधि या सूचना नहीं है।'
                     : 'No repair notifications yet.'}
@@ -259,33 +259,33 @@ export function NotificationBell() {
                           className={cn(
                             'flex w-full cursor-pointer items-start gap-2.5 rounded-xl px-3 py-2.5 text-left transition',
                             unread
-                              ? 'bg-[var(--primary-soft)] hover:bg-[var(--primary-soft-hover)]'
-                              : 'hover:bg-[var(--surface-secondary)]',
+                              ? 'bg-(--primary-soft) hover:bg-(--primary-soft-hover)'
+                              : 'hover:bg-(--surface-secondary)',
                           )}
                         >
-                          <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--surface)] text-[var(--primary-ink)] shadow-xs">
+                          <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-(--surface) text-(--primary-ink) shadow-xs">
                             {n.kind === 'action' ? (
                               <Receipt className="h-3.5 w-3.5" />
                             ) : n.kind === 'warranty' ? (
-                              <ShieldAlert className="h-3.5 w-3.5 text-[var(--warning)]" />
+                              <ShieldAlert className="h-3.5 w-3.5 text-(--warning)" />
                             ) : (
                               <Wrench className="h-3.5 w-3.5" />
                             )}
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-xs font-bold text-[var(--text-primary)]">
+                            <span className="block truncate text-xs font-bold text-(--text-primary)">
                               {n.title}
                             </span>
-                            <span className="mt-0.5 line-clamp-2 block text-[11px] text-[var(--text-secondary)]">
+                            <span className="mt-0.5 line-clamp-2 block text-[11px] text-(--text-secondary)">
                               {n.detail}
                             </span>
-                            <span className="mt-1 inline-flex items-center gap-1 text-[10px] text-[var(--text-muted)]">
+                            <span className="mt-1 inline-flex items-center gap-1 text-[10px] text-(--text-muted)">
                               <Clock className="h-2.5 w-2.5" />
                               {formatDateTime(n.timestamp, lang)}
                             </span>
                           </span>
                           {unread && (
-                            <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[var(--primary)]" />
+                            <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-(--primary)" />
                           )}
                         </button>
                       </li>

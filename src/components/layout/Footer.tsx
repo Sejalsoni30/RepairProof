@@ -41,7 +41,7 @@ export function Footer() {
   const { t } = useLanguage()
 
   return (
-    <footer className="no-print mt-auto border-t border-[var(--border)] bg-[var(--surface-footer)] text-gray-300">
+    <footer className="no-print mt-auto border-t border-(--border) bg-(--surface-footer) text-gray-300">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-12">
           <div className="space-y-4 md:col-span-5">
@@ -67,7 +67,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   aria-label={item.label}
                   title={item.label}
-                  className="inline-flex h-9 items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 text-xs font-semibold text-gray-200 transition-colors hover:border-[#047857] hover:bg-[#047857] hover:text-[#F8FAFC]"
+                  className="inline-flex h-9 items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 text-xs font-semibold text-gray-200 transition-colors hover:border-emerald-hover hover:bg-emerald-hover hover:text-soft-white"
                 >
                   {item.icon}
                   <span>{item.name}</span>
@@ -124,7 +124,7 @@ export function Footer() {
               {t.footer.trustTitle}
             </h4>
             <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-xs leading-relaxed text-gray-300">
-              <div className="mb-2 flex items-center gap-2 font-semibold text-[#F8FAFC]">
+              <div className="mb-2 flex items-center gap-2 font-semibold text-soft-white">
                 <Shield className="h-4 w-4 text-[#34D399]" />
                 <span>{t.nav.privacy}</span>
               </div>

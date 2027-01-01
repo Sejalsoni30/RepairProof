@@ -70,16 +70,16 @@ export function WarrantyPanel({
 
   return (
     <Card className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border)] pb-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-(--border) pb-3">
         <div className="flex items-start gap-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary-ink)]">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-(--primary-soft) text-(--primary-ink)">
             <ShieldCheck className="h-4.5 w-4.5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-[var(--text-primary)]">
+            <h2 className="text-base font-bold text-(--text-primary)">
               {lang === 'hi' ? 'रिपेयर वारंटी विवरण' : 'Repair & Parts Warranty'}
             </h2>
-            <p className="text-xs text-[var(--text-secondary)]">
+            <p className="text-xs text-(--text-secondary)">
               {lang === 'hi'
                 ? 'शॉप द्वारा दी गई सर्विस वारंटी अवधि, कवरेज और शर्तें दर्ज करें।'
                 : 'Document repair shop warranty duration, covered components, and exclusions.'}
@@ -124,16 +124,16 @@ export function WarrantyPanel({
       </div>
 
       {!editing && warranty?.enabled && (
-        <div className="grid gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] p-4 text-xs sm:grid-cols-2">
+        <div className="grid gap-4 rounded-2xl border border-(--border) bg-(--surface-secondary) p-4 text-xs sm:grid-cols-2">
           <div>
-            <p className="text-[10px] font-bold text-[var(--text-muted)] uppercase">
+            <p className="text-[10px] font-bold text-(--text-muted) uppercase">
               {lang === 'hi' ? 'अवधि व प्रदाता' : 'Coverage & Issuer'}
             </p>
-            <p className="mt-1 text-sm font-bold text-[var(--text-primary)]">
+            <p className="mt-1 text-sm font-bold text-(--text-primary)">
               {warranty.durationDays} Days · {warranty.providerName}
             </p>
             {warranty.expiresAt && (
-              <p className="mt-0.5 text-[var(--text-secondary)]">
+              <p className="mt-0.5 text-(--text-secondary)">
                 {lang === 'hi' ? 'समाप्ति तिथि:' : 'Valid until:'}{' '}
                 {formatDateTime(warranty.expiresAt, lang)}
               </p>
@@ -141,12 +141,12 @@ export function WarrantyPanel({
           </div>
           <div className="space-y-1.5">
             {warranty.coveredScope && (
-              <p className="text-[var(--text-primary)]">
+              <p className="text-(--text-primary)">
                 <strong>{lang === 'hi' ? 'कवरेज:' : 'Covered:'}</strong> {warranty.coveredScope}
               </p>
             )}
             {warranty.exclusions && (
-              <p className="text-[var(--text-secondary)]">
+              <p className="text-(--text-secondary)">
                 <strong>{lang === 'hi' ? 'शर्तें / अपवाद:' : 'Exclusions:'}</strong>{' '}
                 {warranty.exclusions}
               </p>
@@ -158,14 +158,14 @@ export function WarrantyPanel({
       {editing && !readOnly && onSaveWarranty && (
         <form
           onSubmit={handleSave}
-          className="space-y-4 rounded-2xl border border-[var(--primary-soft-border)] bg-[var(--surface-secondary)] p-4"
+          className="space-y-4 rounded-2xl border border-(--primary-soft-border) bg-(--surface-secondary) p-4"
         >
-          <label className="flex cursor-pointer items-center gap-2.5 text-sm font-bold text-[var(--text-primary)]">
+          <label className="flex cursor-pointer items-center gap-2.5 text-sm font-bold text-(--text-primary)">
             <input
               type="checkbox"
               checked={enabled}
               onChange={(e) => setEnabled(e.target.checked)}
-              className="h-4.5 w-4.5 accent-[var(--primary)]"
+              className="h-4.5 w-4.5 accent-(--primary)"
             />
             <span>
               {lang === 'hi'
@@ -177,7 +177,7 @@ export function WarrantyPanel({
           {enabled && (
             <>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                <span className="text-xs font-semibold text-(--text-secondary)">
                   {lang === 'hi' ? 'अवधि चुनें:' : 'Quick duration:'}
                 </span>
                 {PRESET_DAYS.map((d) => (
@@ -187,8 +187,8 @@ export function WarrantyPanel({
                     onClick={() => setDurationDays(d)}
                     className={`cursor-pointer rounded-lg px-3 py-1 text-xs font-bold transition ${
                       durationDays === d
-                        ? 'bg-[var(--primary)] text-white'
-                        : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)]'
+                        ? 'bg-(--primary) text-white'
+                        : 'border border-(--border) bg-(--surface) text-(--text-secondary)'
                     }`}
                   >
                     {d} Days

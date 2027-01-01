@@ -51,15 +51,15 @@ export function DamageDocumentationStep({
 
   return (
     <Card className="space-y-6">
-      <div className="flex items-start gap-3 border-b border-[var(--border)] pb-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary-ink)]">
+      <div className="flex items-start gap-3 border-b border-(--border) pb-4">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-(--primary-soft) text-(--primary-ink)">
           <Camera className="h-5 w-5" />
         </div>
         <div>
-          <h2 className="text-lg font-bold text-[var(--text-primary)] sm:text-xl">
+          <h2 className="text-lg font-bold text-(--text-primary) sm:text-xl">
             {t.wizard.damage.title}
           </h2>
-          <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
+          <p className="mt-0.5 text-sm text-(--text-secondary)">
             {t.wizard.damage.subtitle}
           </p>
         </div>
@@ -75,12 +75,12 @@ export function DamageDocumentationStep({
               className={cn(
                 'rounded-2xl border p-4 transition',
                 item.present
-                  ? 'border-[var(--warning-border)] bg-[var(--warning-bg)]'
-                  : 'border-[var(--border)] bg-[var(--surface-secondary)]',
+                  ? 'border-(--warning-border) bg-(--warning-bg)'
+                  : 'border-(--border) bg-(--surface-secondary)',
               )}
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <label className="flex cursor-pointer items-center gap-2.5 text-sm font-bold text-[var(--text-primary)]">
+                <label className="flex cursor-pointer items-center gap-2.5 text-sm font-bold text-(--text-primary)">
                   <input
                     type="checkbox"
                     checked={item.present}
@@ -90,14 +90,14 @@ export function DamageDocumentationStep({
                         [key]: { ...prev[key], present: e.target.checked },
                       }))
                     }
-                    className="h-4.5 w-4.5 rounded border-[var(--border-strong)] accent-[var(--primary)]"
+                    className="h-4.5 w-4.5 rounded border-(--border-strong) accent-(--primary)"
                   />
                   <span>{label}</span>
                 </label>
 
                 {item.present && (
                   <div className="flex items-center gap-1.5">
-                    <span className="mr-1 text-xs font-medium text-[var(--text-secondary)]">
+                    <span className="mr-1 text-xs font-medium text-(--text-secondary)">
                       {t.wizard.damage.severityLabel}:
                     </span>
                     {severities.map((sev) => (
@@ -113,8 +113,8 @@ export function DamageDocumentationStep({
                         className={cn(
                           'cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold transition',
                           item.severity === sev.value
-                            ? 'bg-[var(--navy-btn)] text-white'
-                            : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)]',
+                            ? 'bg-(--navy-btn) text-white'
+                            : 'border border-(--border) bg-(--surface) text-(--text-secondary) hover:bg-(--surface-secondary)',
                         )}
                       >
                         {sev.label}
@@ -163,7 +163,7 @@ export function DamageDocumentationStep({
                           [key]: { ...prev[key], notes: e.target.value },
                         }))
                       }
-                      className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-input)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--primary)]"
+                      className="min-h-11 w-full rounded-xl border border-(--border) bg-(--surface-input) px-3.5 py-2 text-sm text-(--text-primary) placeholder:text-(--text-muted) focus:border-(--primary)"
                     />
                   </div>
                 </div>
@@ -177,11 +177,11 @@ export function DamageDocumentationStep({
           className={cn(
             'rounded-2xl border p-4 transition',
             form.otherDefects.present
-              ? 'border-[var(--warning-border)] bg-[var(--warning-bg)]'
-              : 'border-[var(--border)] bg-[var(--surface-secondary)]',
+              ? 'border-(--warning-border) bg-(--warning-bg)'
+              : 'border-(--border) bg-(--surface-secondary)',
           )}
         >
-          <label className="flex cursor-pointer items-center gap-2.5 text-sm font-bold text-[var(--text-primary)]">
+          <label className="flex cursor-pointer items-center gap-2.5 text-sm font-bold text-(--text-primary)">
             <input
               type="checkbox"
               checked={form.otherDefects.present}
@@ -191,7 +191,7 @@ export function DamageDocumentationStep({
                   otherDefects: { ...prev.otherDefects, present: e.target.checked },
                 }))
               }
-              className="h-4.5 w-4.5 rounded border-[var(--border-strong)] accent-[var(--primary)]"
+              className="h-4.5 w-4.5 rounded border-(--border-strong) accent-(--primary)"
             />
             <span>{t.wizard.damage.otherDefects}</span>
           </label>
@@ -206,7 +206,7 @@ export function DamageDocumentationStep({
                   otherDefects: { ...prev.otherDefects, notes: e.target.value },
                 }))
               }
-              className="mt-3 min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-input)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--primary)]"
+              className="mt-3 min-h-11 w-full rounded-xl border border-(--border) bg-(--surface-input) px-3.5 py-2 text-sm text-(--text-primary) placeholder:text-(--text-muted) focus:border-(--primary)"
             />
           )}
         </div>
@@ -225,11 +225,11 @@ export function DamageDocumentationStep({
         onChange={(next) => setForm((prev) => ({ ...prev, bodyMapMarkers: next }))}
       />
 
-      <div className="space-y-2 border-t border-[var(--border)] pt-5">
-        <h3 className="text-sm font-bold text-[var(--text-primary)]">
+      <div className="space-y-2 border-t border-(--border) pt-5">
+        <h3 className="text-sm font-bold text-(--text-primary)">
           {t.wizard.damage.photosTitle}
         </h3>
-        <p className="text-xs text-[var(--text-secondary)]">{t.wizard.damage.photosSubtitle}</p>
+        <p className="text-xs text-(--text-secondary)">{t.wizard.damage.photosSubtitle}</p>
         <div className="pt-2">
           <EvidenceManager
             recordId={recordId}
@@ -241,7 +241,7 @@ export function DamageDocumentationStep({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-(--border) pt-5">
         <Button variant="secondary" icon={<ArrowLeft className="h-4 w-4" />} onClick={onBack}>
           {t.common.back}
         </Button>

@@ -95,7 +95,7 @@ export function BeforeRepairWizardPage() {
   if (loading) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-16">
-        <Card className="py-12 text-center text-sm text-[var(--text-muted)]">
+        <Card className="py-12 text-center text-sm text-(--text-muted)">
           {t.common.loading}
         </Card>
       </div>
@@ -142,16 +142,16 @@ export function BeforeRepairWizardPage() {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+            <h1 className="text-2xl font-extrabold tracking-tight text-(--text-primary) sm:text-3xl">
               {t.wizard.beforeTitle}
             </h1>
             <Badge tone="navy">{record.recordCode}</Badge>
           </div>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">{t.wizard.beforeSubtitle}</p>
+          <p className="mt-1 text-sm text-(--text-secondary)">{t.wizard.beforeSubtitle}</p>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-semibold text-[var(--text-secondary)]">
-          <Save className="h-3.5 w-3.5 text-[var(--primary-ink)]" />
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-(--border) bg-(--surface) px-3 py-1 text-xs font-semibold text-(--text-secondary)">
+          <Save className="h-3.5 w-3.5 text-(--primary-ink)" />
           {saveLabel === 'saving'
             ? t.common.saving
             : saveLabel === 'saved'

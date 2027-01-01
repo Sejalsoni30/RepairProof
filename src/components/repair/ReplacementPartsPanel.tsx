@@ -76,18 +76,18 @@ export function ReplacementPartsPanel({
 
   return (
     <Card className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[var(--border)] pb-3">
+      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-(--border) pb-3">
         <div className="flex items-start gap-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary-ink)]">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-(--primary-soft) text-(--primary-ink)">
             <Cpu className="h-4.5 w-4.5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-[var(--text-primary)]">
+            <h2 className="text-base font-bold text-(--text-primary)">
               {lang === 'hi'
                 ? 'बदले गए पुर्ज़ों का विवरण (Replacement Parts Log)'
                 : 'Replacement Parts Documentation'}
             </h2>
-            <p className="text-xs text-[var(--text-secondary)]">
+            <p className="text-xs text-(--text-secondary)">
               {lang === 'hi'
                 ? 'लगाए गए नए हिस्से की श्रेणी (Original vs Compatible), सीरियल नंबर और पार्ट वारंटी दर्ज करें।'
                 : 'Document installed components, OEM vs compatible origin, batch/serial references, and component warranty.'}
@@ -100,7 +100,7 @@ export function ReplacementPartsPanel({
       {!readOnly && onSaveParts && (
         <form
           onSubmit={handleAdd}
-          className="grid gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] p-4 sm:grid-cols-12"
+          className="grid gap-3 rounded-2xl border border-(--border) bg-(--surface-secondary) p-4 sm:grid-cols-12"
         >
           <div className="sm:col-span-5">
             <TextField
@@ -182,7 +182,7 @@ export function ReplacementPartsPanel({
       )}
 
       {parts.length === 0 ? (
-        <p className="rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] px-4 py-4 text-center text-xs text-[var(--text-muted)]">
+        <p className="rounded-xl border border-(--border) bg-(--surface-secondary) px-4 py-4 text-center text-xs text-(--text-muted)">
           {lang === 'hi'
             ? 'अभी कोई बदला हुआ पुर्ज़ा दर्ज नहीं है।'
             : 'No replacement parts have been documented for this repair yet.'}
@@ -192,11 +192,11 @@ export function ReplacementPartsPanel({
           {parts.map((part) => (
             <div
               key={part.id}
-              className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] p-3.5 text-xs"
+              className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-(--border) bg-(--surface-secondary) p-3.5 text-xs"
             >
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-bold text-[var(--text-primary)]">
+                  <span className="text-sm font-bold text-(--text-primary)">
                     {part.partName}
                   </span>
                   <Badge tone={part.origin === 'oem_genuine' ? 'emerald' : 'slate'}>
@@ -206,21 +206,21 @@ export function ReplacementPartsPanel({
                     <Badge tone="blue">{part.warrantyMonths} mo warranty</Badge>
                   )}
                 </div>
-                <p className="text-[var(--text-secondary)]">
+                <p className="text-(--text-secondary)">
                   {part.serialOrBatch && <span>Batch/SN: {part.serialOrBatch} · </span>}
                   <span>Logged by: {part.installedBy}</span>
                   {part.cost && (
                     <span> · Cost: {formatINR(part.cost)}</span>
                   )}
                 </p>
-                {part.notes && <p className="text-[var(--text-muted)]">{part.notes}</p>}
+                {part.notes && <p className="text-(--text-muted)">{part.notes}</p>}
               </div>
 
               {!readOnly && onSaveParts && (
                 <button
                   type="button"
                   onClick={() => void handleRemove(part.id)}
-                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger)]"
+                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-(--text-muted) hover:bg-(--danger-bg) hover:text-(--danger)"
                   aria-label="Remove part"
                 >
                   <Trash2 className="h-3.5 w-3.5" />

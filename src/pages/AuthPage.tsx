@@ -144,15 +144,15 @@ export function AuthPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
       <div className="mb-6 text-center">
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#111827] text-[#34D399] dark:bg-[var(--surface)]">
+        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-charcoal text-[#34D399] dark:bg-(--surface)">
           {isConfigured ? <Cloud className="h-6 w-6" /> : <Database className="h-6 w-6" />}
         </div>
-        <h1 className="text-2xl font-extrabold text-[var(--text-primary)] sm:text-3xl">
+        <h1 className="text-2xl font-extrabold text-(--text-primary) sm:text-3xl">
           {lang === 'hi'
             ? 'RepairProof ग्राहक व शॉप खाता'
             : 'Customer & Repair Shop Accounts'}
         </h1>
-        <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+        <p className="mt-1.5 text-sm text-(--text-secondary)">
           {lang === 'hi'
             ? 'अलग-अलग भूमिकाओं (Customer / Repair Shop) के साथ Supabase Auth या Local-First प्रोफ़ाइल।'
             : 'Separate Customer and Repair Shop profiles backed by Supabase Auth or Local-First workspace mode.'}
@@ -161,10 +161,10 @@ export function AuthPage() {
 
       {/* Active Signed-In Profile Banner (Works in both Cloud & Local Modes) */}
       {profile && (
-        <Card className="mb-6 border-[var(--success-border)] bg-[var(--success-bg)]/50">
+        <Card className="mb-6 border-(--success-border) bg-(--success-bg)/50">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div className="flex items-start gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#111827] text-[#34D399]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-charcoal text-[#34D399]">
                 {profile.role === 'shop' ? (
                   <Store className="h-5 w-5" />
                 ) : (
@@ -187,12 +187,12 @@ export function AuthPage() {
                     {profile.isLocalProfile ? 'Local Workspace' : 'Supabase Auth'}
                   </Badge>
                 </div>
-                <h2 className="mt-1.5 text-lg font-extrabold text-[var(--text-primary)]">
+                <h2 className="mt-1.5 text-lg font-extrabold text-(--text-primary)">
                   {profile.role === 'shop' && profile.shopName
                     ? `${profile.shopName} (${profile.fullName})`
                     : profile.fullName}
                 </h2>
-                <p className="text-xs text-[var(--text-secondary)]">
+                <p className="text-xs text-(--text-secondary)">
                   {[profile.email, profile.phone, profile.shopAddress].filter(Boolean).join(' · ') ||
                     (user ? user.id : 'Stored locally in browser')}
                 </p>
@@ -228,16 +228,16 @@ export function AuthPage() {
         <div className="space-y-6">
           {/* Honest Local-First Notice */}
           <Card className="space-y-4">
-            <div className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-[var(--primary-soft-border)] bg-[var(--primary-soft)] p-4">
+            <div className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-(--primary-soft-border) bg-(--primary-soft) p-4">
               <div className="flex items-start gap-3">
-                <CloudOff className="mt-0.5 h-5 w-5 shrink-0 text-[var(--primary-ink)]" />
+                <CloudOff className="mt-0.5 h-5 w-5 shrink-0 text-(--primary-ink)" />
                 <div>
-                  <p className="text-sm font-bold text-[var(--text-primary)]">
+                  <p className="text-sm font-bold text-(--text-primary)">
                     {lang === 'hi'
                       ? 'Local-First प्रोफ़ाइल मोड सक्रिय है (बिना पासवर्ड / OTP)'
                       : 'Local-First Workspace Profile Mode (No Passwords or OTPs)'}
                   </p>
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                  <p className="mt-1 text-xs leading-relaxed text-(--text-secondary)">
                     {lang === 'hi'
                       ? 'Supabase .env सेट न होने पर आप बिना किसी पासवर्ड के ग्राहक या रिपेयर शॉप प्रोफ़ाइल बनाकर पूरे ऐप का उपयोग कर सकते हैं।'
                       : 'Supabase .env keys are not configured yet. Create or switch local Customer / Repair Shop workspace profiles below without storing passwords or OTPs.'}
@@ -260,26 +260,26 @@ export function AuthPage() {
             </div>
 
             {showSetupGuide && (
-              <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] p-4 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+              <div className="rounded-2xl border border-(--border) bg-(--surface-secondary) p-4 text-xs leading-relaxed text-(--text-secondary) sm:text-sm">
                 <ol className="list-decimal space-y-2 pl-5">
                   <li>Create a Supabase project and run <code className="font-mono font-bold">supabase/schema.sql</code> in the SQL Editor.</li>
                   <li>Add <code className="font-mono font-bold">VITE_SUPABASE_URL</code> and <code className="font-mono font-bold">VITE_SUPABASE_ANON_KEY</code> in <code className="font-mono">.env</code>.</li>
                 </ol>
-                <pre className="mt-2 overflow-x-auto rounded-xl border border-[var(--border)] bg-[#111827] p-3 text-xs text-[#34D399]">
+                <pre className="mt-2 overflow-x-auto rounded-xl border border-(--border) bg-charcoal p-3 text-xs text-[#34D399]">
                   {`VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co\nVITE_SUPABASE_ANON_KEY=YOUR_ANON_KEY`}
                 </pre>
               </div>
             )}
 
             {/* Quick Role Demo Presets */}
-            <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border)] pb-4">
-              <span className="text-xs font-bold text-[var(--text-muted)]">
+            <div className="flex flex-wrap items-center gap-2 border-b border-(--border) pb-4">
+              <span className="text-xs font-bold text-(--text-muted)">
                 {lang === 'hi' ? 'त्वरित परीक्षण प्रोफ़ाइल:' : 'Quick test profiles:'}
               </span>
               <Button
                 size="sm"
                 variant="secondary"
-                icon={<User className="h-3.5 w-3.5 text-[var(--primary-ink)]" />}
+                icon={<User className="h-3.5 w-3.5 text-(--primary-ink)" />}
                 onClick={() => {
                   createLocalProfile({
                     fullName: 'Amit Sharma',
@@ -295,7 +295,7 @@ export function AuthPage() {
               <Button
                 size="sm"
                 variant="secondary"
-                icon={<Store className="h-3.5 w-3.5 text-[var(--primary-ink)]" />}
+                icon={<Store className="h-3.5 w-3.5 text-(--primary-ink)" />}
                 onClick={() => {
                   createLocalProfile({
                     fullName: 'Ramesh Verma',
@@ -321,16 +321,16 @@ export function AuthPage() {
                   className={cn(
                     'flex cursor-pointer items-center gap-3 rounded-2xl border-2 p-3.5 text-left transition',
                     role === 'customer'
-                      ? 'border-[var(--primary)] bg-[var(--primary-soft)]'
-                      : 'border-[var(--border)] bg-[var(--surface-secondary)] hover:border-[var(--border-hover)]',
+                      ? 'border-(--primary) bg-(--primary-soft)'
+                      : 'border-(--border) bg-(--surface-secondary) hover:border-(--border-hover)',
                   )}
                 >
-                  <User className="h-5 w-5 shrink-0 text-[var(--primary-ink)]" />
+                  <User className="h-5 w-5 shrink-0 text-(--primary-ink)" />
                   <div>
-                    <p className="text-sm font-bold text-[var(--text-primary)]">
+                    <p className="text-sm font-bold text-(--text-primary)">
                       {lang === 'hi' ? 'ग्राहक (Owner)' : 'Customer'}
                     </p>
-                    <p className="text-[11px] text-[var(--text-muted)]">
+                    <p className="text-[11px] text-(--text-muted)">
                       {lang === 'hi' ? 'फोन मालिक' : 'Phone owner account'}
                     </p>
                   </div>
@@ -341,16 +341,16 @@ export function AuthPage() {
                   className={cn(
                     'flex cursor-pointer items-center gap-3 rounded-2xl border-2 p-3.5 text-left transition',
                     role === 'shop'
-                      ? 'border-[var(--primary)] bg-[var(--primary-soft)]'
-                      : 'border-[var(--border)] bg-[var(--surface-secondary)] hover:border-[var(--border-hover)]',
+                      ? 'border-(--primary) bg-(--primary-soft)'
+                      : 'border-(--border) bg-(--surface-secondary) hover:border-(--border-hover)',
                   )}
                 >
-                  <Store className="h-5 w-5 shrink-0 text-[var(--primary-ink)]" />
+                  <Store className="h-5 w-5 shrink-0 text-(--primary-ink)" />
                   <div>
-                    <p className="text-sm font-bold text-[var(--text-primary)]">
+                    <p className="text-sm font-bold text-(--text-primary)">
                       {lang === 'hi' ? 'रिपेयर शॉप' : 'Repair Shop'}
                     </p>
-                    <p className="text-[11px] text-[var(--text-muted)]">
+                    <p className="text-[11px] text-(--text-muted)">
                       {lang === 'hi' ? 'तकनीशियन व दुकान' : 'Shop & technician portal'}
                     </p>
                   </div>
@@ -408,7 +408,7 @@ export function AuthPage() {
               </div>
 
               {error && (
-                <p className="rounded-xl border border-[var(--danger-border)] bg-[var(--danger-bg)] px-3 py-2 text-xs font-medium text-[var(--danger)]">
+                <p className="rounded-xl border border-(--danger-border) bg-(--danger-bg) px-3 py-2 text-xs font-medium text-(--danger)">
                   {error}
                 </p>
               )}
@@ -428,7 +428,7 @@ export function AuthPage() {
           {/* Saved Local Profiles Switcher */}
           {localProfiles.length > 0 && (
             <Card className="space-y-3">
-              <h2 className="text-base font-bold text-[var(--text-primary)]">
+              <h2 className="text-base font-bold text-(--text-primary)">
                 {lang === 'hi' ? 'सहेजी गई लोकल प्रोफ़ाइल' : 'Saved Workspace Profiles'}
               </h2>
               <div className="space-y-2">
@@ -440,21 +440,21 @@ export function AuthPage() {
                       className={cn(
                         'flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3',
                         isActive
-                          ? 'border-[var(--primary)] bg-[var(--primary-soft)]'
-                          : 'border-[var(--border)] bg-[var(--surface-secondary)]',
+                          ? 'border-(--primary) bg-(--primary-soft)'
+                          : 'border-(--border) bg-(--surface-secondary)',
                       )}
                     >
                       <div className="flex items-center gap-3">
                         {p.role === 'shop' ? (
-                          <Store className="h-4 w-4 text-[var(--primary-ink)]" />
+                          <Store className="h-4 w-4 text-(--primary-ink)" />
                         ) : (
-                          <User className="h-4 w-4 text-[var(--primary-ink)]" />
+                          <User className="h-4 w-4 text-(--primary-ink)" />
                         )}
                         <div>
-                          <p className="text-sm font-bold text-[var(--text-primary)]">
+                          <p className="text-sm font-bold text-(--text-primary)">
                             {p.role === 'shop' && p.shopName ? `${p.shopName} (${p.fullName})` : p.fullName}
                           </p>
-                          <p className="text-xs text-[var(--text-muted)]">
+                          <p className="text-xs text-(--text-muted)">
                             {p.role === 'shop' ? 'Repair Shop' : 'Customer'}
                             {p.phone ? ` · ${p.phone}` : ''}
                           </p>
@@ -475,7 +475,7 @@ export function AuthPage() {
                         <button
                           type="button"
                           onClick={() => removeLocalProfile(p.id)}
-                          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger)]"
+                          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-(--text-muted) hover:bg-(--danger-bg) hover:text-(--danger)"
                           aria-label="Remove profile"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -492,7 +492,7 @@ export function AuthPage() {
         /* Cloud Supabase Mode */
         !user && (
           <Card className="space-y-5">
-            <div className="flex rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] p-1">
+            <div className="flex rounded-xl border border-(--border) bg-(--surface-secondary) p-1">
               <button
                 type="button"
                 onClick={() => {
@@ -501,8 +501,8 @@ export function AuthPage() {
                 }}
                 className={`flex-1 cursor-pointer rounded-lg py-2 text-sm font-bold transition ${
                   mode === 'signin'
-                    ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-xs'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    ? 'bg-(--surface) text-(--text-primary) shadow-xs'
+                    : 'text-(--text-secondary) hover:text-(--text-primary)'
                 }`}
               >
                 {lang === 'hi' ? 'साइन इन' : 'Sign In'}
@@ -515,8 +515,8 @@ export function AuthPage() {
                 }}
                 className={`flex-1 cursor-pointer rounded-lg py-2 text-sm font-bold transition ${
                   mode === 'signup'
-                    ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-xs'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    ? 'bg-(--surface) text-(--text-primary) shadow-xs'
+                    : 'text-(--text-secondary) hover:text-(--text-primary)'
                 }`}
               >
                 {lang === 'hi' ? 'नया खाता बनाएं' : 'Register Account'}
@@ -531,12 +531,12 @@ export function AuthPage() {
                   className={cn(
                     'flex cursor-pointer items-center gap-2.5 rounded-xl border-2 p-3 text-left transition',
                     role === 'customer'
-                      ? 'border-[var(--primary)] bg-[var(--primary-soft)]'
-                      : 'border-[var(--border)] bg-[var(--surface-secondary)]',
+                      ? 'border-(--primary) bg-(--primary-soft)'
+                      : 'border-(--border) bg-(--surface-secondary)',
                   )}
                 >
-                  <User className="h-4.5 w-4.5 text-[var(--primary-ink)]" />
-                  <span className="text-sm font-bold text-[var(--text-primary)]">
+                  <User className="h-4.5 w-4.5 text-(--primary-ink)" />
+                  <span className="text-sm font-bold text-(--text-primary)">
                     {lang === 'hi' ? 'ग्राहक खाता' : 'Customer Account'}
                   </span>
                 </button>
@@ -546,12 +546,12 @@ export function AuthPage() {
                   className={cn(
                     'flex cursor-pointer items-center gap-2.5 rounded-xl border-2 p-3 text-left transition',
                     role === 'shop'
-                      ? 'border-[var(--primary)] bg-[var(--primary-soft)]'
-                      : 'border-[var(--border)] bg-[var(--surface-secondary)]',
+                      ? 'border-(--primary) bg-(--primary-soft)'
+                      : 'border-(--border) bg-(--surface-secondary)',
                   )}
                 >
-                  <Store className="h-4.5 w-4.5 text-[var(--primary-ink)]" />
-                  <span className="text-sm font-bold text-[var(--text-primary)]">
+                  <Store className="h-4.5 w-4.5 text-(--primary-ink)" />
+                  <span className="text-sm font-bold text-(--text-primary)">
                     {lang === 'hi' ? 'रिपेयर शॉप खाता' : 'Repair Shop Account'}
                   </span>
                 </button>
@@ -618,8 +618,8 @@ export function AuthPage() {
                 required
               />
 
-              <div className="flex items-start gap-2 rounded-xl bg-[var(--surface-secondary)] px-3 py-2 text-[11px] text-[var(--text-muted)]">
-                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--primary-ink)]" />
+              <div className="flex items-start gap-2 rounded-xl bg-(--surface-secondary) px-3 py-2 text-[11px] text-(--text-muted)">
+                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-(--primary-ink)" />
                 <span>
                   {lang === 'hi'
                     ? 'पासवर्ड केवल आपके Supabase प्रोजेक्ट द्वारा सुरक्षित रूप से संभाला जाता है।'
@@ -628,7 +628,7 @@ export function AuthPage() {
               </div>
 
               {error && (
-                <p className="rounded-xl border border-[var(--danger-border)] bg-[var(--danger-bg)] px-3 py-2 text-xs font-medium text-[var(--danger)]">
+                <p className="rounded-xl border border-(--danger-border) bg-(--danger-bg) px-3 py-2 text-xs font-medium text-(--danger)">
                   {error}
                 </p>
               )}

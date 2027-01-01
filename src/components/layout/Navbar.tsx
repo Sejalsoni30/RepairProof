@@ -25,7 +25,7 @@ export function Navbar() {
   ]
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface-nav)] backdrop-blur-md transition-colors duration-200">
+    <header className="no-print sticky top-0 z-40 border-b border-(--border) bg-(--surface-nav) backdrop-blur-md transition-colors duration-200">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-5 xl:gap-3 xl:px-6">
         <Link to="/" className="group shrink-0" aria-label="RepairProof Home">
           <BrandLogo />
@@ -42,8 +42,8 @@ export function Navbar() {
                 cn(
                   'rounded-lg px-2 py-1.5 text-[12.5px] font-semibold whitespace-nowrap transition-colors min-[1400px]:px-3 min-[1400px]:py-2 min-[1400px]:text-[13.5px]',
                   isActive
-                    ? 'bg-[var(--primary-soft)] text-[var(--primary-ink)]'
-                    : 'text-[var(--text-secondary)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary-ink-hover)]',
+                    ? 'bg-(--primary-soft) text-(--primary-ink)'
+                    : 'text-(--text-secondary) hover:bg-(--primary-soft) hover:text-(--primary-ink-hover)',
                 )
               }
             >
@@ -59,8 +59,8 @@ export function Navbar() {
             className={cn(
               'hidden items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition sm:inline-flex',
               location.pathname === '/dashboard' || location.pathname === '/shop-dashboard'
-                ? 'border-[var(--primary)] bg-[var(--primary)] text-white hover:border-[var(--primary-hover)] hover:bg-[var(--primary-hover)]'
-                : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary-ink-hover)]',
+                ? 'border-(--primary) bg-(--primary) text-white hover:border-(--primary-hover) hover:bg-(--primary-hover)'
+                : 'border-(--border) bg-(--surface) text-(--text-primary) hover:border-(--border-hover) hover:bg-(--primary-soft) hover:text-(--primary-ink-hover)',
             )}
           >
             {profile?.role === 'shop' ? (
@@ -97,8 +97,8 @@ export function Navbar() {
             className={cn(
               'hidden h-8.5 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-bold whitespace-nowrap transition md:inline-flex xl:px-2 2xl:px-2.5',
               profile
-                ? 'border-[var(--success-border)] bg-[var(--success-bg)] text-[var(--success)] hover:border-[var(--border-hover)]'
-                : 'border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--primary-ink-hover)]',
+                ? 'border-(--success-border) bg-(--success-bg) text-(--success) hover:border-(--border-hover)'
+                : 'border-(--border) bg-(--surface-secondary) text-(--text-secondary) hover:border-(--border-hover) hover:text-(--primary-ink-hover)',
             )}
           >
             {profile?.role === 'shop' ? (
@@ -110,7 +110,7 @@ export function Navbar() {
             ) : (
               <CloudOff className="h-3.5 w-3.5 shrink-0" />
             )}
-            <span className="max-w-[92px] truncate md:inline xl:hidden 2xl:inline">
+            <span className="max-w-23 truncate md:inline xl:hidden 2xl:inline">
               {profile
                 ? profile.role === 'shop'
                   ? profile.shopName || 'Shop'
@@ -131,19 +131,19 @@ export function Navbar() {
 
           {/* Language Toggle */}
           <div
-            className="inline-flex shrink-0 items-center rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] p-0.5"
+            className="inline-flex shrink-0 items-center rounded-lg border border-(--border) bg-(--surface-secondary) p-0.5"
             role="group"
             aria-label="Language selector"
           >
-            <Languages className="ml-1.5 hidden h-3.5 w-3.5 text-[var(--text-muted)] sm:block xl:hidden 2xl:block" />
+            <Languages className="ml-1.5 hidden h-3.5 w-3.5 text-(--text-muted) sm:block xl:hidden 2xl:block" />
             <button
               type="button"
               onClick={() => setLang('en')}
               className={cn(
                 'cursor-pointer rounded-md px-2 py-1 text-[11px] font-bold transition sm:px-2.5 sm:text-xs',
                 lang === 'en'
-                  ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-xs'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                  ? 'bg-(--surface) text-(--text-primary) shadow-xs'
+                  : 'text-(--text-secondary) hover:text-(--text-primary)',
               )}
               aria-pressed={lang === 'en'}
             >
@@ -155,8 +155,8 @@ export function Navbar() {
               className={cn(
                 'cursor-pointer rounded-md px-2 py-1 text-[11px] font-bold transition sm:px-2.5 sm:text-xs',
                 lang === 'hi'
-                  ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-xs'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                  ? 'bg-(--surface) text-(--text-primary) shadow-xs'
+                  : 'text-(--text-secondary) hover:text-(--text-primary)',
               )}
               aria-pressed={lang === 'hi'}
             >
@@ -167,7 +167,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
-            className="inline-flex h-8.5 w-8.5 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] transition hover:bg-[var(--surface-secondary)] xl:hidden"
+            className="inline-flex h-8.5 w-8.5 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-(--border) bg-(--surface) text-(--text-primary) transition hover:bg-(--surface-secondary) xl:hidden"
             aria-label={open ? t.nav.menuClose : t.nav.menuOpen}
             aria-expanded={open}
           >
@@ -184,7 +184,7 @@ export function Navbar() {
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="overflow-hidden border-t border-[var(--border)] bg-[var(--surface)] xl:hidden"
+            className="overflow-hidden border-t border-(--border) bg-(--surface) xl:hidden"
             aria-label="Mobile navigation"
           >
             <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-3 sm:px-6">
@@ -198,8 +198,8 @@ export function Navbar() {
                     cn(
                       'flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold transition',
                       isActive
-                        ? 'bg-[var(--primary-soft)] text-[var(--primary-ink)]'
-                        : 'text-[var(--text-secondary)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary-ink-hover)]',
+                        ? 'bg-(--primary-soft) text-(--primary-ink)'
+                        : 'text-(--text-secondary) hover:bg-(--primary-soft) hover:text-(--primary-ink-hover)',
                     )
                   }
                 >
@@ -213,8 +213,8 @@ export function Navbar() {
                   cn(
                     'mt-1 flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-semibold transition',
                     isActive
-                      ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
-                      : 'border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:text-[var(--primary-ink-hover)]',
+                      ? 'border-(--primary) bg-(--primary) text-white'
+                      : 'border-(--border) bg-(--surface-secondary) text-(--text-primary) hover:border-(--border-hover) hover:text-(--primary-ink-hover)',
                   )
                 }
               >
@@ -228,8 +228,8 @@ export function Navbar() {
                   cn(
                     'flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-semibold transition',
                     isActive
-                      ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
-                      : 'border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:text-[var(--primary-ink-hover)]',
+                      ? 'border-(--primary) bg-(--primary) text-white'
+                      : 'border-(--border) bg-(--surface-secondary) text-(--text-primary) hover:border-(--border-hover) hover:text-(--primary-ink-hover)',
                   )
                 }
               >
@@ -243,8 +243,8 @@ export function Navbar() {
                   cn(
                     'flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-semibold transition',
                     isActive
-                      ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
-                      : 'border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:text-[var(--primary-ink-hover)]',
+                      ? 'border-(--primary) bg-(--primary) text-white'
+                      : 'border-(--border) bg-(--surface-secondary) text-(--text-primary) hover:border-(--border-hover) hover:text-(--primary-ink-hover)',
                   )
                 }
               >
@@ -254,7 +254,7 @@ export function Navbar() {
               <NavLink
                 to="/auth"
                 onClick={() => setOpen(false)}
-                className="flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)]"
+                className="flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-(--text-secondary) hover:bg-(--surface-secondary) hover:text-(--text-primary)"
               >
                 {profile?.role === 'shop' ? (
                   <Store className="h-4 w-4" />

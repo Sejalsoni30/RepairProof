@@ -153,9 +153,9 @@ export function ShareInviteModal({
       }
     >
       <div className="space-y-3.5">
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] px-3.5 py-2">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
-            <ShieldCheck className="h-4 w-4 text-[var(--primary-ink)]" />
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-(--border) bg-(--surface-secondary) px-3.5 py-2">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-(--text-primary)">
+            <ShieldCheck className="h-4 w-4 text-(--primary-ink)" />
             <span className="font-mono">{record.recordCode}</span>
             <Badge tone={active ? 'emerald' : expired ? 'amber' : 'slate'}>
               {active
@@ -175,7 +175,7 @@ export function ShareInviteModal({
             type="button"
             disabled={busy}
             onClick={() => void handleToggleEnabled()}
-            className="cursor-pointer text-xs font-bold text-[var(--primary-ink)] hover:text-[var(--primary-ink-hover)] hover:underline"
+            className="cursor-pointer text-xs font-bold text-(--primary-ink) hover:text-(--primary-ink-hover) hover:underline"
           >
             {record.shareEnabled
               ? lang === 'hi'
@@ -188,9 +188,9 @@ export function ShareInviteModal({
         </div>
 
         {/* Expiration selector */}
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs">
-          <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--text-secondary)]">
-            <Clock className="h-3.5 w-3.5 text-[var(--primary-ink)]" />
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-(--border) bg-(--surface) px-3.5 py-2 text-xs">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-(--text-secondary)">
+            <Clock className="h-3.5 w-3.5 text-(--primary-ink)" />
             <span>
               {record.shareExpiresAt
                 ? `${lang === 'hi' ? 'समाप्ति:' : 'Expires:'} ${formatDateTime(record.shareExpiresAt, lang)}`
@@ -204,7 +204,7 @@ export function ShareInviteModal({
             disabled={busy}
             value={expiryChoice}
             onChange={(e) => void handleExpiryChange(e.target.value as ExpiryOption)}
-            className="rounded-lg border border-[var(--border)] bg-[var(--surface-input)] px-2 py-1 text-xs font-semibold text-[var(--text-primary)]"
+            className="rounded-lg border border-(--border) bg-(--surface-input) px-2 py-1 text-xs font-semibold text-(--text-primary)"
           >
             <option value="24h">24 Hours</option>
             <option value="7d">7 Days</option>
@@ -214,7 +214,7 @@ export function ShareInviteModal({
         </div>
 
         {/* QR Code */}
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] p-3.5 sm:p-4">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-(--border) bg-(--surface-secondary) p-3.5 sm:p-4">
           {active && qrDataUrl ? (
             <div className="rounded-xl bg-white p-1.5 shadow-xs">
               <img
@@ -224,7 +224,7 @@ export function ShareInviteModal({
               />
             </div>
           ) : (
-            <div className="flex h-36 w-36 flex-col items-center justify-center gap-2 rounded-xl bg-[var(--surface)] text-xs text-[var(--text-muted)] sm:h-40 sm:w-40">
+            <div className="flex h-36 w-36 flex-col items-center justify-center gap-2 rounded-xl bg-(--surface) text-xs text-(--text-muted) sm:h-40 sm:w-40">
               <QrCode className="h-9 w-9" />
               <span>
                 {expired
@@ -237,7 +237,7 @@ export function ShareInviteModal({
               </span>
             </div>
           )}
-          <p className="mt-2 text-center text-[11px] font-medium text-[var(--text-secondary)]">
+          <p className="mt-2 text-center text-[11px] font-medium text-(--text-secondary)">
             {lang === 'hi'
               ? 'Repair Shop Portal खोलने के लिए स्कैन करें'
               : 'Scan to open the secure Repair Shop Portal'}
@@ -250,7 +250,7 @@ export function ShareInviteModal({
             type="text"
             readOnly
             value={inviteUrl}
-            className="min-h-10 flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface-input)] px-3 font-mono text-xs text-[var(--text-primary)]"
+            className="min-h-10 flex-1 rounded-xl border border-(--border) bg-(--surface-input) px-3 font-mono text-xs text-(--text-primary)"
           />
           <Button
             size="sm"
@@ -258,7 +258,7 @@ export function ShareInviteModal({
             disabled={!active}
             icon={
               copied ? (
-                <Check className="h-4 w-4 text-[var(--success)]" />
+                <Check className="h-4 w-4 text-(--success)" />
               ) : (
                 <Copy className="h-4 w-4" />
               )
@@ -270,8 +270,8 @@ export function ShareInviteModal({
         </div>
 
         {/* Honest local vs cloud sharing note */}
-        <div className="flex items-start gap-2 rounded-xl border border-[var(--primary-soft-border)] bg-[var(--primary-soft)] px-3.5 py-2.5 text-[11px] leading-relaxed text-[var(--text-primary)]">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--primary-ink)]" />
+        <div className="flex items-start gap-2 rounded-xl border border-(--primary-soft-border) bg-(--primary-soft) px-3.5 py-2.5 text-[11px] leading-relaxed text-(--text-primary)">
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-(--primary-ink)" />
           <span>
             {isSupabaseConfigured
               ? lang === 'hi'

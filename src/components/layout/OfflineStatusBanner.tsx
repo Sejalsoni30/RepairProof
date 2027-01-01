@@ -24,7 +24,7 @@ export function OfflineStatusBanner() {
   return (
     <div
       role="status"
-      className="no-print border-b border-[var(--warning-border)] bg-[var(--warning-bg)] px-4 py-2 text-xs font-semibold text-[var(--warning)]"
+      className="no-print border-b border-(--warning-border) bg-(--warning-bg) px-4 py-2 text-xs font-semibold text-(--warning)"
     >
       <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 text-center">
         <WifiOff className="h-3.5 w-3.5 shrink-0" />

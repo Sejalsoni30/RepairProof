@@ -101,8 +101,8 @@ export function DamageMapper({ markers, readOnly = false, onChange }: DamageMapp
       .filter((m) => m.face === face)
 
     return (
-      <div className="flex flex-col items-center rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] p-4">
-        <div className="mb-2.5 flex w-full items-center justify-between text-xs font-bold text-[var(--text-secondary)]">
+      <div className="flex flex-col items-center rounded-2xl border border-(--border) bg-(--surface-secondary) p-4">
+        <div className="mb-2.5 flex w-full items-center justify-between text-xs font-bold text-(--text-secondary)">
           <span>
             {face === 'front'
               ? lang === 'hi'
@@ -119,7 +119,7 @@ export function DamageMapper({ markers, readOnly = false, onChange }: DamageMapp
           viewBox="0 0 180 320"
           onClick={(e) => handleSvgClick(face, e)}
           className={cn(
-            'h-[250px] w-auto select-none sm:h-[280px]',
+            'h-62.5 w-auto select-none sm:h-70',
             !readOnly && 'cursor-crosshair',
           )}
           role={readOnly ? 'img' : 'button'}
@@ -289,15 +289,15 @@ export function DamageMapper({ markers, readOnly = false, onChange }: DamageMapp
   }
 
   return (
-    <div className="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
+    <div className="space-y-4 rounded-2xl border border-(--border) bg-(--surface) p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-start gap-2.5">
-          <MapPin className="mt-0.5 h-4.5 w-4.5 shrink-0 text-[var(--primary-ink)]" />
+          <MapPin className="mt-0.5 h-4.5 w-4.5 shrink-0 text-(--primary-ink)" />
           <div>
-            <h3 className="text-sm font-bold text-[var(--text-primary)] sm:text-base">
+            <h3 className="text-sm font-bold text-(--text-primary) sm:text-base">
               {lang === 'hi' ? 'विज़ुअल डैमेज मैप (Interactive Mapper)' : 'Interactive Physical Damage Mapper'}
             </h3>
-            <p className="text-xs text-[var(--text-secondary)]">
+            <p className="text-xs text-(--text-secondary)">
               {readOnly
                 ? lang === 'hi'
                   ? 'पहले से दर्ज खरोंच और नुकसान के पिन।'
@@ -331,9 +331,9 @@ export function DamageMapper({ markers, readOnly = false, onChange }: DamageMapp
 
       {/* Pending Marker Form */}
       {!readOnly && pendingPoint && (
-        <div className="space-y-3 rounded-2xl border border-[var(--primary-soft-border)] bg-[var(--primary-soft)] p-4">
+        <div className="space-y-3 rounded-2xl border border-(--primary-soft-border) bg-(--primary-soft) p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-bold text-[var(--text-primary)]">
+            <p className="text-xs font-bold text-(--text-primary)">
               {lang === 'hi' ? 'नया निशान:' : 'New pin at:'} {pendingPoint.zone} (
               {pendingPoint.face === 'front' ? 'Front' : 'Back'})
             </p>
@@ -346,8 +346,8 @@ export function DamageMapper({ markers, readOnly = false, onChange }: DamageMapp
                   className={cn(
                     'cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold transition',
                     severity === sev
-                      ? 'bg-[#111827] text-white'
-                      : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)]',
+                      ? 'bg-charcoal text-white'
+                      : 'border border-(--border) bg-(--surface) text-(--text-secondary)',
                   )}
                 >
                   {t.common[sev]}
@@ -394,8 +394,8 @@ export function DamageMapper({ markers, readOnly = false, onChange }: DamageMapp
               className={cn(
                 'flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-xs transition',
                 selectedId === m.id
-                  ? 'border-[var(--primary)] bg-[var(--primary-soft)]'
-                  : 'border-[var(--border)] bg-[var(--surface-secondary)]',
+                  ? 'border-(--primary) bg-(--primary-soft)'
+                  : 'border-(--border) bg-(--surface-secondary)',
               )}
             >
               <div className="flex flex-wrap items-center gap-2">
@@ -405,9 +405,9 @@ export function DamageMapper({ markers, readOnly = false, onChange }: DamageMapp
                 >
                   {idx + 1}
                 </span>
-                <span className="font-bold text-[var(--text-primary)]">{m.zone}</span>
+                <span className="font-bold text-(--text-primary)">{m.zone}</span>
                 <Badge tone={severityBadgeTone(m.severity)}>{t.common[m.severity]}</Badge>
-                <span className="text-[var(--text-secondary)]">— {m.note}</span>
+                <span className="text-(--text-secondary)">— {m.note}</span>
               </div>
               {!readOnly && onChange && (
                 <button
@@ -416,7 +416,7 @@ export function DamageMapper({ markers, readOnly = false, onChange }: DamageMapp
                     e.stopPropagation()
                     handleRemovePin(m.id)
                   }}
-                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger)]"
+                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-(--text-muted) hover:bg-(--danger-bg) hover:text-(--danger)"
                   aria-label="Remove pin"
                 >
                   <Trash2 className="h-3.5 w-3.5" />

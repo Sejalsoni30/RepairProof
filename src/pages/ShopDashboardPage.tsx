@@ -126,7 +126,7 @@ export function ShopDashboardPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       {/* Shop Header */}
-      <Card className="mb-6 border-[var(--border-strong)] bg-[#111827] text-[#F8FAFC] dark:bg-[var(--surface-secondary)]">
+      <Card className="mb-6 border-(--border-strong) bg-charcoal text-soft-white dark:bg-(--surface-secondary)">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="flex items-start gap-3.5">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-[#34D399]">
@@ -184,7 +184,7 @@ export function ShopDashboardPage() {
               <Button
                 size="sm"
                 variant="secondary"
-                className="border-white/15 bg-white/10 text-[#F8FAFC] hover:border-[#34D399] hover:bg-[#047857] hover:text-white"
+                className="border-white/15 bg-white/10 text-soft-white hover:border-[#34D399] hover:bg-emerald-hover hover:text-white"
               >
                 {lang === 'hi' ? 'ग्राहक डैशबोर्ड' : 'Customer Dashboard'}
               </Button>
@@ -201,35 +201,35 @@ export function ShopDashboardPage() {
             label: lang === 'hi' ? 'कुल जॉब्स' : 'Total Records',
             value: counts.total,
             icon: FolderOpen,
-            style: 'bg-[var(--surface-secondary)] text-[var(--text-primary)]',
+            style: 'bg-(--surface-secondary) text-(--text-primary)',
           },
           {
             key: 'needs_review' as ShopFilter,
             label: lang === 'hi' ? 'जांच / पुष्टि बाकी' : 'Needs Review',
             value: counts.needsReview,
             icon: Clock,
-            style: 'bg-[var(--warning-bg)] text-[var(--warning)]',
+            style: 'bg-(--warning-bg) text-(--warning)',
           },
           {
             key: 'in_progress' as ShopFilter,
             label: lang === 'hi' ? 'मरम्मत जारी' : 'In Progress',
             value: counts.inProgress,
             icon: Wrench,
-            style: 'bg-[var(--primary-soft)] text-[var(--primary-ink)]',
+            style: 'bg-(--primary-soft) text-(--primary-ink)',
           },
           {
             key: 'ready' as ShopFilter,
             label: lang === 'hi' ? 'पिकअप तैयार' : 'Ready Pickup',
             value: counts.ready,
             icon: PackageCheck,
-            style: 'bg-[var(--accent-soft)] text-[var(--accent)]',
+            style: 'bg-(--accent-soft) text-(--accent)',
           },
           {
             key: 'completed' as ShopFilter,
             label: lang === 'hi' ? 'पूर्ण' : 'Completed',
             value: counts.completed,
             icon: CheckCircle2,
-            style: 'bg-[var(--success-bg)] text-[var(--success)]',
+            style: 'bg-(--success-bg) text-(--success)',
           },
         ].map((kpi) => {
           const Icon = kpi.icon
@@ -244,7 +244,7 @@ export function ShopDashboardPage() {
               <Card
                 className={cn(
                   'h-full p-4',
-                  selected && 'border-[var(--primary)] ring-2 ring-[var(--primary-soft)]',
+                  selected && 'border-(--primary) ring-2 ring-(--primary-soft)',
                 )}
                 interactive
               >
@@ -252,11 +252,11 @@ export function ShopDashboardPage() {
                   <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${kpi.style}`}>
                     <Icon className="h-4.5 w-4.5" />
                   </span>
-                  <span className="text-2xl font-extrabold tabular-nums text-[var(--text-primary)]">
+                  <span className="text-2xl font-extrabold tabular-nums text-(--text-primary)">
                     {loading ? '—' : kpi.value}
                   </span>
                 </div>
-                <p className="mt-2.5 text-xs font-semibold text-[var(--text-secondary)]">
+                <p className="mt-2.5 text-xs font-semibold text-(--text-secondary)">
                   {kpi.label}
                 </p>
               </Card>
@@ -269,7 +269,7 @@ export function ShopDashboardPage() {
       <Card className="mb-6 p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1 lg:max-w-md">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-(--text-muted)" />
             <input
               type="search"
               value={query}
@@ -279,18 +279,18 @@ export function ShopDashboardPage() {
                   ? 'रिकॉर्ड ID, ग्राहक या मॉडल से खोजें...'
                   : 'Search by record ID, customer, device model, or issue...'
               }
-              className="min-h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-input)] py-2 pr-3 pl-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--primary)]"
+              className="min-h-10 w-full rounded-xl border border-(--border) bg-(--surface-input) py-2 pr-3 pl-10 text-sm text-(--text-primary) placeholder:text-(--text-muted) focus:border-(--primary)"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             {shopLabel && (
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)]">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-(--border) bg-(--surface-secondary) px-3 py-1.5 text-xs font-semibold text-(--text-primary)">
                 <input
                   type="checkbox"
                   checked={onlyMatchingShop}
                   onChange={(e) => setOnlyMatchingShop(e.target.checked)}
-                  className="h-3.5 w-3.5 accent-[var(--primary)]"
+                  className="h-3.5 w-3.5 accent-(--primary)"
                 />
                 <span>
                   {lang === 'hi' ? `केवल "${shopLabel}"` : `Only "${shopLabel}"`}
@@ -314,8 +314,8 @@ export function ShopDashboardPage() {
                 className={cn(
                   'cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition',
                   filter === key
-                    ? 'bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)]'
-                    : 'bg-[var(--surface-secondary)] text-[var(--text-secondary)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary-ink-hover)]',
+                    ? 'bg-(--primary) text-white hover:bg-(--primary-hover)'
+                    : 'bg-(--surface-secondary) text-(--text-secondary) hover:bg-(--primary-soft) hover:text-(--primary-ink-hover)',
                 )}
               >
                 {label}
@@ -327,7 +327,7 @@ export function ShopDashboardPage() {
 
       {/* Queue List */}
       {loading ? (
-        <Card className="py-12 text-center text-sm text-[var(--text-muted)]">
+        <Card className="py-12 text-center text-sm text-(--text-muted)">
           {lang === 'hi' ? 'लोड हो रहा है...' : 'Loading shop queue...'}
         </Card>
       ) : filtered.length === 0 ? (
@@ -349,7 +349,7 @@ export function ShopDashboardPage() {
                 <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs font-extrabold text-[var(--text-primary)]">
+                      <span className="font-mono text-xs font-extrabold text-(--text-primary)">
                         {rec.recordCode}
                       </span>
                       <RecordStatusBadge status={rec.status} />
@@ -364,25 +364,25 @@ export function ShopDashboardPage() {
                       {rec.isDemo && <Badge tone="cyan">Demo</Badge>}
                     </div>
 
-                    <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
+                    <h2 className="text-lg font-extrabold text-(--text-primary)">
                       {[rec.device.brand, rec.device.model].filter(Boolean).join(' ') || 'Untitled Device'}
-                      <span className="ml-2 text-sm font-semibold text-[var(--text-secondary)]">
+                      <span className="ml-2 text-sm font-semibold text-(--text-secondary)">
                         · {rec.device.ownerName || 'Owner'}
                       </span>
                     </h2>
 
-                    <p className="text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+                    <p className="text-xs leading-relaxed text-(--text-secondary) sm:text-sm">
                       <strong>{lang === 'hi' ? 'समस्या' : 'Issue'}:</strong>{' '}
                       {rec.repair.reportedIssue || '—'} ·{' '}
                       <strong>{lang === 'hi' ? 'शॉप' : 'Shop'}:</strong>{' '}
                       {rec.repair.shopName || 'Unassigned'} ·{' '}
                       <strong>{lang === 'hi' ? 'अनुमान' : 'Estimate'}:</strong>{' '}
-                      <span className="tabular-nums font-bold text-[var(--text-primary)]">
+                      <span className="tabular-nums font-bold text-(--text-primary)">
                         {formatINR(rec.repair.estimatedCost)}
                       </span>
                     </p>
 
-                    <p className="text-[11px] text-[var(--text-muted)]">
+                    <p className="text-[11px] text-(--text-muted)">
                       Updated: {formatDateTime(rec.updatedAt, lang)}
                       {rec.repair.expectedCompletionDate
                         ? ` · ETA: ${rec.repair.expectedCompletionDate}`

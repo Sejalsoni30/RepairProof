@@ -14,15 +14,15 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] active:bg-[var(--primary-active)] shadow-xs border border-transparent',
+    'bg-(--primary) text-white hover:bg-(--primary-hover) active:bg-(--primary-active) shadow-xs border border-transparent',
   navy:
-    'bg-[var(--navy-btn)] text-white hover:bg-[var(--navy-btn-hover)] shadow-xs border border-transparent dark:border-[var(--border-strong)]',
+    'bg-(--navy-btn) text-white hover:bg-(--navy-btn-hover) shadow-xs border border-transparent dark:border-(--border-strong)',
   secondary:
-    'bg-[var(--surface)] text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:bg-[var(--surface-secondary)] hover:text-[var(--primary-ink-hover)] border border-[var(--border)] shadow-xs',
+    'bg-(--surface) text-(--text-primary) hover:border-(--border-hover) hover:bg-(--surface-secondary) hover:text-(--primary-ink-hover) border border-(--border) shadow-xs',
   outline:
-    'bg-transparent text-[var(--primary-ink)] hover:bg-[var(--primary-soft-hover)] hover:text-[var(--primary-ink-hover)] hover:border-[var(--primary-hover)] border border-[var(--primary-soft-border)]',
+    'bg-transparent text-(--primary-ink) hover:bg-(--primary-soft-hover) hover:text-(--primary-ink-hover) hover:border-(--primary-hover) border border-(--primary-soft-border)',
   ghost:
-    'bg-transparent text-[var(--text-secondary)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary-ink-hover)] border border-transparent',
+    'bg-transparent text-(--text-secondary) hover:bg-(--primary-soft) hover:text-(--primary-ink-hover) border border-transparent',
   danger:
     'bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 border border-transparent shadow-xs',
 }

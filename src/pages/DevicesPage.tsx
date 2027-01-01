@@ -188,10 +188,10 @@ export function DevicesPage() {
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+          <h1 className="text-2xl font-extrabold tracking-tight text-(--text-primary) sm:text-3xl">
             {lang === 'hi' ? 'मेरी सहेजी गई डिवाइस प्रोफ़ाइल' : 'Saved Device Profiles'}
           </h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+          <p className="mt-1 text-sm text-(--text-secondary)">
             {lang === 'hi'
               ? 'अपने परिवार या व्यवसाय के स्मार्टफोन सहेजें और एक क्लिक में नया रिपेयर रिकॉर्ड शुरू करें।'
               : 'Manage your smartphones so starting a before-repair inspection takes one click.'}
@@ -215,7 +215,7 @@ export function DevicesPage() {
       </div>
 
       {loading ? (
-        <Card className="py-12 text-center text-sm text-[var(--text-muted)]">
+        <Card className="py-12 text-center text-sm text-(--text-muted)">
           {lang === 'hi' ? 'लोड हो रहा है...' : 'Loading saved devices...'}
         </Card>
       ) : devices.length === 0 ? (
@@ -242,14 +242,14 @@ export function DevicesPage() {
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary-ink)]">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-(--primary-soft) text-(--primary-ink)">
                         <Smartphone className="h-5 w-5" />
                       </div>
                       <div className="min-w-0">
-                        <h2 className="truncate text-base font-extrabold text-[var(--text-primary)]">
+                        <h2 className="truncate text-base font-extrabold text-(--text-primary)">
                           {dev.nickname}
                         </h2>
-                        <p className="truncate text-xs font-semibold text-[var(--text-secondary)]">
+                        <p className="truncate text-xs font-semibold text-(--text-secondary)">
                           {dev.brand} {dev.model}
                         </p>
                       </div>
@@ -259,38 +259,38 @@ export function DevicesPage() {
                     </Badge>
                   </div>
 
-                  <dl className="grid grid-cols-2 gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] p-3 text-xs">
+                  <dl className="grid grid-cols-2 gap-2 rounded-xl border border-(--border) bg-(--surface-secondary) p-3 text-xs">
                     <div>
-                      <dt className="text-[10px] text-[var(--text-muted)] uppercase">OS</dt>
-                      <dd className="font-semibold text-[var(--text-primary)]">{dev.androidVersion}</dd>
+                      <dt className="text-[10px] text-(--text-muted) uppercase">OS</dt>
+                      <dd className="font-semibold text-(--text-primary)">{dev.androidVersion}</dd>
                     </div>
                     <div>
-                      <dt className="text-[10px] text-[var(--text-muted)] uppercase">Owner</dt>
-                      <dd className="flex items-center gap-1 font-semibold text-[var(--text-primary)]">
-                        <User className="h-3 w-3 text-[var(--text-muted)]" />
+                      <dt className="text-[10px] text-(--text-muted) uppercase">Owner</dt>
+                      <dd className="flex items-center gap-1 font-semibold text-(--text-primary)">
+                        <User className="h-3 w-3 text-(--text-muted)" />
                         <span className="truncate">{dev.ownerName}</span>
                       </dd>
                     </div>
                     {dev.storageCapacity && (
                       <div>
-                        <dt className="text-[10px] text-[var(--text-muted)] uppercase">Storage</dt>
-                        <dd className="font-medium text-[var(--text-secondary)]">{dev.storageCapacity}</dd>
+                        <dt className="text-[10px] text-(--text-muted) uppercase">Storage</dt>
+                        <dd className="font-medium text-(--text-secondary)">{dev.storageCapacity}</dd>
                       </div>
                     )}
                     {dev.color && (
                       <div>
-                        <dt className="text-[10px] text-[var(--text-muted)] uppercase">Colour</dt>
-                        <dd className="font-medium text-[var(--text-secondary)]">{dev.color}</dd>
+                        <dt className="text-[10px] text-(--text-muted) uppercase">Colour</dt>
+                        <dd className="font-medium text-(--text-secondary)">{dev.color}</dd>
                       </div>
                     )}
                   </dl>
 
                   {dev.notes && (
-                    <p className="line-clamp-2 text-xs text-[var(--text-muted)]">{dev.notes}</p>
+                    <p className="line-clamp-2 text-xs text-(--text-muted)">{dev.notes}</p>
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-3">
+                <div className="flex flex-wrap items-center gap-2 border-t border-(--border) pt-3">
                   <Button
                     size="sm"
                     variant="primary"
@@ -303,7 +303,7 @@ export function DevicesPage() {
                   <button
                     type="button"
                     onClick={() => openEditModal(dev)}
-                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] transition hover:border-[var(--border-hover)] hover:text-[var(--primary-ink-hover)]"
+                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-(--border) bg-(--surface) text-(--text-secondary) transition hover:border-(--border-hover) hover:text-(--primary-ink-hover)"
                     aria-label="Edit device"
                   >
                     <Pencil className="h-4 w-4" />
@@ -311,7 +311,7 @@ export function DevicesPage() {
                   <button
                     type="button"
                     onClick={() => setDeleteTarget(dev)}
-                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] transition hover:bg-[var(--danger-bg)] hover:text-[var(--danger)]"
+                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-(--border) bg-(--surface) text-(--text-muted) transition hover:bg-(--danger-bg) hover:text-(--danger)"
                     aria-label="Delete device"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -512,7 +512,7 @@ export function DevicesPage() {
         }
       >
         {deleteTarget && (
-          <p className="text-sm font-bold text-[var(--text-primary)]">
+          <p className="text-sm font-bold text-(--text-primary)">
             {deleteTarget.nickname} ({deleteTarget.brand} {deleteTarget.model})
           </p>
         )}

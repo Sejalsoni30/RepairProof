@@ -137,9 +137,9 @@ export function GuidedDiagnosticsPanel({ testId, onAppendNote }: GuidedDiagnosti
   }
 
   return (
-    <div className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] p-4">
+    <div className="space-y-3 rounded-2xl border border-(--border) bg-(--surface-secondary) p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-bold tracking-wider text-[var(--primary-ink)] uppercase">
+        <span className="text-xs font-bold tracking-wider text-(--primary-ink) uppercase">
           {lang === 'hi' ? 'इंटरैक्टिव ब्राउज़र सहायक जांच' : 'Interactive Guided Tool'}
         </span>
         <Badge tone="slate">
@@ -149,7 +149,7 @@ export function GuidedDiagnosticsPanel({ testId, onAppendNote }: GuidedDiagnosti
 
       {testId === 'screen_touch' && (
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-(--text-secondary)">
             <span>
               {lang === 'hi'
                 ? 'नीचे दिए गए सभी 24 बॉक्स पर उंगली या माउस घुमाकर टच जांचें:'
@@ -163,7 +163,7 @@ export function GuidedDiagnosticsPanel({ testId, onAppendNote }: GuidedDiagnosti
           <div
             onPointerUp={() => setDragging(false)}
             onPointerLeave={() => setDragging(false)}
-            className="grid touch-none grid-cols-6 gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2 select-none"
+            className="grid touch-none grid-cols-6 gap-1.5 rounded-xl border border-(--border) bg-(--surface) p-2 select-none"
           >
             {Array.from({ length: TOUCH_CELL_COUNT }, (_, idx) => {
               const hit = Boolean(touchedCells[idx])
@@ -182,8 +182,8 @@ export function GuidedDiagnosticsPanel({ testId, onAppendNote }: GuidedDiagnosti
                   className={cn(
                     'flex h-10 cursor-pointer items-center justify-center rounded-lg border text-[11px] font-bold transition-colors',
                     hit
-                      ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
-                      : 'border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--text-muted)] hover:border-[var(--border-hover)]',
+                      ? 'border-(--primary) bg-(--primary) text-white'
+                      : 'border-(--border) bg-(--surface-secondary) text-(--text-muted) hover:border-(--border-hover)',
                   )}
                   aria-label={`Touch zone ${idx + 1}`}
                 >
@@ -222,7 +222,7 @@ export function GuidedDiagnosticsPanel({ testId, onAppendNote }: GuidedDiagnosti
 
       {testId === 'display_colors' && (
         <div className="space-y-3">
-          <p className="text-xs text-[var(--text-secondary)]">
+          <p className="text-xs text-(--text-secondary)">
             {lang === 'hi'
               ? 'फुलस्क्रीन रंग खोलें और टैप करके White, Black, Red, Green, Blue स्क्रीन पर कोई लाइन या धब्बा जांचें।'
               : 'Launch fullscreen solid colour plates and tap to cycle White, Black, Red, Green, Blue, and Gray to inspect for tint, burn-in, lines, or dead pixels.'}
@@ -252,7 +252,7 @@ export function GuidedDiagnosticsPanel({ testId, onAppendNote }: GuidedDiagnosti
           >
             {lang === 'hi' ? 'टेस्ट टोन चलाएं' : 'Play Gentle Speaker Chime'}
           </Button>
-          {helperMsg && <p className="text-xs text-[var(--text-secondary)]">{helperMsg}</p>}
+          {helperMsg && <p className="text-xs text-(--text-secondary)">{helperMsg}</p>}
         </div>
       )}
 
@@ -266,7 +266,7 @@ export function GuidedDiagnosticsPanel({ testId, onAppendNote }: GuidedDiagnosti
           >
             {lang === 'hi' ? 'वाइब्रेशन पल्स जांचें' : 'Trigger Vibration Pulse'}
           </Button>
-          {helperMsg && <p className="text-xs text-[var(--text-secondary)]">{helperMsg}</p>}
+          {helperMsg && <p className="text-xs text-(--text-secondary)">{helperMsg}</p>}
         </div>
       )}
 
@@ -284,7 +284,7 @@ export function GuidedDiagnosticsPanel({ testId, onAppendNote }: GuidedDiagnosti
               className={cn(
                 'rounded-full px-3 py-1 text-xs font-bold backdrop-blur-xs',
                 DISPLAY_SWATCHES[colorIdx].darkText
-                  ? 'bg-black/10 text-[#111827]'
+                  ? 'bg-black/10 text-charcoal'
                   : 'bg-white/15 text-white',
               )}
             >
@@ -307,7 +307,7 @@ export function GuidedDiagnosticsPanel({ testId, onAppendNote }: GuidedDiagnosti
             className={cn(
               'rounded-xl px-4 py-2 text-center text-xs font-semibold',
               DISPLAY_SWATCHES[colorIdx].darkText
-                ? 'bg-black/10 text-[#111827]'
+                ? 'bg-black/10 text-charcoal'
                 : 'bg-black/35 text-white',
             )}
           >

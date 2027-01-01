@@ -59,18 +59,18 @@ export function CustomerFeedbackPanel({
 
   return (
     <Card className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[var(--border)] pb-3">
+      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-(--border) pb-3">
         <div className="flex items-start gap-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary-ink)]">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-(--primary-soft) text-(--primary-ink)">
             <MessageSquare className="h-4.5 w-4.5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-[var(--text-primary)]">
+            <h2 className="text-base font-bold text-(--text-primary)">
               {lang === 'hi'
                 ? 'ग्राहक अनुभव और प्रतिक्रिया (Customer Feedback)'
                 : 'Post-Repair Customer Feedback'}
             </h2>
-            <p className="text-xs text-[var(--text-secondary)]">
+            <p className="text-xs text-(--text-secondary)">
               {lang === 'hi'
                 ? 'रिपेयर पारदर्शिता, अनुमान स्पष्टता और अनुभव पर अपनी निष्पक्ष प्रतिक्रिया दें।'
                 : 'Record honest, transparent feedback after repair completion and pickup.'}
@@ -91,13 +91,13 @@ export function CustomerFeedbackPanel({
       </div>
 
       {!eligible ? (
-        <p className="rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] px-4 py-3 text-xs text-[var(--text-muted)]">
+        <p className="rounded-xl border border-(--border) bg-(--surface-secondary) px-4 py-3 text-xs text-(--text-muted)">
           {lang === 'hi'
             ? 'रिपेयर "लेने के लिए तैयार" या "पूर्ण" होने के बाद ग्राहक प्रतिक्रिया दर्ज कर सकेंगे।'
             : 'Feedback unlocks once the repair reaches Ready for Pickup or After-Repair Completed.'}
         </p>
       ) : feedback && !editing ? (
-        <div className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] p-4 text-xs">
+        <div className="space-y-3 rounded-2xl border border-(--border) bg-(--surface-secondary) p-4 text-xs">
           <div className="flex items-center gap-1">
             {[1, 2, 3, 4, 5].map((star) => (
               <Star
@@ -106,11 +106,11 @@ export function CustomerFeedbackPanel({
                   'h-4.5 w-4.5',
                   star <= feedback.rating
                     ? 'fill-amber-400 text-amber-400'
-                    : 'text-[var(--text-muted)]',
+                    : 'text-(--text-muted)',
                 )}
               />
             ))}
-            <span className="ml-2 font-semibold text-[var(--text-muted)]">
+            <span className="ml-2 font-semibold text-(--text-muted)">
               {formatDateTime(feedback.submittedAt, lang)}
             </span>
           </div>
@@ -132,13 +132,13 @@ export function CustomerFeedbackPanel({
             )}
           </div>
           {feedback.comment && (
-            <p className="text-sm leading-relaxed text-[var(--text-primary)]">{feedback.comment}</p>
+            <p className="text-sm leading-relaxed text-(--text-primary)">{feedback.comment}</p>
           )}
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <span className="block text-xs font-bold text-[var(--text-secondary)] uppercase">
+            <span className="block text-xs font-bold text-(--text-secondary) uppercase">
               {lang === 'hi' ? 'रेटिंग चुनें' : 'Overall transparency & experience'}
             </span>
             <div className="flex items-center gap-1.5">
@@ -153,12 +153,12 @@ export function CustomerFeedbackPanel({
                   <Star
                     className={cn(
                       'h-6 w-6',
-                      star <= rating ? 'fill-amber-400 text-amber-400' : 'text-[var(--text-muted)]',
+                      star <= rating ? 'fill-amber-400 text-amber-400' : 'text-(--text-muted)',
                     )}
                   />
                 </button>
               ))}
-              <span className="ml-2 text-sm font-bold text-[var(--text-primary)]">
+              <span className="ml-2 text-sm font-bold text-(--text-primary)">
                 {rating} / 5
               </span>
             </div>
@@ -187,13 +187,13 @@ export function CustomerFeedbackPanel({
             ].map((item) => (
               <label
                 key={item.en}
-                className="flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)]"
+                className="flex cursor-pointer items-center gap-2 rounded-xl border border-(--border) bg-(--surface-secondary) px-3 py-2 text-xs font-semibold text-(--text-primary)"
               >
                 <input
                   type="checkbox"
                   checked={item.checked}
                   onChange={(e) => item.onChange(e.target.checked)}
-                  className="h-4 w-4 accent-[var(--primary)]"
+                  className="h-4 w-4 accent-(--primary)"
                 />
                 <span>{lang === 'hi' ? item.hi : item.en}</span>
               </label>

@@ -9,16 +9,35 @@ const CORE_ASSETS = [
   '/pwa-512.png',
 ]
 
-self.addEventListener('install', (event) => {
+/**
+ * @typedef {{
+ *   waitUntil: (promise: Promise<unknown>) => void
+ *   respondWith?: (response: Promise<Response> | Response) => void
+ *   request?: Request
+ *   data?: { type?: string }
+ * }} SwEvent
+ *
+ * @typedef {{
+ *   addEventListener: (type: string, listener: (event: SwEvent) => void) => void
+ *   skipWaiting: () => Promise<void>
+ *   clients: { claim: () => Promise<void> }
+ *   location: Location
+ * }} SwScope
+ */
+
+/** @type {SwScope} */
+const sw = /** @type {SwScope} */ (/** @type {unknown} */ (self))
+
+sw.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
       .then((cache) => cache.addAll(CORE_ASSETS).catch(() => undefined))
-      .then(() => self.skipWaiting()),
+      .then(() => sw.skipWaiting()),
   )
 })
 
-self.addEventListener('activate', (event) => {
+sw.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
@@ -29,19 +48,19 @@ self.addEventListener('activate', (event) => {
             .map((key) => caches.delete(key)),
         ),
       )
-      .then(() => self.clients.claim()),
+      .then(() => sw.clients.claim()),
   )
 })
 
-self.addEventListener('message', (event) => {
+sw.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting()
+    void sw.skipWaiting()
   }
 })
 
-self.addEventListener('fetch', (event) => {
-  const { request } = event
-  if (request.method !== 'GET') return
+sw.addEventListener('fetch', (event) => {
+  const request = event.request
+  if (!request || request.method !== 'GET' || !event.respondWith) return
 
   let url
   try {
@@ -51,7 +70,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return
-  if (url.origin !== self.location.origin) return
+  if (url.origin !== sw.location.origin) return
 
   // Never intercept Vite dev/HMR endpoints if SW happens to run locally
   if (
@@ -81,18 +100,17 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(request).then((cached) => {
-      const networkFetch = fetch(request)
-        .then((response) => {
-          if (response && response.ok && response.type === 'basic') {
-            const copy = response.clone()
-            void caches.open(CACHE_NAME).then((cache) => cache.put(request, copy))
-          }
-          return response
-        })
-        .catch(() => cached)
-
-      return cached || networkFetch
+    caches.match(request).then(async (cached) => {
+      try {
+        const response = await fetch(request)
+        if (response && response.ok && response.type === 'basic') {
+          const copy = response.clone()
+          void caches.open(CACHE_NAME).then((cache) => cache.put(request, copy))
+        }
+        return response
+      } catch {
+        return cached || Response.error()
+      }
     }),
   )
 })

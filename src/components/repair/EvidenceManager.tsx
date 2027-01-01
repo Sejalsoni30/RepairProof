@@ -153,7 +153,7 @@ export function EvidenceManager({
                 ? 'बाद के साक्ष्य'
                 : 'After Evidence'}
           </Badge>
-          <span className="text-xs font-semibold text-[var(--text-muted)]">
+          <span className="text-xs font-semibold text-(--text-muted)">
             {filtered.length}{' '}
             {lang === 'hi' ? 'फ़ाइलें' : filtered.length === 1 ? 'file' : 'files'}
           </span>
@@ -161,7 +161,7 @@ export function EvidenceManager({
       </div>
 
       {!readOnly && (
-        <div className="grid gap-3 rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-secondary)] p-4 sm:grid-cols-12 sm:items-end">
+        <div className="grid gap-3 rounded-2xl border border-dashed border-(--border-strong) bg-(--surface-secondary) p-4 sm:grid-cols-12 sm:items-end">
           <div className="sm:col-span-4">
             <SelectField
               label={lang === 'hi' ? 'श्रेणी' : 'Category'}
@@ -176,7 +176,7 @@ export function EvidenceManager({
             </SelectField>
           </div>
           <div className="space-y-1.5 sm:col-span-5">
-            <label className="block text-sm font-semibold text-[var(--text-primary)]">
+            <label className="block text-sm font-semibold text-(--text-primary)">
               {lang === 'hi' ? 'विवरण (वैकल्पिक)' : 'Description (optional)'}
             </label>
             <input
@@ -188,7 +188,7 @@ export function EvidenceManager({
                   ? 'जैसे: टच रिस्पॉन्स वीडियो या कोने की खरोंच'
                   : 'e.g. Touch screen clip or scuff near corner'
               }
-              className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-input)] px-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--primary)]"
+              className="min-h-11 w-full rounded-xl border border-(--border) bg-(--surface-input) px-3.5 text-sm text-(--text-primary) placeholder:text-(--text-muted) focus:border-(--primary)"
             />
           </div>
           <div className="sm:col-span-3">
@@ -212,7 +212,7 @@ export function EvidenceManager({
               {lang === 'hi' ? 'फोटो / वीडियो जोड़ें' : 'Add Photo / Video'}
             </Button>
           </div>
-          <p className="text-[11px] text-[var(--text-muted)] sm:col-span-12">
+          <p className="text-[11px] text-(--text-muted) sm:col-span-12">
             {lang === 'hi'
               ? 'JPG, PNG, WebP (अधिकतम 12 MB) या छोटे MP4/WebM वीडियो (अधिकतम 25 MB) चुनें।'
               : 'Supports JPG, PNG, WebP photos (up to 12 MB) and short MP4 / WebM condition clips (up to 25 MB).'}
@@ -221,7 +221,7 @@ export function EvidenceManager({
       )}
 
       {filtered.length === 0 ? (
-        <p className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-5 text-center text-xs text-[var(--text-muted)]">
+        <p className="rounded-xl border border-(--border) bg-(--surface) px-4 py-5 text-center text-xs text-(--text-muted)">
           {lang === 'hi'
             ? 'इस चरण के लिए अभी कोई फोटो या वीडियो नहीं जुड़ा है।'
             : 'No evidence photos or videos uploaded for this phase yet.'}
@@ -233,9 +233,9 @@ export function EvidenceManager({
             return (
               <div
                 key={att.id}
-                className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xs"
+                className="overflow-hidden rounded-2xl border border-(--border) bg-(--surface) shadow-xs"
               >
-                <div className="group relative aspect-[4/3] w-full bg-[var(--surface-secondary)]">
+                <div className="group relative aspect-4/3 w-full bg-(--surface-secondary)">
                   {previews[att.id] &&
                     (isVideo ? (
                       <video
@@ -243,7 +243,7 @@ export function EvidenceManager({
                         controls
                         playsInline
                         preload="metadata"
-                        className="h-full w-full bg-[#111827] object-cover"
+                        className="h-full w-full bg-charcoal object-cover"
                       />
                     ) : (
                       <img
@@ -253,7 +253,7 @@ export function EvidenceManager({
                       />
                     ))}
                   {isVideo && (
-                    <span className="pointer-events-none absolute top-2 left-2 inline-flex items-center gap-1 rounded-md bg-[#111827]/85 px-2 py-0.5 text-[10px] font-bold text-[#34D399]">
+                    <span className="pointer-events-none absolute top-2 left-2 inline-flex items-center gap-1 rounded-md bg-charcoal/85 px-2 py-0.5 text-[10px] font-bold text-[#34D399]">
                       <Film className="h-3 w-3" />
                       VIDEO
                     </span>
@@ -261,7 +261,7 @@ export function EvidenceManager({
                   <button
                     type="button"
                     onClick={() => setLightbox(att)}
-                    className="absolute right-2 bottom-2 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-[#111827]/85 text-white transition hover:bg-[#047857]"
+                    className="absolute right-2 bottom-2 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-charcoal/85 text-white transition hover:bg-emerald-hover"
                     aria-label="Preview media"
                   >
                     <Eye className="h-4 w-4" />
@@ -270,7 +270,7 @@ export function EvidenceManager({
                 <div className="space-y-2 p-3">
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
                     <Badge tone="slate">{getCategoryLabel(att.category)}</Badge>
-                    <span className="text-[10px] font-semibold text-[var(--text-muted)] uppercase">
+                    <span className="text-[10px] font-semibold text-(--text-muted) uppercase">
                       {att.uploadedBy} · {formatBytes(att.size)}
                     </span>
                   </div>
@@ -284,24 +284,24 @@ export function EvidenceManager({
                         }
                       }}
                       placeholder={lang === 'hi' ? 'विवरण जोड़ें...' : 'Add description...'}
-                      className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--primary)] focus:bg-[var(--surface-input)]"
+                      className="w-full rounded-lg border border-(--border) bg-(--surface-secondary) px-2.5 py-1.5 text-xs text-(--text-primary) focus:border-(--primary) focus:bg-(--surface-input)"
                     />
                   ) : (
                     att.description && (
-                      <p className="text-xs leading-snug text-[var(--text-secondary)]">
+                      <p className="text-xs leading-snug text-(--text-secondary)">
                         {att.description}
                       </p>
                     )
                   )}
                   <div className="flex items-center justify-between gap-2 pt-0.5">
-                    <span className="truncate text-[11px] text-[var(--text-muted)]">
+                    <span className="truncate text-[11px] text-(--text-muted)">
                       {att.fileName}
                     </span>
                     {!readOnly && (
                       <button
                         type="button"
                         onClick={() => void handleRemove(att)}
-                        className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[var(--text-muted)] transition hover:bg-[var(--danger-bg)] hover:text-[var(--danger)]"
+                        className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-(--text-muted) transition hover:bg-(--danger-bg) hover:text-(--danger)"
                         aria-label={t.wizard.damage.removePhoto}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -318,19 +318,19 @@ export function EvidenceManager({
       {/* Lightbox Modal */}
       {lightbox && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/85 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/85 p-4 backdrop-blur-xs"
           onClick={() => setLightbox(null)}
           role="dialog"
           aria-modal="true"
         >
           <div
-            className="relative flex max-h-[calc(100dvh-2rem)] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-elevated)]"
+            className="relative flex max-h-[calc(100dvh-2rem)] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-(--shadow-elevated)"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setLightbox(null)}
-              className="absolute top-3 right-3 z-10 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[var(--surface-secondary)] text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
+              className="absolute top-3 right-3 z-10 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-(--surface-secondary) text-(--text-primary) hover:bg-(--surface-muted)"
               aria-label="Close preview"
             >
               <X className="h-5 w-5" />
@@ -341,20 +341,20 @@ export function EvidenceManager({
                 controls
                 autoPlay
                 playsInline
-                className="min-h-0 max-h-[calc(100dvh-9rem)] w-full rounded-xl bg-[#111827]"
+                className="min-h-0 max-h-[calc(100dvh-9rem)] w-full rounded-xl bg-charcoal"
               />
             ) : (
               <img
                 src={previews[lightbox.id]}
                 alt={lightbox.description || lightbox.fileName}
-                className="min-h-0 max-h-[calc(100dvh-9rem)] w-full rounded-xl bg-[var(--surface-secondary)] object-contain"
+                className="min-h-0 max-h-[calc(100dvh-9rem)] w-full rounded-xl bg-(--surface-secondary) object-contain"
               />
             )}
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div>
-                <p className="font-bold text-[var(--text-primary)]">{lightbox.fileName}</p>
+                <p className="font-bold text-(--text-primary)">{lightbox.fileName}</p>
                 {lightbox.description && (
-                  <p className="text-[var(--text-secondary)]">{lightbox.description}</p>
+                  <p className="text-(--text-secondary)">{lightbox.description}</p>
                 )}
               </div>
               <Badge tone={lightbox.phase === 'before' ? 'blue' : 'emerald'}>

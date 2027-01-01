@@ -28,7 +28,7 @@ export function RecordCard({ record, onDelete, onDownloadPdf, downloadingId }: R
       <div className="space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-xs font-bold text-[var(--text-primary)]">
+            <span className="font-mono text-xs font-bold text-(--text-primary)">
               {record.recordCode}
             </span>
             <RecordStatusBadge status={record.status} />
@@ -39,45 +39,45 @@ export function RecordCard({ record, onDelete, onDownloadPdf, downloadingId }: R
             {record.isDemo && <Badge tone="cyan">{t.common.demoBadge}</Badge>}
           </div>
           {record.repair.estimatedCost && (
-            <span className="text-xs font-bold tabular-nums text-[var(--text-primary)]">
+            <span className="text-xs font-bold tabular-nums text-(--text-primary)">
               {formatINR(record.repair.estimatedCost)}
             </span>
           )}
         </div>
 
         <div className="flex items-start gap-3">
-          <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--primary-ink)]">
+          <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-(--border) bg-(--surface-secondary) text-(--primary-ink)">
             <Smartphone className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <h3 className="truncate text-base font-bold text-[var(--text-primary)]">
+            <h3 className="truncate text-base font-bold text-(--text-primary)">
               {deviceTitle}
             </h3>
-            <p className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
+            <p className="mt-0.5 truncate text-xs text-(--text-secondary)">
               {record.repair.shopName || record.device.ownerName || t.common.notRecorded}
             </p>
             {record.repair.reportedIssue && (
-              <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--text-muted)]">
+              <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-(--text-muted)">
                 {record.repair.reportedIssue}
               </p>
             )}
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium text-[var(--text-muted)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium text-(--text-muted)">
           <span className="inline-flex items-center gap-1.5">
             <Calendar className="h-3.5 w-3.5" />
             <span>
               {t.common.updatedAt}: {formatDateTime(record.updatedAt, lang)}
             </span>
           </span>
-          <span className="font-semibold text-[var(--primary-ink)]">
+          <span className="font-semibold text-(--primary-ink)">
             {getStageLabel(record.lifecycleStage, lang)}
           </span>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-3">
+      <div className="flex flex-wrap items-center gap-2 border-t border-(--border) pt-3">
         <Link to={`/repair/${record.id}`} className="flex-1 sm:flex-initial">
           <Button
             size="sm"
@@ -121,7 +121,7 @@ export function RecordCard({ record, onDelete, onDownloadPdf, downloadingId }: R
           <button
             type="button"
             onClick={() => onDelete(record)}
-            className="ml-auto inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[var(--text-muted)] transition hover:bg-[var(--danger-bg)] hover:text-[var(--danger)]"
+            className="ml-auto inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-(--text-muted) transition hover:bg-(--danger-bg) hover:text-(--danger)"
             aria-label={t.common.delete}
             title={t.common.delete}
           >

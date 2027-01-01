@@ -71,12 +71,12 @@ export function RepairTimeline({
 
   return (
     <Card className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-(--border) pb-3">
         <div>
-          <h2 className="text-base font-bold text-[var(--text-primary)] sm:text-lg">
+          <h2 className="text-base font-bold text-(--text-primary) sm:text-lg">
             {lang === 'hi' ? 'लाइव रिपेयर ट्रैकिंग टाइमलाइन' : 'Live Repair Tracking Timeline'}
           </h2>
-          <p className="text-xs text-[var(--text-secondary)]">
+          <p className="text-xs text-(--text-secondary)">
             {lang === 'hi'
               ? 'हर चरण समय (timestamp) और उपयोगकर्ता के साथ दर्ज होता है।'
               : 'Every stage update is recorded dynamically with timestamps.'}
@@ -103,7 +103,7 @@ export function RepairTimeline({
                   aria-hidden="true"
                   className={cn(
                     'absolute top-9 left-4 h-[calc(100%-0.5rem)] w-0.5',
-                    idx < activeIdx ? 'bg-[var(--primary)]' : 'bg-[var(--border)]',
+                    idx < activeIdx ? 'bg-(--primary)' : 'bg-(--border)',
                   )}
                 />
               )}
@@ -111,12 +111,12 @@ export function RepairTimeline({
               <div
                 className={cn(
                   'relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 transition-all',
-                  done && 'border-[var(--primary)] bg-[var(--primary)] text-white',
+                  done && 'border-(--primary) bg-(--primary) text-white',
                   active &&
-                    'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-ink)] ring-4 ring-[var(--primary-soft)]',
+                    'border-(--primary) bg-(--primary-soft) text-(--primary-ink) ring-4 ring-(--primary-soft)',
                   !done &&
                     !active &&
-                    'border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--text-muted)]',
+                    'border-(--border) bg-(--surface-secondary) text-(--text-muted)',
                 )}
               >
                 <Icon className="h-4 w-4" />
@@ -128,25 +128,25 @@ export function RepairTimeline({
                     className={cn(
                       'text-sm font-bold',
                       done || active
-                        ? 'text-[var(--text-primary)]'
-                        : 'text-[var(--text-muted)]',
+                        ? 'text-(--text-primary)'
+                        : 'text-(--text-muted)',
                     )}
                   >
                     {getStageLabel(stage, lang)}
                   </p>
                   {log && (
-                    <span className="text-[11px] font-medium text-[var(--text-muted)]">
+                    <span className="text-[11px] font-medium text-(--text-muted)">
                       {formatDateTime(log.createdAt, lang)}
                     </span>
                   )}
                 </div>
                 {log ? (
-                  <p className="mt-0.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                  <p className="mt-0.5 text-xs leading-relaxed text-(--text-secondary)">
                     {log.note && <span>{log.note} · </span>}
-                    <span className="font-semibold text-[var(--primary-ink)]">{log.actorName}</span>
+                    <span className="font-semibold text-(--primary-ink)">{log.actorName}</span>
                   </p>
                 ) : (
-                  <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                  <p className="mt-0.5 text-[11px] text-(--text-muted)">
                     {lang === 'hi' ? 'प्रतीक्षित' : 'Pending'}
                   </p>
                 )}
@@ -160,16 +160,16 @@ export function RepairTimeline({
       {canUpdate && onUpdateStage && (
         <form
           onSubmit={handleSubmit}
-          className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] p-4"
+          className="space-y-3 rounded-2xl border border-(--border) bg-(--surface-secondary) p-4"
         >
-          <p className="text-xs font-bold tracking-wide text-[var(--text-secondary)] uppercase">
+          <p className="text-xs font-bold tracking-wide text-(--text-secondary) uppercase">
             {lang === 'hi' ? 'स्टेटस अपडेट जोड़ें' : 'Post Status Update'}
           </p>
           <div className="grid gap-3 sm:grid-cols-12">
             <select
               value={selectedStage}
               onChange={(e) => setSelectedStage(e.target.value as LifecycleStage)}
-              className="min-h-10 rounded-xl border border-[var(--border)] bg-[var(--surface-input)] px-3 text-sm font-medium text-[var(--text-primary)] sm:col-span-5"
+              className="min-h-10 rounded-xl border border-(--border) bg-(--surface-input) px-3 text-sm font-medium text-(--text-primary) sm:col-span-5"
             >
               {allowedStages.map((s) => (
                 <option key={s} value={s}>
@@ -186,7 +186,7 @@ export function RepairTimeline({
                   ? 'छोटा अपडेट नोट (जैसे: डिस्प्ले फिट हो गया)...'
                   : 'Short update note (e.g. Display replaced, testing)...'
               }
-              className="min-h-10 rounded-xl border border-[var(--border)] bg-[var(--surface-input)] px-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] sm:col-span-5"
+              className="min-h-10 rounded-xl border border-(--border) bg-(--surface-input) px-3 text-sm text-(--text-primary) placeholder:text-(--text-muted) sm:col-span-5"
             />
             <Button
               type="submit"

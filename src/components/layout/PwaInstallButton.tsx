@@ -22,7 +22,7 @@ export function PwaInstallButton() {
       type="button"
       onClick={() => void promptInstall()}
       disabled={installing}
-      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#059669]/50 bg-[#059669] px-3.5 py-1 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#047857] disabled:cursor-not-allowed disabled:opacity-60"
+      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-emerald/50 bg-emerald px-3.5 py-1 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-emerald-hover disabled:cursor-not-allowed disabled:opacity-60"
     >
       <Download className="h-3.5 w-3.5" />
       {installing

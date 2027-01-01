@@ -25,27 +25,27 @@ export function PhoneDiagnosticIllustration() {
   const accentHex = isDark ? '#34D399' : '#047857'
 
   return (
-    <div className="relative mx-auto w-full max-w-[460px] select-none">
+    <div className="relative mx-auto w-full max-w-115 select-none">
       <motion.div
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: 'easeOut' }}
-        className="relative rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-elevated)] sm:p-6"
+        className="relative rounded-3xl border border-(--border) bg-(--surface) p-5 shadow-(--shadow-elevated) sm:p-6"
       >
         {/* Top bar of diagnostic card */}
-        <div className="mb-4 flex items-center justify-between border-b border-[var(--border)] pb-3">
+        <div className="mb-4 flex items-center justify-between border-b border-(--border) pb-3">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#111827] text-[#34D399] dark:bg-[var(--surface-muted)]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-charcoal text-[#34D399] dark:bg-(--surface-muted)">
               <ShieldCheck className="h-4 w-4" />
             </div>
             <div>
-              <p className="text-xs font-bold text-[var(--text-primary)]">RepairProof Record</p>
-              <p className="text-[11px] font-medium text-[var(--text-muted)]">
+              <p className="text-xs font-bold text-(--text-primary)">RepairProof Record</p>
+              <p className="text-[11px] font-medium text-(--text-muted)">
                 {lang === 'hi' ? 'उदाहरण दृश्य • साझा जांच' : 'Sample preview • Shared check'}
               </p>
             </div>
           </div>
-          <span className="rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--accent)]">
+          <span className="rounded-full border border-(--accent-border) bg-(--accent-soft) px-2.5 py-0.5 text-[11px] font-bold text-(--accent)">
             RP-DEMO
           </span>
         </div>
@@ -56,7 +56,7 @@ export function PhoneDiagnosticIllustration() {
             <div className="relative">
               <svg
                 viewBox="0 0 150 265"
-                className="h-[224px] w-auto sm:h-[248px]"
+                className="h-56 w-auto sm:h-62"
                 aria-label="Smartphone diagnostic illustration"
               >
                 {/* Outer frame */}
@@ -129,7 +129,7 @@ export function PhoneDiagnosticIllustration() {
                 aria-hidden="true"
                 animate={{ y: [24, 172, 24] }}
                 transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-                className="pointer-events-none absolute inset-x-3 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#10B981] to-transparent opacity-75"
+                className="pointer-events-none absolute inset-x-3 h-0.5 rounded-full bg-linear-to-r from-transparent via-[#10B981] to-transparent opacity-75"
               />
             </div>
           </div>
@@ -150,17 +150,17 @@ export function PhoneDiagnosticIllustration() {
                   initial={{ opacity: 0, x: 10 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.15 + idx * 0.06, duration: 0.35 }}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] px-3 py-2 transition-colors hover:border-[var(--border-hover)]"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-(--border) bg-(--surface-secondary) px-3 py-2 transition-colors hover:border-(--border-hover)"
                 >
-                  <span className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
-                    <Icon className="h-3.5 w-3.5 shrink-0 text-[var(--primary-ink)]" />
+                  <span className="flex items-center gap-2 text-xs font-semibold text-(--text-primary)">
+                    <Icon className="h-3.5 w-3.5 shrink-0 text-(--primary-ink)" />
                     <span className="truncate">{lang === 'hi' ? row.hi : row.en}</span>
                   </span>
                   <span
                     className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
                       row.ok
-                        ? 'bg-[var(--success-bg)] text-[var(--success)]'
-                        : 'bg-[var(--warning-bg)] text-[var(--warning)]'
+                        ? 'bg-(--success-bg) text-(--success)'
+                        : 'bg-(--warning-bg) text-(--warning)'
                     }`}
                   >
                     {lang === 'hi' ? row.badgeHi : row.badgeEn}
@@ -169,7 +169,7 @@ export function PhoneDiagnosticIllustration() {
               )
             })}
 
-            <div className="mt-3 flex items-center justify-between rounded-xl border border-[var(--border-strong)] bg-[#111827] px-3.5 py-2.5 text-[#F8FAFC] dark:bg-[var(--surface-muted)]">
+            <div className="mt-3 flex items-center justify-between rounded-xl border border-(--border-strong) bg-charcoal px-3.5 py-2.5 text-soft-white dark:bg-(--surface-muted)">
               <div className="flex items-center gap-2">
                 <FileCheck2 className="h-4 w-4 text-[#34D399]" />
                 <span className="text-[11px] font-semibold">

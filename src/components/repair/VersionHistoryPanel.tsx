@@ -37,14 +37,14 @@ export function VersionHistoryPanel({ record, onCreateNewVersion }: VersionHisto
 
   return (
     <Card className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border)] pb-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-(--border) pb-3">
         <div className="flex items-start gap-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-secondary)] text-[var(--primary-ink)]">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-(--surface-secondary) text-(--primary-ink)">
             <History className="h-4.5 w-4.5" />
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-bold text-[var(--text-primary)]">
+              <h2 className="text-base font-bold text-(--text-primary)">
                 {lang === 'hi' ? 'संस्करण इतिहास (Version History)' : 'Version History'}
               </h2>
               <Badge tone="navy">v{record.version}</Badge>
@@ -55,7 +55,7 @@ export function VersionHistoryPanel({ record, onCreateNewVersion }: VersionHisto
                 </Badge>
               )}
             </div>
-            <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+            <p className="mt-0.5 text-xs text-(--text-secondary)">
               {lang === 'hi'
                 ? 'हस्ताक्षरित रिपोर्ट कभी भी चुपचाप बदली नहीं जाती। बदलाव के लिए नया वर्ज़न बनता है।'
                 : 'Acknowledged reports are never silently edited. Corrections archive the current snapshot and create a new version.'}
@@ -76,7 +76,7 @@ export function VersionHistoryPanel({ record, onCreateNewVersion }: VersionHisto
       </div>
 
       {record.versions.length === 0 ? (
-        <p className="text-xs text-[var(--text-muted)]">
+        <p className="text-xs text-(--text-muted)">
           {lang === 'hi'
             ? `अभी केवल मूल संस्करण v${record.version} मौजूद है।`
             : `Only current version v${record.version} exists — no archived revisions yet.`}
@@ -86,21 +86,21 @@ export function VersionHistoryPanel({ record, onCreateNewVersion }: VersionHisto
           {[...record.versions].reverse().map((ver) => (
             <li
               key={ver.version}
-              className="rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] p-3 text-xs"
+              className="rounded-xl border border-(--border) bg-(--surface-secondary) p-3 text-xs"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-bold text-[var(--text-primary)]">
+                <span className="font-bold text-(--text-primary)">
                   v{ver.version} ({lang === 'hi' ? 'संग्रहीत स्नैपशॉट' : 'Archived snapshot'})
                 </span>
-                <span className="text-[var(--text-muted)]">
+                <span className="text-(--text-muted)">
                   {formatDateTime(ver.archivedAt, lang)}
                 </span>
               </div>
-              <p className="mt-1 text-[var(--text-secondary)]">
+              <p className="mt-1 text-(--text-secondary)">
                 <strong>{lang === 'hi' ? 'कारण' : 'Reason'}:</strong> {ver.reason} ·{' '}
                 <span>{ver.actorName}</span>
               </p>
-              <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+              <p className="mt-0.5 text-[11px] text-(--text-muted)">
                 {ver.snapshot.device.brand} {ver.snapshot.device.model} · Estimate:{' '}
                 {ver.snapshot.repair.estimatedCost || '—'} · Stage: {ver.snapshot.lifecycleStage}
               </p>

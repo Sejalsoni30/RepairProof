@@ -144,15 +144,15 @@ export function DashboardPage() {
                   : 'Local-First Mode (IndexedDB)'}
             </Badge>
             {!isSupabaseConfigured && (
-              <Link to="/auth" className="text-xs font-semibold text-[var(--primary-ink)] hover:text-[var(--primary-ink-hover)] hover:underline">
+              <Link to="/auth" className="text-xs font-semibold text-(--primary-ink) hover:text-(--primary-ink-hover) hover:underline">
                 {lang === 'hi' ? 'Supabase सेटअप →' : 'Configure Supabase →'}
               </Link>
             )}
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+          <h1 className="text-2xl font-extrabold tracking-tight text-(--text-primary) sm:text-3xl">
             {t.dashboard.title}
           </h1>
-          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-(--text-secondary) sm:text-base">
             {t.dashboard.subtitle}
           </p>
         </div>
@@ -187,11 +187,11 @@ export function DashboardPage() {
       </div>
 
       {/* Honest Demo & Local Data Notice */}
-      <div className="mt-6 flex items-start gap-3 rounded-2xl border border-[var(--primary-soft-border)] bg-[var(--primary-soft)] px-4 py-3.5 text-sm text-[var(--text-primary)]">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary-ink)]" />
+      <div className="mt-6 flex items-start gap-3 rounded-2xl border border-(--primary-soft-border) bg-(--primary-soft) px-4 py-3.5 text-sm text-(--text-primary)">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-(--primary-ink)" />
         <div className="text-xs leading-relaxed sm:text-sm">
           <span className="font-bold">{t.dashboard.demoDisclaimerTitle}: </span>
-          <span className="text-[var(--text-secondary)]">{t.dashboard.demoDisclaimerBody}</span>
+          <span className="text-(--text-secondary)">{t.dashboard.demoDisclaimerBody}</span>
         </div>
       </div>
 
@@ -202,28 +202,28 @@ export function DashboardPage() {
             label: t.dashboard.totalLabel,
             value: counts.total,
             icon: FolderOpen,
-            iconStyle: 'bg-[var(--surface-secondary)] text-[var(--text-primary)]',
+            iconStyle: 'bg-(--surface-secondary) text-(--text-primary)',
             target: 'all' as DashboardFilter,
           },
           {
             label: lang === 'hi' ? 'सक्रिय रिपेयर' : 'Active Repairs',
             value: counts.active,
             icon: Wrench,
-            iconStyle: 'bg-[var(--primary-soft)] text-[var(--primary-ink)]',
+            iconStyle: 'bg-(--primary-soft) text-(--primary-ink)',
             target: 'active' as DashboardFilter,
           },
           {
             label: lang === 'hi' ? 'लंबित पुष्टि' : 'Pending Confirmations',
             value: counts.pending,
             icon: Clock,
-            iconStyle: 'bg-[var(--warning-bg)] text-[var(--warning)]',
+            iconStyle: 'bg-(--warning-bg) text-(--warning)',
             target: 'pending' as DashboardFilter,
           },
           {
             label: t.dashboard.completedLabel,
             value: counts.completed,
             icon: CheckCircle2,
-            iconStyle: 'bg-[var(--success-bg)] text-[var(--success)]',
+            iconStyle: 'bg-(--success-bg) text-(--success)',
             target: 'completed' as DashboardFilter,
           },
         ].map((stat) => {
@@ -239,7 +239,7 @@ export function DashboardPage() {
               <Card
                 className={cn(
                   'h-full p-4 transition sm:p-5',
-                  selected && 'border-[var(--primary)] ring-2 ring-[var(--primary-soft)]',
+                  selected && 'border-(--primary) ring-2 ring-(--primary-soft)',
                 )}
                 interactive
               >
@@ -249,11 +249,11 @@ export function DashboardPage() {
                   >
                     <Icon className="h-4.5 w-4.5" />
                   </span>
-                  <span className="text-2xl font-extrabold tabular-nums text-[var(--text-primary)] sm:text-3xl">
+                  <span className="text-2xl font-extrabold tabular-nums text-(--text-primary) sm:text-3xl">
                     {loading ? '—' : stat.value}
                   </span>
                 </div>
-                <p className="mt-3 text-xs font-semibold text-[var(--text-secondary)] sm:text-sm">
+                <p className="mt-3 text-xs font-semibold text-(--text-secondary) sm:text-sm">
                   {stat.label}
                 </p>
               </Card>
@@ -274,14 +274,14 @@ export function DashboardPage() {
         <div className="space-y-5 xl:col-span-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-              <h2 className="text-lg font-bold text-[var(--text-primary)] sm:text-xl">
+              <h2 className="text-lg font-bold text-(--text-primary) sm:text-xl">
                 {lang === 'hi' ? 'आपके रिपेयर रिकॉर्ड' : 'Repair Records'}
               </h2>
-              <p className="text-xs text-[var(--text-muted)] sm:text-sm">
+              <p className="text-xs text-(--text-muted) sm:text-sm">
                 {t.dashboard.recentSubtitle}
               </p>
             </div>
-            <Link to="/records" className="text-sm font-semibold text-[var(--primary-ink)] hover:text-[var(--primary-ink-hover)] hover:underline">
+            <Link to="/records" className="text-sm font-semibold text-(--primary-ink) hover:text-(--primary-ink-hover) hover:underline">
               {t.nav.records} →
             </Link>
           </div>
@@ -290,13 +290,13 @@ export function DashboardPage() {
             <Card className="p-4">
               <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <div className="relative flex-1">
-                  <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+                  <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-(--text-muted)" />
                   <input
                     type="search"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder={t.dashboard.searchPlaceholder}
-                    className="min-h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-input)] py-2 pr-3 pl-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--primary)]"
+                    className="min-h-10 w-full rounded-xl border border-(--border) bg-(--surface-input) py-2 pr-3 pl-10 text-sm text-(--text-primary) placeholder:text-(--text-muted) focus:border-(--primary)"
                   />
                 </div>
 
@@ -316,8 +316,8 @@ export function DashboardPage() {
                       className={cn(
                         'cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition',
                         filter === key
-                          ? 'bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)]'
-                          : 'bg-[var(--surface-secondary)] text-[var(--text-secondary)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary-ink-hover)]',
+                          ? 'bg-(--primary) text-white hover:bg-(--primary-hover)'
+                          : 'bg-(--surface-secondary) text-(--text-secondary) hover:bg-(--primary-soft) hover:text-(--primary-ink-hover)',
                       )}
                     >
                       {label}
@@ -329,7 +329,7 @@ export function DashboardPage() {
           )}
 
           {loading ? (
-            <Card className="py-12 text-center text-sm text-[var(--text-muted)]">
+            <Card className="py-12 text-center text-sm text-(--text-muted)">
               {t.common.loading}
             </Card>
           ) : records.length === 0 ? (
@@ -358,7 +358,7 @@ export function DashboardPage() {
               }
             />
           ) : filteredRecords.length === 0 ? (
-            <Card className="py-10 text-center text-sm text-[var(--text-secondary)]">
+            <Card className="py-10 text-center text-sm text-(--text-secondary)">
               {t.dashboard.noFilterMatches}
             </Card>
           ) : (
@@ -379,15 +379,15 @@ export function DashboardPage() {
         {/* Live Recent Activity Feed */}
         <div className="space-y-4 xl:col-span-4">
           <div className="flex items-center gap-2">
-            <Activity className="h-4.5 w-4.5 text-[var(--primary-ink)]" />
-            <h2 className="text-lg font-bold text-[var(--text-primary)]">
+            <Activity className="h-4.5 w-4.5 text-(--primary-ink)" />
+            <h2 className="text-lg font-bold text-(--text-primary)">
               {t.dashboard.recentTitle}
             </h2>
           </div>
 
           <Card className="space-y-4">
             {recentActivity.length === 0 ? (
-              <p className="py-6 text-center text-xs text-[var(--text-muted)]">
+              <p className="py-6 text-center text-xs text-(--text-muted)">
                 {lang === 'hi' ? 'अभी कोई गतिविधि नहीं है।' : 'No recent status updates yet.'}
               </p>
             ) : (
@@ -395,22 +395,22 @@ export function DashboardPage() {
                 {recentActivity.map((ev) => (
                   <li
                     key={ev.id}
-                    className="border-b border-[var(--border)] pb-3 last:border-b-0 last:pb-0"
+                    className="border-b border-(--border) pb-3 last:border-b-0 last:pb-0"
                   >
                     <Link to={`/repair/${ev.recordId}`} className="group block">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[11px] font-bold text-[var(--primary-ink)] group-hover:text-[var(--primary-ink-hover)] group-hover:underline">
+                        <span className="font-mono text-[11px] font-bold text-(--primary-ink) group-hover:text-(--primary-ink-hover) group-hover:underline">
                           {ev.recordCode}
                         </span>
-                        <span className="text-[10px] text-[var(--text-muted)]">
+                        <span className="text-[10px] text-(--text-muted)">
                           {formatDateTime(ev.createdAt, lang)}
                         </span>
                       </div>
-                      <p className="mt-0.5 text-xs font-bold text-[var(--text-primary)]">
+                      <p className="mt-0.5 text-xs font-bold text-(--text-primary)">
                         {getStageLabel(ev.stage, lang)} · {ev.deviceName}
                       </p>
                       {ev.note && (
-                        <p className="mt-0.5 line-clamp-2 text-[11px] text-[var(--text-secondary)]">
+                        <p className="mt-0.5 line-clamp-2 text-[11px] text-(--text-secondary)">
                           {ev.note}
                         </p>
                       )}
@@ -423,14 +423,14 @@ export function DashboardPage() {
 
           <Card className="space-y-3">
             <div className="flex items-start gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-secondary)] text-[var(--text-primary)]">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-(--surface-secondary) text-(--text-primary)">
                 <HardDrive className="h-4.5 w-4.5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-[var(--text-primary)]">
+                <h3 className="text-sm font-bold text-(--text-primary)">
                   {t.dashboard.storageTitle}
                 </h3>
-                <p className="mt-0.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                <p className="mt-0.5 text-xs leading-relaxed text-(--text-secondary)">
                   {t.dashboard.storageDesc}
                 </p>
               </div>
@@ -466,11 +466,11 @@ export function DashboardPage() {
         }
       >
         {deleteTarget && (
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] p-3 text-sm">
-            <p className="font-mono font-bold text-[var(--text-primary)]">
+          <div className="rounded-xl border border-(--border) bg-(--surface-secondary) p-3 text-sm">
+            <p className="font-mono font-bold text-(--text-primary)">
               {deleteTarget.recordCode}
             </p>
-            <p className="text-[var(--text-secondary)]">
+            <p className="text-(--text-secondary)">
               {deleteTarget.device.brand} {deleteTarget.device.model}
             </p>
           </div>

@@ -130,14 +130,14 @@ export function SignaturePad({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
-          <PenTool className="h-3.5 w-3.5 text-[var(--primary)]" />
+        <span className="flex items-center gap-1.5 text-xs font-semibold text-(--text-secondary)">
+          <PenTool className="h-3.5 w-3.5 text-(--primary)" />
           {label}
         </span>
         <button
           type="button"
           onClick={handleClear}
-          className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--danger-bg)] hover:text-[var(--danger)]"
+          className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-(--text-secondary) transition hover:bg-(--danger-bg) hover:text-(--danger)"
         >
           <Eraser className="h-3.5 w-3.5" />
           {t.sign.clearSig}
@@ -147,7 +147,7 @@ export function SignaturePad({
       <div
         className={cn(
           'relative overflow-hidden rounded-2xl border-2 border-dashed bg-white transition',
-          isEmpty ? 'border-[var(--border-strong)]' : 'border-[var(--primary)]/50',
+          isEmpty ? 'border-(--border-strong)' : 'border-(--primary)/50',
         )}
       >
         <canvas

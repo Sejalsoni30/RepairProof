@@ -14,10 +14,10 @@ export function HowItWorksPage() {
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
       <div className="mx-auto max-w-3xl text-center">
         <Badge tone="blue">{t.brand.prototypeBadge}</Badge>
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-(--text-primary) sm:text-4xl">
           {t.howItWorksPage.title}
         </h1>
-        <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
+        <p className="mt-3 text-base leading-relaxed text-(--text-secondary)">
           {t.howItWorksPage.subtitle}
         </p>
       </div>
@@ -28,17 +28,17 @@ export function HowItWorksPage() {
           const Icon = stepIcons[idx % stepIcons.length]
           return (
             <Card key={step.step} className="flex flex-col gap-4 sm:flex-row sm:items-center">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#111827] text-[#34D399] dark:bg-[var(--surface-secondary)]">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-charcoal text-[#34D399] dark:bg-(--surface-secondary)">
                 <Icon className="h-6 w-6" />
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-extrabold tracking-wider text-[var(--primary-ink)]">
+                  <span className="text-xs font-extrabold tracking-wider text-(--primary-ink)">
                     STEP {step.step}
                   </span>
                 </div>
-                <h2 className="mt-0.5 text-lg font-bold text-[var(--text-primary)]">{step.title}</h2>
-                <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
+                <h2 className="mt-0.5 text-lg font-bold text-(--text-primary)">{step.title}</h2>
+                <p className="mt-1 text-sm leading-relaxed text-(--text-secondary)">
                   {step.desc}
                 </p>
               </div>
@@ -49,31 +49,31 @@ export function HowItWorksPage() {
 
       {/* Honest Capability Matrix */}
       <Card className="mt-12 overflow-hidden p-0">
-        <div className="border-b border-[var(--border)] px-6 py-5">
-          <h2 className="text-xl font-bold text-[var(--text-primary)]">
+        <div className="border-b border-(--border) px-6 py-5">
+          <h2 className="text-xl font-bold text-(--text-primary)">
             {t.howItWorksPage.matrixTitle}
           </h2>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+          <p className="mt-1 text-sm text-(--text-secondary)">
             {t.howItWorksPage.matrixSubtitle}
           </p>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="bg-[var(--surface-secondary)] text-xs font-bold text-[var(--text-secondary)] uppercase">
+          <table className="w-full min-w-160 text-left text-sm">
+            <thead className="bg-(--surface-secondary) text-xs font-bold text-(--text-secondary) uppercase">
               <tr>
                 <th className="px-6 py-3.5">{t.howItWorksPage.colCapability}</th>
-                <th className="px-5 py-3.5 text-[var(--primary-ink)]">{t.howItWorksPage.colWeb}</th>
+                <th className="px-5 py-3.5 text-(--primary-ink)">{t.howItWorksPage.colWeb}</th>
                 <th className="px-5 py-3.5">{t.howItWorksPage.colAndroid}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--border)]">
+            <tbody className="divide-y divide-(--border)">
               {t.howItWorksPage.rows.map((row) => (
                 <tr key={row.capability}>
-                  <td className="px-6 py-4 font-bold text-[var(--text-primary)]">
+                  <td className="px-6 py-4 font-bold text-(--text-primary)">
                     {row.capability}
                   </td>
-                  <td className="px-5 py-4 text-[var(--text-secondary)]">{row.web}</td>
-                  <td className="px-5 py-4 text-[var(--text-muted)]">{row.android}</td>
+                  <td className="px-5 py-4 text-(--text-secondary)">{row.web}</td>
+                  <td className="px-5 py-4 text-(--text-muted)">{row.android}</td>
                 </tr>
               ))}
             </tbody>

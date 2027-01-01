@@ -29,12 +29,12 @@ function SectionHeader({
   onEditStep: (step: number) => void
 }) {
   return (
-    <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
-      <h3 className="text-sm font-bold text-[var(--text-primary)] sm:text-base">{title}</h3>
+    <div className="flex items-center justify-between gap-2 border-b border-(--border) pb-2.5">
+      <h3 className="text-sm font-bold text-(--text-primary) sm:text-base">{title}</h3>
       <button
         type="button"
         onClick={() => onEditStep(step)}
-        className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-[var(--primary)] transition hover:bg-[var(--primary-soft)]"
+        className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-(--primary) transition hover:bg-(--primary-soft)"
       >
         <Edit3 className="h-3.5 w-3.5" />
         {editLabel}
@@ -66,10 +66,10 @@ export function ReviewStep({
       <Card className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-[var(--text-primary)] sm:text-xl">
+            <h2 className="text-lg font-bold text-(--text-primary) sm:text-xl">
               {t.wizard.review.title}
             </h2>
-            <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
+            <p className="mt-0.5 text-sm text-(--text-secondary)">
               {t.wizard.review.subtitle}
             </p>
           </div>
@@ -77,7 +77,7 @@ export function ReviewStep({
         </div>
 
         {incomplete && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-[var(--warning-border)] bg-[var(--warning-bg)] px-3.5 py-2.5 text-xs text-[var(--warning)]">
+          <div className="flex items-start gap-2.5 rounded-xl border border-(--warning-border) bg-(--warning-bg) px-3.5 py-2.5 text-xs text-(--warning)">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
               {t.wizard.review.incompleteChecksWarning} ({progress.completed}/{progress.total})
@@ -96,32 +96,32 @@ export function ReviewStep({
         />
         <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
           <div>
-            <dt className="text-xs text-[var(--text-muted)]">{t.wizard.device.brand}</dt>
-            <dd className="font-semibold text-[var(--text-primary)]">
+            <dt className="text-xs text-(--text-muted)">{t.wizard.device.brand}</dt>
+            <dd className="font-semibold text-(--text-primary)">
               {record.device.brand || '—'}
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-[var(--text-muted)]">{t.wizard.device.model}</dt>
-            <dd className="font-semibold text-[var(--text-primary)]">
+            <dt className="text-xs text-(--text-muted)">{t.wizard.device.model}</dt>
+            <dd className="font-semibold text-(--text-primary)">
               {record.device.model || '—'}
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-[var(--text-muted)]">{t.wizard.device.androidVersion}</dt>
-            <dd className="font-semibold text-[var(--text-primary)]">
+            <dt className="text-xs text-(--text-muted)">{t.wizard.device.androidVersion}</dt>
+            <dd className="font-semibold text-(--text-primary)">
               {record.device.androidVersion || '—'}
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-[var(--text-muted)]">{t.wizard.device.ownerName}</dt>
-            <dd className="font-semibold text-[var(--text-primary)]">
+            <dt className="text-xs text-(--text-muted)">{t.wizard.device.ownerName}</dt>
+            <dd className="font-semibold text-(--text-primary)">
               {record.device.ownerName || '—'}
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-[var(--text-muted)]">IMEI</dt>
-            <dd className="font-semibold text-[var(--text-primary)]">
+            <dt className="text-xs text-(--text-muted)">IMEI</dt>
+            <dd className="font-semibold text-(--text-primary)">
               {record.device.imeiEnabled && record.device.imei
                 ? maskImei(record.device.imei)
                 : t.common.noneReported}
@@ -144,16 +144,16 @@ export function ReviewStep({
             return (
               <div
                 key={test.id}
-                className="flex flex-col justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] p-3"
+                className="flex flex-col justify-between gap-2 rounded-xl border border-(--border) bg-(--surface-secondary) p-3"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-xs font-bold text-[var(--text-primary)]">
+                  <span className="text-xs font-bold text-(--text-primary)">
                     {lang === 'hi' ? test.hi.label : test.en.label}
                   </span>
                   <CheckStatusBadge status={entry.status} />
                 </div>
                 {(entry.measuredValue || entry.notes || entry.skipReason) && (
-                  <p className="text-[11px] leading-snug text-[var(--text-secondary)]">
+                  <p className="text-[11px] leading-snug text-(--text-secondary)">
                     {entry.measuredValue && <strong>{entry.measuredValue} · </strong>}
                     {entry.status === 'skipped' ? entry.skipReason : entry.notes}
                   </p>
@@ -175,34 +175,34 @@ export function ReviewStep({
           />
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between gap-3">
-              <dt className="text-xs text-[var(--text-muted)]">
+              <dt className="text-xs text-(--text-muted)">
                 {t.wizard.software.storageAvailable}
               </dt>
-              <dd className="text-right font-medium text-[var(--text-primary)]">
+              <dd className="text-right font-medium text-(--text-primary)">
                 {record.software.storageAvailable || t.common.notRecorded}
               </dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt className="text-xs text-[var(--text-muted)]">
+              <dt className="text-xs text-(--text-muted)">
                 {t.wizard.software.accessibilityServices}
               </dt>
-              <dd className="text-right font-medium text-[var(--text-primary)]">
+              <dd className="text-right font-medium text-(--text-primary)">
                 {record.software.accessibilityServices || t.common.notRecorded}
               </dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt className="text-xs text-[var(--text-muted)]">
+              <dt className="text-xs text-(--text-muted)">
                 {t.wizard.software.deviceAdministrators}
               </dt>
-              <dd className="text-right font-medium text-[var(--text-primary)]">
+              <dd className="text-right font-medium text-(--text-primary)">
                 {record.software.deviceAdministrators || t.common.notRecorded}
               </dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt className="text-xs text-[var(--text-muted)]">
+              <dt className="text-xs text-(--text-muted)">
                 {t.wizard.software.notificationAccess}
               </dt>
-              <dd className="text-right font-medium text-[var(--text-primary)]">
+              <dd className="text-right font-medium text-(--text-primary)">
                 {record.software.notificationAccess || t.common.notRecorded}
               </dd>
             </div>
@@ -219,26 +219,26 @@ export function ReviewStep({
           <ul className="space-y-1.5 text-sm">
             {damageList.map((d) => (
               <li key={d.label} className="flex items-center justify-between gap-2">
-                <span className="text-xs text-[var(--text-secondary)]">{d.label}</span>
+                <span className="text-xs text-(--text-secondary)">{d.label}</span>
                 {d.item.present ? (
                   <Badge tone="amber">
                     {t.common.present}
                     {d.item.severity ? ` · ${t.common[d.item.severity]}` : ''}
                   </Badge>
                 ) : (
-                  <span className="text-xs font-medium text-[var(--success)]">{t.common.no}</span>
+                  <span className="text-xs font-medium text-(--success)">{t.common.no}</span>
                 )}
               </li>
             ))}
-            <li className="flex items-center justify-between gap-2 border-t border-[var(--border)] pt-2">
-              <span className="text-xs text-[var(--text-secondary)]">
+            <li className="flex items-center justify-between gap-2 border-t border-(--border) pt-2">
+              <span className="text-xs text-(--text-secondary)">
                 {t.wizard.review.photosAttached}
               </span>
               <Badge tone="blue">{attachments.length}</Badge>
             </li>
             {(record.damage.bodyMapMarkers?.length ?? 0) > 0 && (
               <li className="flex items-center justify-between gap-2">
-                <span className="text-xs text-[var(--text-secondary)]">
+                <span className="text-xs text-(--text-secondary)">
                   {lang === 'hi' ? 'मैप किए गए डैमेज पिन' : 'Mapped Damage Pins'}
                 </span>
                 <Badge tone="amber">{record.damage.bodyMapMarkers?.length ?? 0}</Badge>
@@ -258,26 +258,26 @@ export function ReviewStep({
         />
         <dl className="grid gap-3 text-sm sm:grid-cols-2">
           <div>
-            <dt className="text-xs text-[var(--text-muted)]">{t.wizard.shop.shopName}</dt>
-            <dd className="font-semibold text-[var(--text-primary)]">
+            <dt className="text-xs text-(--text-muted)">{t.wizard.shop.shopName}</dt>
+            <dd className="font-semibold text-(--text-primary)">
               {record.repair.shopName || '—'}
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-[var(--text-muted)]">{t.wizard.shop.estimatedCost}</dt>
-            <dd className="font-semibold tabular-nums text-[var(--text-primary)]">
+            <dt className="text-xs text-(--text-muted)">{t.wizard.shop.estimatedCost}</dt>
+            <dd className="font-semibold tabular-nums text-(--text-primary)">
               {record.repair.estimatedCost ? formatINR(record.repair.estimatedCost) : '—'}
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-[var(--text-muted)]">{t.wizard.shop.reportedIssue}</dt>
-            <dd className="font-medium text-[var(--text-secondary)]">
+            <dt className="text-xs text-(--text-muted)">{t.wizard.shop.reportedIssue}</dt>
+            <dd className="font-medium text-(--text-secondary)">
               {record.repair.reportedIssue || '—'}
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-[var(--text-muted)]">{t.wizard.shop.proposedRepair}</dt>
-            <dd className="font-medium text-[var(--text-secondary)]">
+            <dt className="text-xs text-(--text-muted)">{t.wizard.shop.proposedRepair}</dt>
+            <dd className="font-medium text-(--text-secondary)">
               {record.repair.proposedRepair || '—'}
             </dd>
           </div>
@@ -285,9 +285,9 @@ export function ReviewStep({
       </Card>
 
       {/* Neutrality Banner + Action */}
-      <Card className="flex flex-col items-start justify-between gap-4 border-[var(--primary-soft-border)] bg-[var(--primary-soft)] sm:flex-row sm:items-center">
-        <div className="flex items-start gap-2.5 text-xs leading-relaxed text-[var(--text-primary)] sm:text-sm">
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]" />
+      <Card className="flex flex-col items-start justify-between gap-4 border-(--primary-soft-border) bg-(--primary-soft) sm:flex-row sm:items-center">
+        <div className="flex items-start gap-2.5 text-xs leading-relaxed text-(--text-primary) sm:text-sm">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-(--primary)" />
           <span>{t.common.neutralNotice}</span>
         </div>
         <div className="flex w-full shrink-0 flex-wrap justify-end gap-2.5 sm:w-auto">

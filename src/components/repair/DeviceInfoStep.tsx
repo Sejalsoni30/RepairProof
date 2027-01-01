@@ -144,22 +144,22 @@ export function DeviceInfoStep({ initialValues, onSaveAndNext }: DeviceInfoStepP
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <Card className="space-y-6">
-        <div className="flex items-start gap-3 border-b border-[var(--border)] pb-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary-ink)]">
+        <div className="flex items-start gap-3 border-b border-(--border) pb-4">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-(--primary-soft) text-(--primary-ink)">
             <Smartphone className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-[var(--text-primary)] sm:text-xl">
+            <h2 className="text-lg font-bold text-(--text-primary) sm:text-xl">
               {t.wizard.device.title}
             </h2>
-            <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
+            <p className="mt-0.5 text-sm text-(--text-secondary)">
               {t.wizard.device.subtitle}
             </p>
           </div>
         </div>
 
         {savedDevices.length > 0 && (
-          <div className="rounded-xl border border-[var(--primary-soft-border)] bg-[var(--primary-soft)] p-3.5">
+          <div className="rounded-xl border border-(--primary-soft-border) bg-(--primary-soft) p-3.5">
             <SelectField
               id="quick-fill-device"
               label={
@@ -327,19 +327,19 @@ export function DeviceInfoStep({ initialValues, onSaveAndNext }: DeviceInfoStepP
         </div>
 
         {/* Optional IMEI section — disabled by default */}
-        <div className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] p-4">
+        <div className="space-y-3 rounded-2xl border border-(--border) bg-(--surface-secondary) p-4">
           <label className="flex cursor-pointer items-start gap-3">
             <input
               type="checkbox"
-              className="mt-1 h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--primary)]"
+              className="mt-1 h-4 w-4 rounded border-(--border-strong) accent-(--primary)"
               {...register('imeiEnabled')}
             />
             <div>
-              <span className="flex items-center gap-1.5 text-sm font-semibold text-[var(--text-primary)]">
-                <Shield className="h-4 w-4 text-[var(--primary-ink)]" />
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-(--text-primary)">
+                <Shield className="h-4 w-4 text-(--primary-ink)" />
                 {t.wizard.device.imeiToggle}
               </span>
-              <p className="mt-0.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+              <p className="mt-0.5 text-xs leading-relaxed text-(--text-secondary)">
                 {t.wizard.device.imeiHelper}
               </p>
             </div>
@@ -356,13 +356,13 @@ export function DeviceInfoStep({ initialValues, onSaveAndNext }: DeviceInfoStepP
               />
             </div>
           ) : (
-            <p className="pl-7 text-xs font-medium text-[var(--text-muted)]">
+            <p className="pl-7 text-xs font-medium text-(--text-muted)">
               {t.wizard.device.imeiDisabledNote}
             </p>
           )}
         </div>
 
-        <div className="flex items-center justify-end border-t border-[var(--border)] pt-5">
+        <div className="flex items-center justify-end border-t border-(--border) pt-5">
           <Button
             type="submit"
             size="lg"
