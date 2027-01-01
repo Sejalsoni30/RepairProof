@@ -17,30 +17,31 @@
   --font-sans: "Inter", "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
+/* Smooth theme cross-fade via View Transitions API */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.28s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @layer base {
   html {
     font-family: var(--font-sans);
     background-color: var(--color-surface-bg);
     color: var(--color-ink);
     scroll-behavior: smooth;
-  }
-
-  html.dark {
-    background-color: #09101D;
-    color: #F1F5F9;
-    color-scheme: dark;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   body {
     min-height: 100vh;
     background-color: var(--color-surface-bg);
     overflow-x: clip;
-    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
-  html.dark body {
-    background-color: #09101D;
-    color: #F1F5F9;
+  .tabular-nums,
+  .font-mono {
+    font-variant-numeric: tabular-nums;
   }
 
   button,
@@ -55,7 +56,9 @@
   }
 }
 
-/* Soft SaaS architectural background texture (minimal, crisp) */
+/* ============================================================================
+   LIGHT MODE — STUDIO PAPER
+   ============================================================================ */
 .bg-diagnostic-grid {
   background-image:
     linear-gradient(to right, rgba(16, 27, 50, 0.035) 1px, transparent 1px),
@@ -63,64 +66,189 @@
   background-size: 32px 32px;
 }
 
-html.dark .bg-diagnostic-grid {
-  background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
-}
-
 .shadow-soft {
   box-shadow: 0 1px 2px rgba(16, 27, 50, 0.04), 0 8px 24px -12px rgba(16, 27, 50, 0.08);
-}
-
-html.dark .shadow-soft {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 10px 26px -14px rgba(0, 0, 0, 0.55);
 }
 
 .shadow-elevated {
   box-shadow: 0 4px 12px -2px rgba(16, 27, 50, 0.06), 0 20px 44px -16px rgba(16, 27, 50, 0.14);
 }
 
-html.dark .shadow-elevated {
-  box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.45), 0 24px 48px -18px rgba(0, 0, 0, 0.7);
+/* ============================================================================
+   THEME 2 — DIAGNOSTIC BLUEPRINT (Creative Hardware-Lab Obsidian Dark)
+   Precision translucent glass, top-edge specular highlights, faint dot/blueprint
+   matrix, and subtle ambient sky-cyan horizon light — calm, crisp, unmistakable.
+   ============================================================================ */
+html[data-theme="blueprint"] {
+  --dp-canvas: #050B18;
+  --dp-surface: rgba(13, 24, 46, 0.78);
+  --dp-surface-solid: #0C172D;
+  --dp-surface-recessed: rgba(6, 13, 27, 0.82);
+  --dp-surface-raised: rgba(20, 36, 66, 0.78);
+  --dp-border: rgba(125, 211, 252, 0.13);
+  --dp-border-hover: rgba(56, 189, 248, 0.42);
+  --dp-border-strong: rgba(56, 189, 248, 0.22);
+  --dp-highlight: rgba(255, 255, 255, 0.07);
+  --dp-header: rgba(6, 12, 26, 0.76);
+  --dp-accent: #38BDF8;
+  --dp-accent-soft: rgba(56, 189, 248, 0.14);
+  --dp-shadow-card: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 18px 40px -22px rgba(0, 0, 0, 0.85);
+  --dp-shadow-elevated: 0 1px 0 rgba(125, 211, 252, 0.12) inset, 0 24px 60px -20px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(56, 189, 248, 0.08);
+  --dp-glow-dot: rgba(56, 189, 248, 0.08);
+  color-scheme: dark;
+  background-color: var(--dp-canvas);
+  color: #F1F5F9;
 }
 
-/* Smooth Dark-mode adaptation for shared cards/inputs using white surface utilities */
+/* ============================================================================
+   THEME 3 — CARBON LAB (Ultra-Minimal Matte Graphite Dark)
+   Inspired by Linear & Raycast — neutral architectural charcoal with sharp
+   specular edges and whisper-soft electric blue focus states.
+   ============================================================================ */
+html[data-theme="carbon"] {
+  --dp-canvas: #090B0F;
+  --dp-surface: rgba(18, 21, 28, 0.86);
+  --dp-surface-solid: #12151C;
+  --dp-surface-recessed: rgba(10, 12, 16, 0.9);
+  --dp-surface-raised: rgba(28, 32, 42, 0.85);
+  --dp-border: rgba(255, 255, 255, 0.085);
+  --dp-border-hover: rgba(96, 165, 250, 0.42);
+  --dp-border-strong: rgba(255, 255, 255, 0.14);
+  --dp-highlight: rgba(255, 255, 255, 0.065);
+  --dp-header: rgba(10, 12, 16, 0.8);
+  --dp-accent: #60A5FA;
+  --dp-accent-soft: rgba(96, 165, 250, 0.14);
+  --dp-shadow-card: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 16px 36px -20px rgba(0, 0, 0, 0.9);
+  --dp-shadow-elevated: 0 1px 0 rgba(255, 255, 255, 0.09) inset, 0 28px 64px -24px rgba(0, 0, 0, 0.95);
+  --dp-glow-dot: rgba(148, 163, 184, 0.05);
+  color-scheme: dark;
+  background-color: var(--dp-canvas);
+  color: #F3F4F6;
+}
+
+/* Shared Precision Dark Architecture (applied to both Blueprint & Carbon) */
+html.dark body {
+  background-color: var(--dp-canvas);
+  color: #F1F5F9;
+  background-image:
+    radial-gradient(ellipse 90% 42% at 50% -12%, var(--dp-accent-soft), transparent 68%),
+    radial-gradient(circle at 1px 1px, var(--dp-glow-dot) 1px, transparent 0);
+  background-size: 100% 100%, 28px 28px;
+  background-attachment: fixed;
+}
+
+html.dark main > div,
+html.dark .bg-\[\#F5F7FB\] {
+  background-color: transparent;
+}
+
+/* Hero diagnostic grid gets an authentic blueprint reticle look in dark themes */
+html.dark .bg-diagnostic-grid {
+  background-color: transparent !important;
+  background-image:
+    radial-gradient(ellipse 70% 60% at 72% 20%, rgba(56, 189, 248, 0.12), transparent 65%),
+    radial-gradient(ellipse 50% 40% at 15% 80%, rgba(37, 99, 235, 0.10), transparent 65%),
+    linear-gradient(to right, rgba(125, 211, 252, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(125, 211, 252, 0.055) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+}
+
+html[data-theme="carbon"] .bg-diagnostic-grid {
+  background-image:
+    radial-gradient(ellipse 65% 55% at 72% 20%, rgba(96, 165, 250, 0.08), transparent 65%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 36px 36px, 36px 36px;
+}
+
+/* Frosted glass header with luminous bottom hairline */
+html.dark header {
+  background-color: var(--dp-header) !important;
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-bottom-color: var(--dp-border) !important;
+  box-shadow: 0 1px 0 rgba(56, 189, 248, 0.08), 0 8px 30px -18px rgba(0, 0, 0, 0.85);
+}
+
+/* Glass-obsidian layered cards with 1px specular top edge */
+html.dark .shadow-soft {
+  background-color: var(--dp-surface) !important;
+  border-color: var(--dp-border) !important;
+  box-shadow: var(--dp-shadow-card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+html.dark .shadow-soft:hover {
+  border-color: var(--dp-border-hover);
+}
+
+html.dark .shadow-elevated,
+html.dark .theme-popover {
+  background-color: var(--dp-surface-solid) !important;
+  border-color: var(--dp-border-strong) !important;
+  box-shadow: var(--dp-shadow-elevated);
+}
+
+/* Surface utility mapping */
 html.dark .bg-white {
-  background-color: #101B32;
+  background-color: var(--dp-surface);
 }
 html.dark .bg-white\/90 {
-  background-color: rgba(16, 27, 50, 0.92);
+  background-color: var(--dp-header);
 }
-html.dark .bg-\[\#F5F7FB\],
 html.dark .bg-\[\#F5F7FB\]\/80,
 html.dark .bg-\[\#F5F7FB\]\/70,
 html.dark .bg-\[\#F5F7FB\]\/60,
 html.dark .bg-\[\#F5F7FB\]\/50 {
-  background-color: #0D1629;
+  background-color: var(--dp-surface-recessed);
 }
 html.dark .bg-slate-50,
 html.dark .bg-slate-50\/70 {
-  background-color: #13203A;
+  background-color: var(--dp-surface-recessed);
 }
 html.dark .bg-slate-100,
 html.dark .bg-slate-100\/80,
 html.dark .bg-slate-100\/90 {
-  background-color: #18294A;
+  background-color: var(--dp-surface-raised);
 }
+
+/* Recessed precision form inputs & dropdowns */
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark select,
+html.dark textarea {
+  background-color: var(--dp-surface-recessed) !important;
+  border-color: var(--dp-border) !important;
+  color: #F1F5F9 !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+html.dark input:not([type="checkbox"]):not([type="radio"]):focus,
+html.dark select:focus,
+html.dark textarea:focus {
+  border-color: var(--dp-accent) !important;
+  box-shadow: 0 0 0 3px var(--dp-accent-soft), inset 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748B !important;
+}
+
+/* Borders & Hairlines */
 html.dark .border-slate-100,
 html.dark .border-slate-200,
 html.dark .border-slate-200\/80,
 html.dark .border-slate-200\/70,
 html.dark .border-slate-300 {
-  border-color: #233554;
+  border-color: var(--dp-border);
 }
 html.dark .divide-slate-100 > :not(:last-child) {
-  border-color: #1E2E4A;
+  border-color: var(--dp-border);
 }
+
+/* Crisp typography hierarchy */
 html.dark .text-\[\#101B32\],
 html.dark .text-\[\#0F172A\] {
-  color: #F1F5F9;
+  color: #F8FAFC;
 }
 html.dark .text-slate-700,
 html.dark .text-slate-600 {
@@ -129,39 +257,64 @@ html.dark .text-slate-600 {
 html.dark .text-slate-500 {
   color: #94A3B8;
 }
+html.dark .text-\[\#2563EB\] {
+  color: var(--dp-accent);
+}
+
+/* Subtle top sheen on primary action buttons */
+html.dark button.bg-\[\#2563EB\],
+html.dark a > button.bg-\[\#2563EB\] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 8px 24px -10px rgba(37, 99, 235, 0.65);
+}
+
+/* Architectural dark hover states */
 html.dark .hover\:bg-slate-50:hover,
 html.dark .hover\:bg-slate-100:hover,
 html.dark .hover\:bg-slate-100\/80:hover,
 html.dark .hover\:bg-slate-200\/80:hover {
-  background-color: #1E3258;
+  background-color: rgba(255, 255, 255, 0.07);
 }
+
+/* Refined semantic tinted surfaces */
 html.dark .bg-blue-50,
 html.dark .bg-blue-50\/70,
 html.dark .bg-blue-50\/60,
 html.dark .bg-blue-50\/50,
 html.dark .bg-blue-50\/90 {
-  background-color: rgba(37, 99, 235, 0.16);
+  background-color: rgba(56, 189, 248, 0.11);
 }
 html.dark .border-blue-100,
 html.dark .border-blue-200,
 html.dark .border-blue-200\/80 {
-  border-color: rgba(56, 189, 248, 0.25);
+  border-color: rgba(56, 189, 248, 0.26);
 }
 html.dark .bg-emerald-50,
 html.dark .bg-emerald-50\/70,
 html.dark .bg-emerald-50\/60 {
-  background-color: rgba(16, 185, 129, 0.14);
+  background-color: rgba(16, 185, 129, 0.12);
+}
+html.dark .border-emerald-200,
+html.dark .border-emerald-200\/80 {
+  border-color: rgba(52, 211, 153, 0.28);
 }
 html.dark .text-emerald-950,
 html.dark .text-emerald-900,
-html.dark .text-emerald-800 {
+html.dark .text-emerald-800,
+html.dark .text-emerald-700 {
   color: #6EE7B7;
 }
 html.dark .bg-amber-50,
 html.dark .bg-amber-50\/80,
 html.dark .bg-amber-50\/60,
 html.dark .bg-amber-50\/40 {
-  background-color: rgba(245, 158, 11, 0.14);
+  background-color: rgba(245, 158, 11, 0.11);
+}
+html.dark .border-amber-200,
+html.dark .border-amber-200\/80,
+html.dark .border-amber-200\/90 {
+  border-color: rgba(251, 191, 36, 0.28);
 }
 html.dark .text-amber-950,
 html.dark .text-amber-900,
@@ -170,15 +323,24 @@ html.dark .text-amber-800 {
   color: #FCD34D;
 }
 html.dark .bg-orange-50,
-html.dark .bg-orange-50\/70 {
-  background-color: rgba(249, 115, 22, 0.15);
+html.dark .bg-orange-50\/70,
+html.dark .bg-orange-50\/40 {
+  background-color: rgba(249, 115, 22, 0.13);
+}
+html.dark .border-orange-200,
+html.dark .border-orange-200\/80 {
+  border-color: rgba(251, 146, 60, 0.3);
 }
 html.dark .text-orange-900,
 html.dark .text-orange-800 {
   color: #FDBA74;
 }
 html.dark .bg-sky-50 {
-  background-color: rgba(56, 189, 248, 0.14);
+  background-color: rgba(56, 189, 248, 0.12);
+}
+html.dark .border-sky-200,
+html.dark .border-sky-200\/80 {
+  border-color: rgba(56, 189, 248, 0.28);
 }
 html.dark .text-sky-900,
 html.dark .text-sky-700 {
@@ -190,14 +352,28 @@ html.dark .text-blue-700 {
   color: #93C5FD;
 }
 html.dark .bg-rose-50 {
-  background-color: rgba(244, 63, 94, 0.16);
+  background-color: rgba(244, 63, 94, 0.14);
 }
 html.dark .text-rose-900,
 html.dark .text-rose-800 {
   color: #FDA4AF;
 }
 
-/* Keep signature canvas backgrounds pure white for crisp ink & PDF embedding */
+/* Footer precision hairline & surface */
+html.dark footer {
+  background-color: #040914;
+  border-top: 1px solid transparent;
+  background-image: linear-gradient(to right, transparent, rgba(56, 189, 248, 0.35), transparent);
+  background-size: 100% 1px;
+  background-repeat: no-repeat;
+  background-position: top;
+}
+html[data-theme="carbon"] footer {
+  background-color: #06070A;
+  background-image: linear-gradient(to right, transparent, rgba(148, 163, 184, 0.28), transparent);
+}
+
+/* Keep signature canvas pure white for crisp strokes & clean PDF exports */
 html.dark canvas.signature-canvas {
   background-color: #FFFFFF !important;
 }
@@ -211,17 +387,20 @@ html.dark canvas.signature-canvas {
   background: #EEF2F7;
 }
 html.dark ::-webkit-scrollbar-track {
-  background: #0D1629;
+  background: #060B16;
 }
 ::-webkit-scrollbar-thumb {
   background: #CBD5E1;
   border-radius: 9999px;
 }
 html.dark ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #243554;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #94A3B8;
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #38BDF8;
 }
 
 /* Print Styles for native bilingual Hindi + English reports */
@@ -236,6 +415,7 @@ html.dark ::-webkit-scrollbar-thumb {
   body,
   html.dark body {
     background: #FFFFFF !important;
+    background-image: none !important;
     color: #0F172A !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;

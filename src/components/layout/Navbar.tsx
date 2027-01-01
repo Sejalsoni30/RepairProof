@@ -1,16 +1,15 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Cloud, CloudOff, Languages, LayoutDashboard, Menu, Moon, Sun, X } from 'lucide-react'
+import { Cloud, CloudOff, Languages, LayoutDashboard, Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
-import { useTheme } from '../../context/ThemeContext'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { cn } from '../../lib/cn'
 import { BrandLogo } from './BrandLogo'
+import { ThemeSwitcher } from './ThemeSwitcher'
 
 export function Navbar() {
   const { lang, t, setLang } = useLanguage()
-  const { theme, toggleTheme } = useTheme()
   const { isConfigured, user } = useAuth()
   const [open, setOpen] = useState(false)
   const location = useLocation()
@@ -88,20 +87,8 @@ export function Navbar() {
             <span>{isConfigured ? (user ? 'Synced' : 'Sign In') : 'Local'}</span>
           </Link>
 
-          {/* Dark / Light Theme Toggle */}
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-[#101B32] transition hover:bg-slate-50"
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
-          >
-            {theme === 'dark' ? (
-              <Sun className="h-4 w-4 text-[#38BDF8]" />
-            ) : (
-              <Moon className="h-4 w-4 text-slate-600" />
-            )}
-          </button>
+          {/* Creative Appearance Theme Switcher */}
+          <ThemeSwitcher />
 
           {/* Language Toggle */}
           <div
