@@ -27,14 +27,35 @@ language plpgsql
 security definer
 set search_path = public
 as $$
+declare
+  v_role text;
+  v_full_name text;
+  v_phone text;
+  v_shop_name text;
+  v_shop_address text;
 begin
-  insert into public.profiles (id, full_name, role)
-  values (
-    new.id,
-    coalesce(new.raw_user_meta_data ->> 'full_name', split_part(new.email, '@', 1)),
-    coalesce(nullif(new.raw_user_meta_data ->> 'role', ''), 'customer')
-  )
+  v_role := case
+    when coalesce(new.raw_user_meta_data ->> 'role', '') in ('customer', 'shop')
+      then new.raw_user_meta_data ->> 'role'
+    else 'customer'
+  end;
+  v_full_name := coalesce(
+    nullif(new.raw_user_meta_data ->> 'full_name', ''),
+    split_part(new.email, '@', 1)
+  );
+  v_phone := coalesce(new.raw_user_meta_data ->> 'phone', '');
+  v_shop_name := coalesce(new.raw_user_meta_data ->> 'shop_name', '');
+  v_shop_address := coalesce(new.raw_user_meta_data ->> 'shop_address', '');
+
+  insert into public.profiles (id, full_name, phone, role)
+  values (new.id, v_full_name, v_phone, v_role)
   on conflict (id) do nothing;
+
+  if v_role = 'shop' and v_shop_name <> '' then
+    insert into public.shops (owner_user_id, name, technician_name, phone, email, address)
+    values (new.id, v_shop_name, v_full_name, v_phone, coalesce(new.email, ''), v_shop_address);
+  end if;
+
   return new;
 end;
 $$;

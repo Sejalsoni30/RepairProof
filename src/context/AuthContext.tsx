@@ -1,13 +1,39 @@
 import type { Session, User } from '@supabase/supabase-js'
 import { createContext, useContext } from 'react'
+import type { AccountRole, UserProfile } from '../types/repair'
+
+export interface SignUpInput {
+  email: string
+  password: string
+  fullName: string
+  role: AccountRole
+  phone?: string
+  shopName?: string
+  shopAddress?: string
+}
+
+export interface LocalProfileInput {
+  fullName: string
+  email?: string
+  role: AccountRole
+  phone?: string
+  shopName?: string
+  shopAddress?: string
+  shopCity?: string
+}
 
 export interface AuthContextValue {
   isConfigured: boolean
   session: Session | null
   user: User | null
+  profile: UserProfile | null
+  localProfiles: UserProfile[]
   loading: boolean
   signIn: (email: string, password: string) => Promise<{ error: string | null }>
-  signUp: (email: string, password: string, fullName: string) => Promise<{ error: string | null }>
+  signUp: (input: SignUpInput) => Promise<{ error: string | null }>
+  createLocalProfile: (input: LocalProfileInput) => UserProfile
+  switchLocalProfile: (profileId: string) => void
+  removeLocalProfile: (profileId: string) => void
   signOut: () => Promise<void>
 }
 

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Cloud, CloudOff, Languages, LayoutDashboard, Menu, X } from 'lucide-react'
+import { Cloud, CloudOff, Languages, LayoutDashboard, Menu, Store, User, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
@@ -10,7 +10,7 @@ import { ThemeSwitcher } from './ThemeSwitcher'
 
 export function Navbar() {
   const { lang, t, setLang } = useLanguage()
-  const { isConfigured, user } = useAuth()
+  const { isConfigured, user, profile } = useAuth()
   const [open, setOpen] = useState(false)
   const location = useLocation()
 
@@ -66,25 +66,43 @@ export function Navbar() {
             <span>{t.nav.dashboard}</span>
           </Link>
 
-          {/* Cloud / Auth pill */}
+          {/* Cloud / Auth Role pill */}
           <Link
             to="/auth"
             title={
-              isConfigured
-                ? user
-                  ? `Signed in: ${user.email}`
-                  : 'Sign in with Supabase'
-                : 'Local-First Mode — Click to configure Supabase'
+              profile
+                ? `${profile.role === 'shop' ? 'Repair Shop' : 'Customer'}: ${profile.fullName}`
+                : isConfigured
+                  ? 'Sign in or Register'
+                  : 'Local-First Mode — Create or switch Customer/Shop profile'
             }
             className={cn(
               'hidden h-8.5 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-bold transition md:inline-flex',
-              isConfigured && user
-                ? 'border-[var(--success-border)] bg-[var(--success-bg)] text-[var(--success)]'
+              profile
+                ? 'border-[var(--success-border)] bg-[var(--success-bg)] text-[var(--success)] hover:border-[var(--border-hover)]'
                 : 'border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--primary-ink-hover)]',
             )}
           >
-            {isConfigured ? <Cloud className="h-3.5 w-3.5" /> : <CloudOff className="h-3.5 w-3.5" />}
-            <span>{isConfigured ? (user ? 'Synced' : 'Sign In') : 'Local'}</span>
+            {profile?.role === 'shop' ? (
+              <Store className="h-3.5 w-3.5" />
+            ) : profile?.role === 'customer' ? (
+              <User className="h-3.5 w-3.5" />
+            ) : isConfigured ? (
+              <Cloud className="h-3.5 w-3.5" />
+            ) : (
+              <CloudOff className="h-3.5 w-3.5" />
+            )}
+            <span className="max-w-[92px] truncate">
+              {profile
+                ? profile.role === 'shop'
+                  ? profile.shopName || 'Shop'
+                  : profile.fullName.split(' ')[0]
+                : isConfigured
+                  ? user
+                    ? 'Synced'
+                    : 'Sign In'
+                  : 'Local'}
+            </span>
           </Link>
 
           {/* Light / Dark / System Switcher */}
@@ -187,8 +205,22 @@ export function Navbar() {
                 onClick={() => setOpen(false)}
                 className="flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)]"
               >
-                {isConfigured ? <Cloud className="h-4 w-4" /> : <CloudOff className="h-4 w-4" />}
-                <span>{isConfigured ? (user ? user.email : 'Sign In') : 'Local Mode / Supabase Setup'}</span>
+                {profile?.role === 'shop' ? (
+                  <Store className="h-4 w-4" />
+                ) : profile?.role === 'customer' ? (
+                  <User className="h-4 w-4" />
+                ) : isConfigured ? (
+                  <Cloud className="h-4 w-4" />
+                ) : (
+                  <CloudOff className="h-4 w-4" />
+                )}
+                <span>
+                  {profile
+                    ? `${profile.role === 'shop' ? 'Shop' : 'Customer'}: ${profile.shopName || profile.fullName}`
+                    : isConfigured
+                      ? 'Sign In / Register'
+                      : 'Customer & Shop Accounts'}
+                </span>
               </NavLink>
             </div>
           </motion.nav>

@@ -29,6 +29,21 @@ export type EvidenceCategory = 'screen' | 'body' | 'camera' | 'back_panel' | 'po
 
 export type ActorRole = 'customer' | 'shop' | 'system'
 
+export type AccountRole = 'customer' | 'shop'
+
+export interface UserProfile {
+  id: string
+  fullName: string
+  email: string
+  phone?: string
+  role: AccountRole
+  shopName?: string
+  shopAddress?: string
+  shopCity?: string
+  isLocalProfile?: boolean
+  createdAt: string
+}
+
 export type HardwareTestId =
   | 'screen_touch'
   | 'display_colors'
