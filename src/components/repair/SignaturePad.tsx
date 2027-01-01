@@ -158,7 +158,7 @@ export function SignaturePad({
           onPointerMove={moveDraw}
           onPointerUp={endDraw}
           onPointerCancel={endDraw}
-          className="block h-44 w-full cursor-crosshair touch-none bg-white"
+          className="signature-canvas block h-44 w-full cursor-crosshair touch-none bg-white"
           aria-label={label}
         />
         {isEmpty && (

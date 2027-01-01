@@ -19,14 +19,22 @@ export function RepairDetailsStep({
   onBack,
   onSaveAndNext,
 }: RepairDetailsStepProps) {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<RepairDetails>({
     resolver: zodResolver(repairDetailsSchema),
-    defaultValues: initialValues,
+    defaultValues: {
+      ...initialValues,
+      shopPhone: initialValues.shopPhone ?? '',
+      shopEmail: initialValues.shopEmail ?? '',
+      shopAddress: initialValues.shopAddress ?? '',
+      expectedCompletionDate: initialValues.expectedCompletionDate ?? '',
+      initialInspectionNotes: initialValues.initialInspectionNotes ?? '',
+      shopDamageObservations: initialValues.shopDamageObservations ?? '',
+    },
   })
 
   const getError = (key?: string): string | undefined => {
@@ -62,6 +70,23 @@ export function RepairDetailsStep({
             error={getError(errors.technicianName?.message)}
             {...register('technicianName')}
           />
+          <TextField
+            label={lang === 'hi' ? 'शॉप संपर्क नंबर (वैकल्पिक)' : 'Shop phone (optional)'}
+            placeholder="+91 98XXXXXXXX"
+            {...register('shopPhone')}
+          />
+          <TextField
+            label={lang === 'hi' ? 'अनुमानित पूरा होने की तिथि' : 'Expected completion date'}
+            type="date"
+            {...register('expectedCompletionDate')}
+          />
+          <div className="sm:col-span-2">
+            <TextField
+              label={lang === 'hi' ? 'शॉप का पता (वैकल्पिक)' : 'Shop address (optional)'}
+              placeholder={lang === 'hi' ? 'बाज़ार, सेक्टर या शहर' : 'Market, sector, or city'}
+              {...register('shopAddress')}
+            />
+          </div>
           <div className="sm:col-span-2">
             <TextAreaField
               label={t.wizard.shop.reportedIssue}

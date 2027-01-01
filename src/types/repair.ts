@@ -1,14 +1,31 @@
 export type Language = 'hi' | 'en'
 
+export type ThemeMode = 'light' | 'dark'
+
 export type RecordStatus = 'draft' | 'before_signed' | 'completed'
+
+export type LifecycleStage =
+  | 'repair_created'
+  | 'before_completed'
+  | 'shop_confirmed'
+  | 'in_progress'
+  | 'ready_for_pickup'
+  | 'after_completed'
+  | 'closed'
 
 export type CheckStatus = 'working' | 'problem' | 'unable' | 'skipped' | null
 
 export type ComparisonStatus =
   | 'no_change'
-  | 'changed'
-  | 'was_ok_now_problem'
-  | 'unable_to_check'
+  | 'issue_resolved'
+  | 'new_issue_detected'
+  | 'unable_to_test'
+
+export type EvidencePhase = 'before' | 'after'
+
+export type EvidenceCategory = 'screen' | 'body' | 'camera' | 'back_panel' | 'port' | 'other'
+
+export type ActorRole = 'customer' | 'shop' | 'system'
 
 export type HardwareTestId =
   | 'screen_touch'
@@ -77,9 +94,15 @@ export interface ExistingDamage {
 export interface RepairDetails {
   shopName: string
   technicianName: string
+  shopPhone?: string
+  shopEmail?: string
+  shopAddress?: string
   reportedIssue: string
   proposedRepair: string
   estimatedCost: string
+  expectedCompletionDate?: string
+  initialInspectionNotes?: string
+  shopDamageObservations?: string
   customerApprovedWork: string
   additionalNotes: string
 }
@@ -96,11 +119,49 @@ export interface DualSignatures {
   shop: SignatureEntry | null
 }
 
+export interface StatusHistoryEntry {
+  id: string
+  stage: LifecycleStage
+  note: string
+  actor: ActorRole
+  actorName: string
+  createdAt: string
+}
+
+export interface RecordVersionData {
+  device: DeviceInfo
+  beforeHardware: HardwareChecklistMap
+  software: SoftwareSnapshot
+  damage: ExistingDamage
+  repair: RepairDetails
+  signatures: DualSignatures
+  afterHardware: HardwareChecklistMap
+  afterNotes: string
+  afterSignatures?: DualSignatures
+  lifecycleStage: LifecycleStage
+  beforeSignedAt?: string
+  completedAt?: string
+}
+
+export interface RecordVersionSnapshot {
+  version: number
+  archivedAt: string
+  reason: string
+  actor: ActorRole
+  actorName: string
+  snapshot: RecordVersionData
+}
+
 export interface RepairRecord {
   id: string
   recordCode: string
   isDemo: boolean
   status: RecordStatus
+  lifecycleStage: LifecycleStage
+  shareToken: string
+  shareEnabled: boolean
+  version: number
+  lockedAt?: string
   createdAt: string
   updatedAt: string
   beforeSignedAt?: string
@@ -115,6 +176,10 @@ export interface RepairRecord {
   afterHardware: HardwareChecklistMap
   afterNotes: string
   afterSignatures?: DualSignatures
+  statusHistory: StatusHistoryEntry[]
+  versions: RecordVersionSnapshot[]
+  ownerId?: string
+  shopId?: string
 }
 
 export interface DamageAttachment {
@@ -124,7 +189,13 @@ export interface DamageAttachment {
   mimeType: string
   size: number
   blob: Blob
+  phase: EvidencePhase
+  category: EvidenceCategory
+  description: string
+  uploadedBy: 'customer' | 'shop'
   caption?: string
+  storagePath?: string
+  remoteUrl?: string
   addedAt: string
 }
 
@@ -135,6 +206,10 @@ export interface SerializedAttachment {
   mimeType: string
   size: number
   dataUrl: string
+  phase?: EvidencePhase
+  category?: EvidenceCategory
+  description?: string
+  uploadedBy?: 'customer' | 'shop'
   caption?: string
   addedAt: string
 }
@@ -157,8 +232,8 @@ export interface ComparisonRow {
 export interface ComparisonSummary {
   total: number
   noChange: number
-  changed: number
-  wasOkNowProblem: number
-  unableToCheck: number
+  issueResolved: number
+  newIssueDetected: number
+  unableToTest: number
   rows: ComparisonRow[]
 }

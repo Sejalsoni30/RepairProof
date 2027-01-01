@@ -1,5 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 import type { DamageAttachment, RepairRecord } from '../types/repair'
+import { normalizeAttachment, normalizeRecord } from './lifecycle'
 
 interface RepairProofDB extends DBSchema {
   records: {
@@ -55,28 +56,39 @@ export function getDB(): Promise<IDBPDatabase<RepairProofDB>> {
 export async function getAllRecords(): Promise<RepairRecord[]> {
   const db = await getDB()
   const records = await db.getAll('records')
-  return records.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
+  return records
+    .map(normalizeRecord)
+    .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
 }
 
 export async function getRecordById(id: string): Promise<RepairRecord | undefined> {
   const db = await getDB()
-  return db.get('records', id)
+  const rec = await db.get('records', id)
+  return rec ? normalizeRecord(rec) : undefined
+}
+
+export async function getRecordByShareTokenLocal(
+  token: string,
+): Promise<RepairRecord | undefined> {
+  const all = await getAllRecords()
+  return all.find((r) => r.shareToken === token && r.shareEnabled)
 }
 
 export async function saveRecord(record: RepairRecord): Promise<RepairRecord> {
   const db = await getDB()
-  const updated: RepairRecord = {
+  const updated = normalizeRecord({
     ...record,
     updatedAt: new Date().toISOString(),
-  }
+  })
   await db.put('records', updated)
   return updated
 }
 
 export async function saveRecordPreserveTimestamp(record: RepairRecord): Promise<RepairRecord> {
   const db = await getDB()
-  await db.put('records', record)
-  return record
+  const normalized = normalizeRecord(record)
+  await db.put('records', normalized)
+  return normalized
 }
 
 export async function deleteRecordAndAttachments(id: string): Promise<void> {
@@ -94,17 +106,20 @@ export async function deleteRecordAndAttachments(id: string): Promise<void> {
 export async function getAttachmentsByRecord(recordId: string): Promise<DamageAttachment[]> {
   const db = await getDB()
   const items = await db.getAllFromIndex('attachments', 'by-record', recordId)
-  return items.sort((a, b) => new Date(a.addedAt).getTime() - new Date(b.addedAt).getTime())
+  return items
+    .map(normalizeAttachment)
+    .sort((a, b) => new Date(a.addedAt).getTime() - new Date(b.addedAt).getTime())
 }
 
 export async function getAllAttachments(): Promise<DamageAttachment[]> {
   const db = await getDB()
-  return db.getAll('attachments')
+  const items = await db.getAll('attachments')
+  return items.map(normalizeAttachment)
 }
 
 export async function saveAttachment(attachment: DamageAttachment): Promise<void> {
   const db = await getDB()
-  await db.put('attachments', attachment)
+  await db.put('attachments', normalizeAttachment(attachment))
 }
 
 export async function deleteAttachment(id: string): Promise<void> {

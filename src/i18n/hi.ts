@@ -212,17 +212,17 @@ export const hi: Translations = {
     completed: 'पूर्ण',
   },
   checkStatus: {
-    working: 'सामान्य काम कर रहा है',
-    problem: 'दिक्कत मिली',
+    working: 'पास (सामान्य)',
+    problem: 'फेल (दिक्कत मिली)',
     unable: 'जांच नहीं हो सकी',
     skipped: 'छोड़ा गया',
     pending: 'अभी बाकी',
   },
   comparison: {
     no_change: 'कोई बदलाव नहीं',
-    changed: 'बदलाव दर्ज हुआ',
-    was_ok_now_problem: 'पहले ठीक था, अब दिक्कत है',
-    unable_to_check: 'जांच नहीं हो सकी',
+    issue_resolved: 'दिक्कत ठीक हुई',
+    new_issue_detected: 'नई दिक्कत मिली',
+    unable_to_test: 'जांच नहीं हो सकी',
     neutralBanner:
       'यह तुलना केवल निष्पक्ष जानकारी के लिए है। किसी बदलाव को दर्ज करने का मतलब यह नहीं कि किसी की गलती है—कृपया दोनों पक्ष शांति से मिलकर देखें।',
   },

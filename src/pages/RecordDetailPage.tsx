@@ -7,17 +7,22 @@ import {
   Info,
   PenTool,
   Printer,
+  QrCode,
   Share2,
   Trash2,
 } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   CheckStatusBadge,
   ComparisonStatusBadge,
   RecordStatusBadge,
 } from '../components/records/StatusBadge'
+import { EvidenceManager } from '../components/repair/EvidenceManager'
 import { PrintReportView } from '../components/repair/PrintReportView'
+import { RepairTimeline } from '../components/repair/RepairTimeline'
+import { ShareInviteModal } from '../components/repair/ShareInviteModal'
+import { VersionHistoryPanel } from '../components/repair/VersionHistoryPanel'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
@@ -27,12 +32,15 @@ import { HARDWARE_TESTS } from '../constants/hardwareTests'
 import { useToast } from '../hooks/useToast'
 import { useLanguage } from '../i18n/LanguageContext'
 import { downloadBackupJson } from '../lib/backup'
+import { cn } from '../lib/cn'
 import { buildComparisonSummary } from '../lib/comparison'
-import { deleteRecordAndAttachments, getAttachmentsByRecord, getRecordById } from '../lib/db'
+import { subscribeToRecordRealtime } from '../lib/dataService'
+import { deleteRecordAndAttachments, getAttachmentsByRecord, getRecordById, saveRecord } from '../lib/db'
 import { formatDateTime, formatINR, maskImei } from '../lib/format'
 import { blobToDataUrl } from '../lib/imageUtils'
+import { appendStatusEvent, createNewRecordVersion, isRecordLocked } from '../lib/lifecycle'
 import { downloadRepairPdf, shareRepairPdf } from '../lib/pdfGenerator'
-import type { DamageAttachment, RepairRecord } from '../types/repair'
+import type { DamageAttachment, LifecycleStage, RepairRecord } from '../types/repair'
 
 export function RecordDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -46,30 +54,28 @@ export function RecordDetailPage() {
   const [loading, setLoading] = useState(true)
   const [pdfBusy, setPdfBusy] = useState(false)
   const [shareBusy, setShareBusy] = useState(false)
+  const [inviteOpen, setInviteOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
 
-  useEffect(() => {
+  const loadRecord = useCallback(async () => {
     if (!id) return
-    let mounted = true
-    void Promise.all([getRecordById(id), getAttachmentsByRecord(id)])
-      .then(async ([rec, atts]) => {
-        if (!mounted) return
-        setRecord(rec ?? null)
-        setAttachments(atts)
-        const pairs = await Promise.all(
-          atts.map(async (att) => [att.id, await blobToDataUrl(att.blob)] as const),
-        )
-        if (mounted) {
-          setPhotoPreviews(Object.fromEntries(pairs))
-        }
-      })
-      .finally(() => {
-        if (mounted) setLoading(false)
-      })
-    return () => {
-      mounted = false
-    }
+    const [rec, atts] = await Promise.all([getRecordById(id), getAttachmentsByRecord(id)])
+    setRecord(rec ?? null)
+    setAttachments(atts)
+    const pairs = await Promise.all(
+      atts.map(async (att) => [att.id, await blobToDataUrl(att.blob)] as const),
+    )
+    setPhotoPreviews(Object.fromEntries(pairs))
+    setLoading(false)
   }, [id])
+
+  useEffect(() => {
+    void loadRecord()
+    if (!id) return
+    return subscribeToRecordRealtime(id, () => {
+      void loadRecord()
+    })
+  }, [id, loadRecord])
 
   const hasAfter = useMemo(() => {
     if (!record) return false
@@ -80,6 +86,41 @@ export function RecordDetailPage() {
     if (!record) return null
     return buildComparisonSummary(record.beforeHardware, record.afterHardware)
   }, [record])
+
+  const locked = record ? isRecordLocked(record) : false
+
+  const handlePatchRecord = async (patch: Partial<RepairRecord>) => {
+    if (!record) return
+    const saved = await saveRecord({ ...record, ...patch })
+    setRecord(saved)
+  }
+
+  const handleTimelineUpdate = async (stage: LifecycleStage, note: string) => {
+    if (!record) return
+    const next = appendStatusEvent(
+      record,
+      stage,
+      note || `Updated to ${stage}`,
+      'customer',
+      record.device.ownerName || 'Customer',
+    )
+    const saved = await saveRecord(next)
+    setRecord(saved)
+    showToast(lang === 'hi' ? 'टाइमलाइन अपडेट हुई' : 'Timeline updated', 'success')
+  }
+
+  const handleCreateNewVersion = async (reason: string, actorName: string) => {
+    if (!record) return
+    const revised = createNewRecordVersion(record, reason, 'customer', actorName)
+    const saved = await saveRecord(revised)
+    setRecord(saved)
+    showToast(
+      lang === 'hi'
+        ? `नया वर्ज़न v${saved.version} तैयार हुआ — पिछला स्नैपशॉट सुरक्षित है`
+        : `Created v${saved.version} — previous acknowledged version preserved`,
+      'success',
+    )
+  }
 
   const handleDownloadPdf = async () => {
     if (!record) return
@@ -99,22 +140,13 @@ export function RecordDetailPage() {
     setShareBusy(true)
     try {
       const result = await shareRepairPdf(record, attachments)
-      if (result.status === 'shared') {
-        showToast(t.detail.pdfSharedToast, 'success')
-      } else if (result.status === 'cancelled') {
-        showToast(t.detail.pdfShareCancelled, 'info')
-      } else if (result.status === 'unsupported') {
-        showToast(t.detail.pdfShareUnsupported, 'warning')
-      } else {
-        showToast(t.detail.pdfShareError, 'error')
-      }
+      if (result.status === 'shared') showToast(t.detail.pdfSharedToast, 'success')
+      else if (result.status === 'cancelled') showToast(t.detail.pdfShareCancelled, 'info')
+      else if (result.status === 'unsupported') showToast(t.detail.pdfShareUnsupported, 'warning')
+      else showToast(t.detail.pdfShareError, 'error')
     } finally {
       setShareBusy(false)
     }
-  }
-
-  const handlePrint = () => {
-    window.print()
   }
 
   const handleExportSingle = async () => {
@@ -158,10 +190,8 @@ export function RecordDetailPage() {
 
   return (
     <>
-      {/* Native bilingual print view */}
       <PrintReportView record={record} photoPreviews={photoPreviews} />
 
-      {/* Interactive screen view */}
       <div className="no-print mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10 lg:px-8">
         <Link
           to="/records"
@@ -180,6 +210,7 @@ export function RecordDetailPage() {
                   {record.recordCode}
                 </span>
                 <RecordStatusBadge status={record.status} />
+                <Badge tone="navy">v{record.version}</Badge>
                 {record.isDemo && <Badge tone="cyan">{t.common.demoBadge}</Badge>}
               </div>
               <h1 className="text-2xl font-extrabold text-[#101B32] sm:text-3xl">
@@ -189,11 +220,21 @@ export function RecordDetailPage() {
               <p className="text-sm text-slate-600">
                 {record.repair.shopName || t.common.notRecorded}
                 {record.device.ownerName ? ` · ${record.device.ownerName}` : ''}
+                {record.repair.expectedCompletionDate
+                  ? ` · ETA: ${record.repair.expectedCompletionDate}`
+                  : ''}
               </p>
             </div>
 
-            {/* Workflow + PDF Action Bar */}
             <div className="flex flex-wrap items-center gap-2">
+              <Button
+                size="sm"
+                variant="navy"
+                icon={<QrCode className="h-4 w-4" />}
+                onClick={() => setInviteOpen(true)}
+              >
+                {lang === 'hi' ? 'शॉप के साथ साझा करें' : 'Share with Shop'}
+              </Button>
               <Button
                 size="sm"
                 variant="primary"
@@ -216,7 +257,7 @@ export function RecordDetailPage() {
                 size="sm"
                 variant="secondary"
                 icon={<Printer className="h-4 w-4" />}
-                onClick={handlePrint}
+                onClick={() => window.print()}
               >
                 {t.common.printPdf}
               </Button>
@@ -233,7 +274,7 @@ export function RecordDetailPage() {
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
             <div className="flex flex-wrap items-center gap-2">
-              {record.status === 'draft' && (
+              {!locked && (
                 <>
                   <Link to={`/repair/${record.id}/before`}>
                     <Button size="sm" variant="outline" icon={<FileEdit className="h-4 w-4" />}>
@@ -251,7 +292,7 @@ export function RecordDetailPage() {
                 <Link to={`/repair/${record.id}/after`}>
                   <Button
                     size="sm"
-                    variant="navy"
+                    variant="primary"
                     icon={<GitCompareArrows className="h-4 w-4" />}
                   >
                     {t.detail.startAfter}
@@ -281,107 +322,153 @@ export function RecordDetailPage() {
               {t.detail.deleteRecord}
             </Button>
           </div>
-
-          <p className="text-[11px] text-slate-500">{t.detail.printHint}</p>
         </Card>
 
         {record.isDemo && (
-          <div className="mb-6 flex items-start gap-2.5 rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 text-xs font-medium text-sky-900 sm:text-sm">
+          <div className="mb-6 flex items-start gap-2.5 rounded-2xl border border-sky-200 bg-sky-5 px-4 py-3 text-xs font-medium text-sky-900 sm:text-sm">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-700" />
             <span>{t.common.demoRecordNotice}</span>
           </div>
         )}
 
-        {/* Timestamps + Device Info */}
-        <div className="mb-6 grid gap-5 lg:grid-cols-12">
-          <Card className="space-y-3 lg:col-span-7">
-            <h2 className="text-base font-bold text-[#101B32]">{t.wizard.review.deviceSummary}</h2>
-            <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
-              <div>
-                <dt className="text-xs text-slate-500">{t.wizard.device.brand}</dt>
-                <dd className="font-semibold text-[#101B32]">{record.device.brand || '—'}</dd>
-              </div>
-              <div>
-                <dt className="text-xs text-slate-500">{t.wizard.device.model}</dt>
-                <dd className="font-semibold text-[#101B32]">{record.device.model || '—'}</dd>
-              </div>
-              <div>
-                <dt className="text-xs text-slate-500">{t.wizard.device.androidVersion}</dt>
-                <dd className="font-semibold text-[#101B32]">
-                  {record.device.androidVersion || '—'}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs text-slate-500">{t.wizard.device.ownerName}</dt>
-                <dd className="font-semibold text-[#101B32]">{record.device.ownerName || '—'}</dd>
-              </div>
-              <div className="col-span-2">
-                <dt className="text-xs text-slate-500">IMEI</dt>
-                <dd className="font-semibold text-[#101B32]">
-                  {record.device.imeiEnabled && record.device.imei
-                    ? maskImei(record.device.imei)
-                    : t.common.noneReported}
-                </dd>
-              </div>
-            </dl>
-          </Card>
+        {/* Live Repair Tracking Timeline + Device & Shop Grid */}
+        <div className="mb-6 grid gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <RepairTimeline
+              currentStage={record.lifecycleStage}
+              history={record.statusHistory}
+              canUpdate
+              actorRole="customer"
+              onUpdateStage={handleTimelineUpdate}
+            />
+          </div>
 
-          <Card className="space-y-3 lg:col-span-5">
-            <h2 className="text-base font-bold text-[#101B32]">{t.detail.timestampsTitle}</h2>
-            <dl className="space-y-2 text-xs sm:text-sm">
-              <div className="flex justify-between gap-2">
-                <dt className="text-slate-500">{t.common.createdAt}</dt>
-                <dd className="font-semibold text-[#101B32]">
-                  {formatDateTime(record.createdAt, lang)}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-2">
-                <dt className="text-slate-500">{t.common.beforeSignedAt}</dt>
-                <dd className="font-semibold text-[#101B32]">
-                  {formatDateTime(record.beforeSignedAt, lang)}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-2">
-                <dt className="text-slate-500">{t.common.completedAt}</dt>
-                <dd className="font-semibold text-[#101B32]">
-                  {formatDateTime(record.completedAt, lang)}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-2">
-                <dt className="text-slate-500">{t.common.updatedAt}</dt>
-                <dd className="font-semibold text-[#101B32]">
-                  {formatDateTime(record.updatedAt, lang)}
-                </dd>
-              </div>
-            </dl>
-          </Card>
+          <div className="space-y-5 lg:col-span-7">
+            <Card className="space-y-3">
+              <h2 className="text-base font-bold text-[#101B32]">{t.wizard.review.deviceSummary}</h2>
+              <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
+                <div>
+                  <dt className="text-xs text-slate-500">{t.wizard.device.brand}</dt>
+                  <dd className="font-semibold text-[#101B32]">{record.device.brand || '—'}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-slate-500">{t.wizard.device.model}</dt>
+                  <dd className="font-semibold text-[#101B32]">{record.device.model || '—'}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-slate-500">{t.wizard.device.androidVersion}</dt>
+                  <dd className="font-semibold text-[#101B32]">
+                    {record.device.androidVersion || '—'}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-slate-500">{t.wizard.device.ownerName}</dt>
+                  <dd className="font-semibold text-[#101B32]">{record.device.ownerName || '—'}</dd>
+                </div>
+                <div className="col-span-2">
+                  <dt className="text-xs text-slate-500">IMEI</dt>
+                  <dd className="font-semibold text-[#101B32]">
+                    {record.device.imeiEnabled && record.device.imei
+                      ? maskImei(record.device.imei)
+                      : t.common.noneReported}
+                  </dd>
+                </div>
+              </dl>
+            </Card>
+
+            <Card className="space-y-3">
+              <h2 className="text-base font-bold text-[#101B32]">{t.detail.repairSectionTitle}</h2>
+              <dl className="grid gap-3 text-sm sm:grid-cols-2">
+                <div>
+                  <dt className="text-xs text-slate-500">{t.wizard.shop.shopName}</dt>
+                  <dd className="font-semibold text-[#101B32]">{record.repair.shopName || '—'}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-slate-500">{t.wizard.shop.technicianName}</dt>
+                  <dd className="font-medium text-slate-700">
+                    {record.repair.technicianName || '—'}
+                  </dd>
+                </div>
+                {record.repair.shopPhone && (
+                  <div>
+                    <dt className="text-xs text-slate-500">Phone</dt>
+                    <dd className="font-medium text-slate-700">{record.repair.shopPhone}</dd>
+                  </div>
+                )}
+                {record.repair.expectedCompletionDate && (
+                  <div>
+                    <dt className="text-xs text-slate-500">Expected Completion</dt>
+                    <dd className="font-medium text-slate-700">
+                      {record.repair.expectedCompletionDate}
+                    </dd>
+                  </div>
+                )}
+                <div>
+                  <dt className="text-xs text-slate-500">{t.wizard.shop.estimatedCost}</dt>
+                  <dd className="font-extrabold text-[#101B32]">
+                    {formatINR(record.repair.estimatedCost)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-slate-500">{t.wizard.shop.reportedIssue}</dt>
+                  <dd className="font-medium text-slate-700">
+                    {record.repair.reportedIssue || '—'}
+                  </dd>
+                </div>
+                <div className="sm:col-span-2">
+                  <dt className="text-xs text-slate-500">{t.wizard.shop.proposedRepair}</dt>
+                  <dd className="font-medium text-slate-700">
+                    {record.repair.proposedRepair || '—'}
+                  </dd>
+                </div>
+                {record.repair.initialInspectionNotes && (
+                  <div className="sm:col-span-2 rounded-xl bg-[#F5F7FB] p-3">
+                    <dt className="text-xs font-bold text-slate-600">Shop Inspection Notes</dt>
+                    <dd className="mt-0.5 text-xs text-slate-700">
+                      {record.repair.initialInspectionNotes}
+                    </dd>
+                  </div>
+                )}
+                {record.repair.shopDamageObservations && (
+                  <div className="sm:col-span-2 rounded-xl bg-[#F5F7FB] p-3">
+                    <dt className="text-xs font-bold text-slate-600">
+                      Shop Damage Observations
+                    </dt>
+                    <dd className="mt-0.5 text-xs text-slate-700">
+                      {record.repair.shopDamageObservations}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            </Card>
+          </div>
         </div>
 
-        {/* Comparison Summary Cards when After Repair exists */}
+        {/* Comparison Summary Cards */}
         {hasAfter && (
           <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
             <Card className="border-emerald-200 bg-emerald-50/70 p-4">
               <p className="text-2xl font-extrabold text-emerald-800">{comparison.noChange}</p>
-              <p className="text-xs font-bold text-emerald-900">{t.after.noChangeCount}</p>
+              <p className="text-xs font-bold text-emerald-900">{t.comparison.no_change}</p>
             </Card>
             <Card className="border-blue-200 bg-blue-50/70 p-4">
-              <p className="text-2xl font-extrabold text-blue-800">{comparison.changed}</p>
-              <p className="text-xs font-bold text-blue-900">{t.after.changedCount}</p>
+              <p className="text-2xl font-extrabold text-blue-800">{comparison.issueResolved}</p>
+              <p className="text-xs font-bold text-blue-900">{t.comparison.issue_resolved}</p>
             </Card>
             <Card className="border-orange-200 bg-orange-50/70 p-4">
               <p className="text-2xl font-extrabold text-orange-800">
-                {comparison.wasOkNowProblem}
+                {comparison.newIssueDetected}
               </p>
-              <p className="text-xs font-bold text-orange-900">{t.after.wasOkNowProblemCount}</p>
+              <p className="text-xs font-bold text-orange-900">{t.comparison.new_issue_detected}</p>
             </Card>
             <Card className="border-slate-200 bg-slate-100 p-4">
-              <p className="text-2xl font-extrabold text-slate-800">{comparison.unableToCheck}</p>
-              <p className="text-xs font-bold text-slate-700">{t.after.unableCount}</p>
+              <p className="text-2xl font-extrabold text-slate-800">{comparison.unableToTest}</p>
+              <p className="text-xs font-bold text-slate-700">{t.comparison.unable_to_test}</p>
             </Card>
           </div>
         )}
 
-        {/* Hardware Checklist & Optional Comparison Table */}
+        {/* Hardware Checklist & Comparison Table */}
         <Card className="mb-6 overflow-hidden p-0">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4 sm:px-6">
             <h2 className="text-base font-bold text-[#101B32] sm:text-lg">
@@ -404,11 +491,20 @@ export function RecordDetailPage() {
                 {HARDWARE_TESTS.map((test, idx) => {
                   const row = comparison.rows[idx]
                   return (
-                    <tr key={test.id} className="align-top">
-                      <td className="px-5 py-3">
-                        <p className="font-bold text-[#101B32]">
-                          {lang === 'hi' ? test.hi.label : test.en.label}
-                        </p>
+                    <tr
+                      key={test.id}
+                      className={cn(
+                        'align-top',
+                        hasAfter &&
+                          row.result === 'new_issue_detected' &&
+                          'border-l-4 border-l-orange-500 bg-orange-50/40',
+                        hasAfter &&
+                          row.result === 'issue_resolved' &&
+                          'border-l-4 border-l-blue-500 bg-blue-50/35',
+                      )}
+                    >
+                      <td className="px-5 py-3 font-bold text-[#101B32]">
+                        {lang === 'hi' ? test.hi.label : test.en.label}
                       </td>
                       <td className="px-4 py-3">
                         <CheckStatusBadge status={row.before.status} />
@@ -452,165 +548,29 @@ export function RecordDetailPage() {
           )}
         </Card>
 
-        {/* Damage + Repair + Software Grid */}
-        <div className="mb-6 grid gap-5 lg:grid-cols-2">
-          <Card className="space-y-3">
-            <h2 className="text-base font-bold text-[#101B32]">{t.detail.damageSectionTitle}</h2>
-            <ul className="space-y-2 text-sm">
-              {[
-                { label: t.wizard.damage.screenCracks, item: record.damage.screenCracks },
-                { label: t.wizard.damage.bodyScratches, item: record.damage.bodyScratches },
-                { label: t.wizard.damage.cameraDamage, item: record.damage.cameraDamage },
-                { label: t.wizard.damage.backPanelDamage, item: record.damage.backPanelDamage },
-              ].map((d) => (
-                <li
-                  key={d.label}
-                  className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-2 last:border-b-0"
-                >
-                  <div>
-                    <p className="font-semibold text-[#101B32]">{d.label}</p>
-                    {d.item.present && d.item.notes && (
-                      <p className="text-xs text-slate-600">{d.item.notes}</p>
-                    )}
-                  </div>
-                  {d.item.present ? (
-                    <Badge tone="amber">
-                      {t.common.present}
-                      {d.item.severity ? ` · ${t.common[d.item.severity]}` : ''}
-                    </Badge>
-                  ) : (
-                    <span className="text-xs font-medium text-emerald-700">{t.common.no}</span>
-                  )}
-                </li>
-              ))}
-              {record.damage.otherDefects.present && (
-                <li className="border-t border-slate-100 pt-2">
-                  <p className="font-semibold text-[#101B32]">{t.wizard.damage.otherDefects}</p>
-                  <p className="text-xs text-slate-600">{record.damage.otherDefects.notes}</p>
-                </li>
-              )}
-            </ul>
-            {record.damage.additionalNotes && (
-              <p className="rounded-xl bg-[#F5F7FB] p-3 text-xs text-slate-700">
-                {record.damage.additionalNotes}
-              </p>
-            )}
-          </Card>
-
-          <Card className="space-y-3">
-            <h2 className="text-base font-bold text-[#101B32]">{t.detail.repairSectionTitle}</h2>
-            <dl className="space-y-2.5 text-sm">
-              <div>
-                <dt className="text-xs text-slate-500">{t.wizard.shop.shopName}</dt>
-                <dd className="font-semibold text-[#101B32]">{record.repair.shopName || '—'}</dd>
-              </div>
-              <div>
-                <dt className="text-xs text-slate-500">{t.wizard.shop.technicianName}</dt>
-                <dd className="font-medium text-slate-700">
-                  {record.repair.technicianName || '—'}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs text-slate-500">{t.wizard.shop.reportedIssue}</dt>
-                <dd className="font-medium text-slate-700">{record.repair.reportedIssue || '—'}</dd>
-              </div>
-              <div>
-                <dt className="text-xs text-slate-500">{t.wizard.shop.proposedRepair}</dt>
-                <dd className="font-medium text-slate-700">
-                  {record.repair.proposedRepair || '—'}
-                </dd>
-              </div>
-              <div className="flex flex-wrap gap-6">
-                <div>
-                  <dt className="text-xs text-slate-500">{t.wizard.shop.estimatedCost}</dt>
-                  <dd className="font-extrabold text-[#101B32]">
-                    {formatINR(record.repair.estimatedCost)}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-slate-500">{t.wizard.shop.customerApprovedWork}</dt>
-                  <dd className="font-medium text-slate-700">
-                    {record.repair.customerApprovedWork || '—'}
-                  </dd>
-                </div>
-              </div>
-            </dl>
-          </Card>
-        </div>
-
-        {/* Software Snapshot */}
-        <Card className="mb-6 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-[#101B32]">{t.detail.softwareSectionTitle}</h2>
-            <Badge tone="slate">{t.common.userReportedBadge}</Badge>
+        {/* Separated Before & After Evidence Management */}
+        <Card className="mb-6 space-y-5">
+          <h2 className="text-base font-bold text-[#101B32]">
+            {lang === 'hi' ? 'साक्ष्य प्रबंधन (पहले और बाद अलग)' : 'Evidence Management (Before & After)'}
+          </h2>
+          <EvidenceManager
+            recordId={record.id}
+            phase="before"
+            uploadedBy="customer"
+            items={attachments}
+            readOnly={locked}
+            onChange={setAttachments}
+          />
+          <div className="border-t border-slate-100 pt-4">
+            <EvidenceManager
+              recordId={record.id}
+              phase="after"
+              uploadedBy="customer"
+              items={attachments}
+              onChange={setAttachments}
+            />
           </div>
-          <dl className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
-            <div>
-              <dt className="text-xs text-slate-500">{t.wizard.software.androidVersion}</dt>
-              <dd className="font-semibold text-[#101B32]">
-                {record.software.androidVersion || record.device.androidVersion || '—'}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-slate-500">{t.wizard.software.storageAvailable}</dt>
-              <dd className="font-semibold text-[#101B32]">
-                {record.software.storageAvailable || t.common.notRecorded}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-slate-500">{t.wizard.software.accessibilityServices}</dt>
-              <dd className="font-semibold text-[#101B32]">
-                {record.software.accessibilityServices || t.common.notRecorded}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-slate-500">{t.wizard.software.deviceAdministrators}</dt>
-              <dd className="font-semibold text-[#101B32]">
-                {record.software.deviceAdministrators || t.common.notRecorded}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-slate-500">{t.wizard.software.notificationAccess}</dt>
-              <dd className="font-semibold text-[#101B32]">
-                {record.software.notificationAccess || t.common.notRecorded}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-slate-500">{t.wizard.software.installedAppsNote}</dt>
-              <dd className="font-semibold text-[#101B32]">
-                {record.software.installedAppsNote || t.common.notRecorded}
-              </dd>
-            </div>
-          </dl>
         </Card>
-
-        {/* Damage Photos Gallery */}
-        {attachments.length > 0 && (
-          <Card className="mb-6 space-y-3">
-            <h2 className="text-base font-bold text-[#101B32]">
-              {t.detail.photosTitle} ({attachments.length})
-            </h2>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-              {attachments.map((att) => (
-                <div
-                  key={att.id}
-                  className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50"
-                >
-                  {photoPreviews[att.id] && (
-                    <img
-                      src={photoPreviews[att.id]}
-                      alt={att.fileName}
-                      className="aspect-[4/3] w-full object-cover"
-                    />
-                  )}
-                  <p className="truncate px-2.5 py-1.5 text-[11px] font-medium text-slate-600">
-                    {att.fileName}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </Card>
-        )}
 
         {/* Dual Signatures */}
         <Card className="mb-6 space-y-4">
@@ -647,11 +607,25 @@ export function RecordDetailPage() {
           </div>
         </Card>
 
-        {/* Neutral Notice */}
+        {/* Immutable Version History */}
+        <div className="mb-6">
+          <VersionHistoryPanel
+            record={record}
+            onCreateNewVersion={handleCreateNewVersion}
+          />
+        </div>
+
         <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs leading-relaxed text-slate-600">
           {t.common.neutralNotice}
         </div>
       </div>
+
+      <ShareInviteModal
+        open={inviteOpen}
+        record={record}
+        onClose={() => setInviteOpen(false)}
+        onUpdateRecord={handlePatchRecord}
+      />
 
       <Modal
         open={deleteOpen}

@@ -2,6 +2,7 @@ import { backupPayloadSchema } from '../schemas/repairSchemas'
 import type { BackupPayload, DamageAttachment, RepairRecord, SerializedAttachment } from '../types/repair'
 import { getAllAttachments, getAllRecords, saveAttachment, saveRecordPreserveTimestamp } from './db'
 import { blobToDataUrl, dataUrlToBlob } from './imageUtils'
+import { normalizeAttachment, normalizeRecord } from './lifecycle'
 
 export async function buildBackupPayload(singleRecord?: RepairRecord): Promise<BackupPayload> {
   const allRecords = singleRecord ? [singleRecord] : await getAllRecords()
@@ -17,6 +18,10 @@ export async function buildBackupPayload(singleRecord?: RepairRecord): Promise<B
       mimeType: att.mimeType,
       size: att.size,
       dataUrl: await blobToDataUrl(att.blob),
+      phase: att.phase,
+      category: att.category,
+      description: att.description,
+      uploadedBy: att.uploadedBy,
       caption: att.caption,
       addedAt: att.addedAt,
     })),
@@ -89,23 +94,27 @@ export async function importBackupFromFile(file: File): Promise<ImportResult> {
   let importedAttachments = 0
 
   for (const record of payload.records) {
-    await saveRecordPreserveTimestamp(record)
+    await saveRecordPreserveTimestamp(normalizeRecord(record as RepairRecord))
     importedRecords += 1
   }
 
   for (const att of payload.attachments) {
     try {
       const blob = await dataUrlToBlob(att.dataUrl)
-      const hydrated: DamageAttachment = {
+      const hydrated: DamageAttachment = normalizeAttachment({
         id: att.id,
         recordId: att.recordId,
         fileName: att.fileName,
         mimeType: att.mimeType,
         size: att.size,
         blob,
+        phase: att.phase ?? 'before',
+        category: att.category ?? 'other',
+        description: att.description ?? att.caption ?? '',
+        uploadedBy: att.uploadedBy ?? 'customer',
         caption: att.caption,
         addedAt: att.addedAt,
-      }
+      })
       await saveAttachment(hydrated)
       importedAttachments += 1
     } catch {

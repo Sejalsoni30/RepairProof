@@ -212,17 +212,17 @@ export const en: Translations = {
     completed: 'Completed',
   },
   checkStatus: {
-    working: 'Working normally',
-    problem: 'Problem found',
-    unable: 'Unable to check',
+    working: 'Passed (Working)',
+    problem: 'Failed (Problem)',
+    unable: 'Unable to test',
     skipped: 'Skipped',
     pending: 'Pending',
   },
   comparison: {
     no_change: 'No change',
-    changed: 'Changed',
-    was_ok_now_problem: 'Was OK, now has a problem',
-    unable_to_check: 'Unable to check',
+    issue_resolved: 'Issue resolved',
+    new_issue_detected: 'New issue detected',
+    unable_to_test: 'Unable to test',
     neutralBanner:
       'Comparison entries are neutral observations only. A recorded change does not prove fault or wrongdoing—please review together calmly.',
   },

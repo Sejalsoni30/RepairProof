@@ -4,6 +4,7 @@ import type { CheckStatus, ComparisonStatus, DamageAttachment, RepairRecord } fr
 import { buildComparisonSummary } from './comparison'
 import { formatDateTimeAscii, maskImei } from './format'
 import { blobToDataUrl, loadImage } from './imageUtils'
+import { buildShopPortalUrl, generateQrDataUrl } from './qr'
 
 const NAVY = [16, 27, 50] as const
 const ELECTRIC = [37, 99, 235] as const
@@ -78,13 +79,13 @@ function comparisonLabel(result: ComparisonStatus): string {
   switch (result) {
     case 'no_change':
       return 'No change'
-    case 'changed':
-      return 'Changed'
-    case 'was_ok_now_problem':
-      return 'Was OK, now problem'
-    case 'unable_to_check':
+    case 'issue_resolved':
+      return 'Issue resolved'
+    case 'new_issue_detected':
+      return 'New issue detected'
+    case 'unable_to_test':
     default:
-      return 'Unable to check'
+      return 'Unable to test'
   }
 }
 
@@ -92,11 +93,11 @@ function comparisonColors(result: ComparisonStatus): { fg: readonly [number, num
   switch (result) {
     case 'no_change':
       return { fg: GREEN_TEXT, bg: GREEN_BG }
-    case 'changed':
+    case 'issue_resolved':
       return { fg: BLUE_TEXT, bg: BLUE_BG }
-    case 'was_ok_now_problem':
+    case 'new_issue_detected':
       return { fg: ORANGE_TEXT, bg: ORANGE_BG }
-    case 'unable_to_check':
+    case 'unable_to_test':
     default:
       return { fg: SLATE_600, bg: GRAY_BG }
   }
@@ -676,9 +677,9 @@ export async function generateRepairPdf(
     ensureSpace(18)
     const cards = [
       { label: 'No Change', value: summary.noChange, fg: GREEN_TEXT, bg: GREEN_BG },
-      { label: 'Changed', value: summary.changed, fg: BLUE_TEXT, bg: BLUE_BG },
-      { label: 'Was OK -> Problem', value: summary.wasOkNowProblem, fg: ORANGE_TEXT, bg: ORANGE_BG },
-      { label: 'Unable to Check', value: summary.unableToCheck, fg: SLATE_600, bg: GRAY_BG },
+      { label: 'Issue Resolved', value: summary.issueResolved, fg: BLUE_TEXT, bg: BLUE_BG },
+      { label: 'New Issue Detected', value: summary.newIssueDetected, fg: ORANGE_TEXT, bg: ORANGE_BG },
+      { label: 'Unable to Test', value: summary.unableToTest, fg: SLATE_600, bg: GRAY_BG },
     ]
     const cw = (CONTENT_W - 9) / 4
     cards.forEach((c, i) => {
@@ -766,6 +767,37 @@ export async function generateRepairPdf(
       drawSmartText(record.afterNotes, MARGIN + 3, y + 9.4, CONTENT_W - 8, { size: 7.6 })
       y += h + 4
     }
+  }
+
+  // ===== 9. QR CODE & SECURE ACCESS + TIMELINE SUMMARY =====
+  ensureSpace(34)
+  drawSectionHeader('8', `Version v${record.version} & Secure QR Record Access`, 'Scan to open Shop Portal')
+  try {
+    const qrUrl = buildShopPortalUrl(record.shareToken)
+    const qrImg = await generateQrDataUrl(qrUrl, 220)
+    doc.setFillColor(WHITE[0], WHITE[1], WHITE[2])
+    doc.setDrawColor(BORDER[0], BORDER[1], BORDER[2])
+    doc.roundedRect(MARGIN, y, CONTENT_W, 27, 1.5, 1.5, 'FD')
+    doc.addImage(qrImg, 'PNG', MARGIN + 3, y + 2, 23, 23)
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(8.2)
+    doc.setTextColor(NAVY[0], NAVY[1], NAVY[2])
+    doc.text(`Record ${record.recordCode}  |  Version v${record.version}`, MARGIN + 29, y + 8)
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(7.1)
+    doc.setTextColor(SLATE_600[0], SLATE_600[1], SLATE_600[2])
+    doc.text('Scan this QR code to open the RepairProof Shop Portal link:', MARGIN + 29, y + 13)
+    doc.setFontSize(6.5)
+    doc.text(doc.splitTextToSize(qrUrl, CONTENT_W - 34) as string[], MARGIN + 29, y + 17.5)
+    doc.setFontSize(6.5)
+    doc.text(
+      `Timeline events logged: ${record.statusHistory?.length ?? 0}  |  Archived versions: ${record.versions?.length ?? 0}`,
+      MARGIN + 29,
+      y + 23.5,
+    )
+    y += 30
+  } catch {
+    // Non-fatal if QR generation fails in constrained environments
   }
 
   // ===== NEUTRALITY DISCLAIMER =====

@@ -11,7 +11,11 @@ export const deviceInfoSchema = z
     ownerName: z.string().trim().min(1, 'REQUIRED_OWNER').max(80),
   })
   .superRefine((val, ctx) => {
-    if (val.imeiEnabled && val.imei.length > 0 && !/^[0-9]{14,17}$/.test(val.imei.replace(/\s+/g, ''))) {
+    if (
+      val.imeiEnabled &&
+      val.imei.length > 0 &&
+      !/^[0-9]{14,17}$/.test(val.imei.replace(/\s+/g, ''))
+    ) {
       ctx.addIssue({
         code: 'custom',
         path: ['imei'],
@@ -68,6 +72,9 @@ export const existingDamageSchema = z.object({
 export const repairDetailsSchema = z.object({
   shopName: z.string().trim().min(1, 'REQUIRED_SHOP').max(100),
   technicianName: z.string().trim().max(80),
+  shopPhone: z.string().trim().max(30).optional(),
+  shopEmail: z.string().trim().max(120).optional(),
+  shopAddress: z.string().trim().max(240).optional(),
   reportedIssue: z.string().trim().min(1, 'REQUIRED_ISSUE').max(500),
   proposedRepair: z.string().trim().min(1, 'REQUIRED_PROPOSED').max(500),
   estimatedCost: z
@@ -75,6 +82,9 @@ export const repairDetailsSchema = z.object({
     .trim()
     .max(20)
     .refine((val) => val === '' || /^[0-9]+(\.[0-9]{1,2})?$/.test(val), 'INVALID_COST'),
+  expectedCompletionDate: z.string().trim().max(40).optional(),
+  initialInspectionNotes: z.string().trim().max(600).optional(),
+  shopDamageObservations: z.string().trim().max(600).optional(),
   customerApprovedWork: z.string().trim().max(500),
   additionalNotes: z.string().trim().max(800),
 })
@@ -91,11 +101,36 @@ export const dualSignaturesSchema = z.object({
   shop: signatureEntrySchema.nullable(),
 })
 
+export const lifecycleStageSchema = z.enum([
+  'repair_created',
+  'before_completed',
+  'shop_confirmed',
+  'in_progress',
+  'ready_for_pickup',
+  'after_completed',
+  'closed',
+])
+
+export const statusHistoryEntrySchema = z.object({
+  id: z.string(),
+  stage: lifecycleStageSchema,
+  note: z.string(),
+  actor: z.enum(['customer', 'shop', 'system']),
+  actorName: z.string(),
+  createdAt: z.string(),
+})
+
+// Accepts both legacy v1 backups and upgraded v2 backups cleanly
 export const repairRecordSchema = z.object({
   id: z.string().min(1),
   recordCode: z.string().min(1),
   isDemo: z.boolean(),
   status: z.enum(['draft', 'before_signed', 'completed']),
+  lifecycleStage: lifecycleStageSchema.optional(),
+  shareToken: z.string().optional(),
+  shareEnabled: z.boolean().optional(),
+  version: z.number().int().min(1).optional(),
+  lockedAt: z.string().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
   beforeSignedAt: z.string().optional(),
@@ -115,9 +150,15 @@ export const repairRecordSchema = z.object({
   repair: z.object({
     shopName: z.string(),
     technicianName: z.string(),
+    shopPhone: z.string().optional(),
+    shopEmail: z.string().optional(),
+    shopAddress: z.string().optional(),
     reportedIssue: z.string(),
     proposedRepair: z.string(),
     estimatedCost: z.string(),
+    expectedCompletionDate: z.string().optional(),
+    initialInspectionNotes: z.string().optional(),
+    shopDamageObservations: z.string().optional(),
     customerApprovedWork: z.string(),
     additionalNotes: z.string(),
   }),
@@ -125,6 +166,8 @@ export const repairRecordSchema = z.object({
   afterHardware: hardwareChecklistMapSchema,
   afterNotes: z.string(),
   afterSignatures: dualSignaturesSchema.optional(),
+  statusHistory: z.array(statusHistoryEntrySchema).optional(),
+  versions: z.array(z.any()).optional(),
 })
 
 export const serializedAttachmentSchema = z.object({
@@ -134,6 +177,10 @@ export const serializedAttachmentSchema = z.object({
   mimeType: z.string().min(1),
   size: z.number().nonnegative(),
   dataUrl: z.string().startsWith('data:'),
+  phase: z.enum(['before', 'after']).optional(),
+  category: z.enum(['screen', 'body', 'camera', 'back_panel', 'port', 'other']).optional(),
+  description: z.string().optional(),
+  uploadedBy: z.enum(['customer', 'shop']).optional(),
   caption: z.string().optional(),
   addedAt: z.string(),
 })

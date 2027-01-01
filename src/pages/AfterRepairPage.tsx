@@ -11,6 +11,7 @@ import {
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CheckStatusBadge, ComparisonStatusBadge } from '../components/records/StatusBadge'
+import { EvidenceManager } from '../components/repair/EvidenceManager'
 import { HardwareChecklistStep } from '../components/repair/HardwareChecklistStep'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
@@ -20,9 +21,11 @@ import { TextAreaField } from '../components/ui/Input'
 import { HARDWARE_TESTS } from '../constants/hardwareTests'
 import { useToast } from '../hooks/useToast'
 import { useLanguage } from '../i18n/LanguageContext'
+import { cn } from '../lib/cn'
 import { buildComparisonSummary } from '../lib/comparison'
-import { getRecordById, saveRecord } from '../lib/db'
-import type { HardwareChecklistMap, RepairRecord } from '../types/repair'
+import { getAttachmentsByRecord, getRecordById, saveRecord } from '../lib/db'
+import { appendStatusEvent } from '../lib/lifecycle'
+import type { DamageAttachment, HardwareChecklistMap, RepairRecord } from '../types/repair'
 
 export function AfterRepairPage() {
   const { id } = useParams<{ id: string }>()
@@ -31,6 +34,7 @@ export function AfterRepairPage() {
   const { showToast } = useToast()
 
   const [record, setRecord] = useState<RepairRecord | null>(null)
+  const [attachments, setAttachments] = useState<DamageAttachment[]>([])
   const [afterHardware, setAfterHardware] = useState<HardwareChecklistMap | null>(null)
   const [afterNotes, setAfterNotes] = useState('')
   const [viewMode, setViewMode] = useState<'checklist' | 'compare'>('checklist')
@@ -40,8 +44,8 @@ export function AfterRepairPage() {
   useEffect(() => {
     if (!id) return
     let mounted = true
-    void getRecordById(id)
-      .then((rec) => {
+    void Promise.all([getRecordById(id), getAttachmentsByRecord(id)])
+      .then(([rec, atts]) => {
         if (!mounted) return
         if (rec) {
           setRecord(rec)
@@ -51,6 +55,7 @@ export function AfterRepairPage() {
             setViewMode('compare')
           }
         }
+        setAttachments(atts)
       })
       .finally(() => {
         if (mounted) setLoading(false)
@@ -88,13 +93,29 @@ export function AfterRepairPage() {
     if (!record || !afterHardware) return
     setSaving(true)
     try {
-      const saved = await saveRecord({
+      let next: RepairRecord = {
         ...record,
-        status: 'completed',
         afterHardware,
         afterNotes,
-        completedAt: new Date().toISOString(),
-      })
+      }
+      next = appendStatusEvent(
+        next,
+        'after_completed',
+        'After-repair 12-point inspection compared with before record',
+        'customer',
+        record.device.ownerName || 'Customer',
+      )
+      next = appendStatusEvent(
+        next,
+        'closed',
+        'Final comparison saved and repair record closed',
+        'system',
+        'RepairProof',
+      )
+      next.status = 'completed'
+      next.completedAt = new Date().toISOString()
+
+      const saved = await saveRecord(next)
       setRecord(saved)
       showToast(t.after.completedToast, 'success')
       navigate(`/repair/${saved.id}`)
@@ -149,7 +170,6 @@ export function AfterRepairPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10 lg:px-8">
-      {/* Header */}
       <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -157,6 +177,7 @@ export function AfterRepairPage() {
               {t.after.title}
             </h1>
             <Badge tone="navy">{record.recordCode}</Badge>
+            <Badge tone="slate">v{record.version}</Badge>
             {record.isDemo && <Badge tone="cyan">{t.common.demoBadge}</Badge>}
           </div>
           <p className="mt-1 text-sm text-slate-600">
@@ -170,7 +191,7 @@ export function AfterRepairPage() {
             onClick={() => setViewMode('checklist')}
             className={`cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
               viewMode === 'checklist'
-                ? 'bg-[#101B32] text-white'
+                ? 'bg-[#101B32] text-white dark:bg-[#2563EB]'
                 : 'text-slate-600 hover:text-[#101B32]'
             }`}
           >
@@ -181,7 +202,7 @@ export function AfterRepairPage() {
             onClick={() => setViewMode('compare')}
             className={`cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
               viewMode === 'compare'
-                ? 'bg-[#101B32] text-white'
+                ? 'bg-[#101B32] text-white dark:bg-[#2563EB]'
                 : 'text-slate-600 hover:text-[#101B32]'
             }`}
           >
@@ -210,43 +231,43 @@ export function AfterRepairPage() {
         />
       ) : (
         <div className="space-y-6">
-          {/* Neutral Comparison Summary Counters */}
+          {/* Exact 4 Comparison Summary Counters */}
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <Card className="border-emerald-200/80 bg-emerald-50/60 p-4 sm:p-5">
               <p className="text-2xl font-extrabold text-emerald-800 sm:text-3xl">
                 {summary.noChange}
               </p>
               <p className="mt-1 text-xs font-bold text-emerald-900 sm:text-sm">
-                {t.after.noChangeCount}
+                {t.comparison.no_change}
               </p>
             </Card>
             <Card className="border-blue-200/80 bg-blue-50/60 p-4 sm:p-5">
               <p className="text-2xl font-extrabold text-blue-800 sm:text-3xl">
-                {summary.changed}
+                {summary.issueResolved}
               </p>
               <p className="mt-1 text-xs font-bold text-blue-900 sm:text-sm">
-                {t.after.changedCount}
+                {t.comparison.issue_resolved}
               </p>
             </Card>
             <Card className="border-orange-200/80 bg-orange-50/70 p-4 sm:p-5">
               <p className="text-2xl font-extrabold text-orange-800 sm:text-3xl">
-                {summary.wasOkNowProblem}
+                {summary.newIssueDetected}
               </p>
               <p className="mt-1 text-xs font-bold text-orange-900 sm:text-sm">
-                {t.after.wasOkNowProblemCount}
+                {t.comparison.new_issue_detected}
               </p>
             </Card>
             <Card className="border-slate-200 bg-slate-100/80 p-4 sm:p-5">
               <p className="text-2xl font-extrabold text-slate-800 sm:text-3xl">
-                {summary.unableToCheck}
+                {summary.unableToTest}
               </p>
               <p className="mt-1 text-xs font-bold text-slate-700 sm:text-sm">
-                {t.after.unableCount}
+                {t.comparison.unable_to_test}
               </p>
             </Card>
           </div>
 
-          {/* Side-by-side comparison table */}
+          {/* Side-by-side table with visual highlight on changed rows */}
           <Card className="overflow-hidden p-0">
             <div className="border-b border-slate-100 px-5 py-4 sm:px-6">
               <h2 className="text-lg font-bold text-[#101B32]">{t.after.compareTableTitle}</h2>
@@ -268,7 +289,16 @@ export function AfterRepairPage() {
                   {HARDWARE_TESTS.map((test, idx) => {
                     const row = summary.rows[idx]
                     return (
-                      <tr key={test.id} className="align-top hover:bg-slate-50/70">
+                      <tr
+                        key={test.id}
+                        className={cn(
+                          'align-top transition',
+                          row.result === 'new_issue_detected' &&
+                            'border-l-4 border-l-orange-500 bg-orange-50/40',
+                          row.result === 'issue_resolved' &&
+                            'border-l-4 border-l-blue-500 bg-blue-50/35',
+                        )}
+                      >
                         <td className="px-5 py-3.5">
                           <p className="font-bold text-[#101B32]">
                             {lang === 'hi' ? test.hi.label : test.en.label}
@@ -309,6 +339,20 @@ export function AfterRepairPage() {
             </div>
           </Card>
 
+          {/* After-Repair Evidence Uploads */}
+          <Card className="space-y-3">
+            <h2 className="text-base font-bold text-[#101B32]">
+              {lang === 'hi' ? 'रिपेयर के बाद के साक्ष्य फोटो' : 'After-Repair Evidence Photos'}
+            </h2>
+            <EvidenceManager
+              recordId={record.id}
+              phase="after"
+              uploadedBy="customer"
+              items={attachments}
+              onChange={setAttachments}
+            />
+          </Card>
+
           {/* Overall after notes */}
           <Card className="space-y-4">
             <TextAreaField
@@ -323,7 +367,6 @@ export function AfterRepairPage() {
             </p>
           </Card>
 
-          {/* Footer actions */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Button
               variant="secondary"

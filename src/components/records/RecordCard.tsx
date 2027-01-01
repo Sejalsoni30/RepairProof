@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { formatDateTime, formatINR } from '../../lib/format'
 import type { RepairRecord } from '../../types/repair'
+import { getStageLabel } from '../repair/RepairTimeline'
 import { Badge } from '../ui/Badge'
 import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
@@ -29,6 +30,7 @@ export function RecordCard({ record, onDelete, onDownloadPdf, downloadingId }: R
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-xs font-bold text-[#101B32]">{record.recordCode}</span>
             <RecordStatusBadge status={record.status} />
+            <Badge tone="slate">v{record.version}</Badge>
             {record.isDemo && <Badge tone="cyan">{t.common.demoBadge}</Badge>}
           </div>
           {record.repair.estimatedCost && (
@@ -55,10 +57,15 @@ export function RecordCard({ record, onDelete, onDownloadPdf, downloadingId }: R
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
-          <Calendar className="h-3.5 w-3.5" />
-          <span>
-            {t.common.updatedAt}: {formatDateTime(record.updatedAt, lang)}
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium text-slate-500">
+          <span className="inline-flex items-center gap-1.5">
+            <Calendar className="h-3.5 w-3.5" />
+            <span>
+              {t.common.updatedAt}: {formatDateTime(record.updatedAt, lang)}
+            </span>
+          </span>
+          <span className="font-semibold text-[#2563EB]">
+            {getStageLabel(record.lifecycleStage, lang)}
           </span>
         </div>
       </div>

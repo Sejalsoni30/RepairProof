@@ -23,18 +23,18 @@ export function compareCheckStatuses(
     after === 'unable' ||
     after === 'skipped'
   ) {
-    return 'unable_to_check'
+    return 'unable_to_test'
   }
 
   if (before === 'working' && after === 'problem') {
-    return 'was_ok_now_problem'
+    return 'new_issue_detected'
   }
 
-  if (before === after) {
-    return 'no_change'
+  if (before === 'problem' && after === 'working') {
+    return 'issue_resolved'
   }
 
-  return 'changed'
+  return 'no_change'
 }
 
 export function buildComparisonSummary(
@@ -55,9 +55,9 @@ export function buildComparisonSummary(
   return {
     total: rows.length,
     noChange: rows.filter((r) => r.result === 'no_change').length,
-    changed: rows.filter((r) => r.result === 'changed').length,
-    wasOkNowProblem: rows.filter((r) => r.result === 'was_ok_now_problem').length,
-    unableToCheck: rows.filter((r) => r.result === 'unable_to_check').length,
+    issueResolved: rows.filter((r) => r.result === 'issue_resolved').length,
+    newIssueDetected: rows.filter((r) => r.result === 'new_issue_detected').length,
+    unableToTest: rows.filter((r) => r.result === 'unable_to_test').length,
     rows,
   }
 }

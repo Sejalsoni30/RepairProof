@@ -116,9 +116,9 @@ export interface Translations {
   }
   comparison: {
     no_change: string
-    changed: string
-    was_ok_now_problem: string
-    unable_to_check: string
+    issue_resolved: string
+    new_issue_detected: string
+    unable_to_test: string
     neutralBanner: string
   }
   dashboard: {

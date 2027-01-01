@@ -1,5 +1,7 @@
-import { createEmptyHardwareMap } from './hardwareTests'
+import { generateId } from '../lib/format'
+import { generateShareToken } from '../lib/lifecycle'
 import type { RepairRecord } from '../types/repair'
+import { createEmptyHardwareMap } from './hardwareTests'
 
 function createCanvasSignaturePng(labelText: string, variant: 'owner' | 'shop'): string {
   if (typeof document === 'undefined') return ''
@@ -45,16 +47,17 @@ function createCanvasSignaturePng(labelText: string, variant: 'owner' | 'shop'):
 
 export function createNewDraftRecord(recordCode: string): RepairRecord {
   const now = new Date().toISOString()
-  const id =
-    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-      ? crypto.randomUUID()
-      : `rp-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
+  const id = generateId()
 
   return {
     id,
     recordCode,
     isDemo: false,
     status: 'draft',
+    lifecycleStage: 'repair_created',
+    shareToken: generateShareToken(),
+    shareEnabled: true,
+    version: 1,
     createdAt: now,
     updatedAt: now,
     lastStep: 1,
@@ -88,9 +91,15 @@ export function createNewDraftRecord(recordCode: string): RepairRecord {
     repair: {
       shopName: '',
       technicianName: '',
+      shopPhone: '',
+      shopEmail: '',
+      shopAddress: '',
       reportedIssue: '',
       proposedRepair: '',
       estimatedCost: '',
+      expectedCompletionDate: '',
+      initialInspectionNotes: '',
+      shopDamageObservations: '',
       customerApprovedWork: '',
       additionalNotes: '',
     },
@@ -100,14 +109,28 @@ export function createNewDraftRecord(recordCode: string): RepairRecord {
     },
     afterHardware: createEmptyHardwareMap(),
     afterNotes: '',
+    statusHistory: [
+      {
+        id: generateId(),
+        stage: 'repair_created',
+        note: 'Repair record created',
+        actor: 'customer',
+        actorName: 'Customer',
+        createdAt: now,
+      },
+    ],
+    versions: [],
   }
 }
 
 export function buildDemoRecords(): RepairRecord[] {
   const now = Date.now()
+  const fourHoursAgo = new Date(now - 4 * 60 * 60 * 1000).toISOString()
   const twoHoursAgo = new Date(now - 2 * 60 * 60 * 1000).toISOString()
+  const oneHourAgo = new Date(now - 1 * 60 * 60 * 1000).toISOString()
   const threeDaysAgo = new Date(now - 3 * 24 * 60 * 60 * 1000).toISOString()
   const twoDaysAgo = new Date(now - 2 * 24 * 60 * 60 * 1000).toISOString()
+  const tomorrow = new Date(now + 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
 
   const ownerSig1 = createCanvasSignaturePng('Aarav Mehta', 'owner')
   const shopSig1 = createCanvasSignaturePng('Bharat Mobile Care', 'shop')
@@ -115,18 +138,18 @@ export function buildDemoRecords(): RepairRecord[] {
   const shopSig2 = createCanvasSignaturePng('Metro Phone Clinic', 'shop')
 
   const demo1Before = createEmptyHardwareMap()
-  demo1Before.screen_touch = { status: 'working', notes: 'All corners responsive', skipReason: '', measuredValue: '', checkedAt: twoHoursAgo }
-  demo1Before.display_colors = { status: 'working', notes: 'No lines or tint visible', skipReason: '', measuredValue: '', checkedAt: twoHoursAgo }
-  demo1Before.front_camera = { status: 'working', notes: 'Clear preview', skipReason: '', measuredValue: '', checkedAt: twoHoursAgo }
-  demo1Before.rear_camera = { status: 'working', notes: 'Auto-focus working', skipReason: '', measuredValue: '', checkedAt: twoHoursAgo }
-  demo1Before.microphone = { status: 'working', notes: 'Voice recording clear', skipReason: '', measuredValue: '', checkedAt: twoHoursAgo }
-  demo1Before.speaker = { status: 'working', notes: 'Ringtone clear', skipReason: '', measuredValue: '', checkedAt: twoHoursAgo }
-  demo1Before.vibration = { status: 'working', notes: 'Normal haptic tap', skipReason: '', measuredValue: '', checkedAt: twoHoursAgo }
-  demo1Before.volume_buttons = { status: 'working', notes: 'Both buttons click smoothly', skipReason: '', measuredValue: '', checkedAt: twoHoursAgo }
-  demo1Before.power_button = { status: 'working', notes: 'Lock/wake normal', skipReason: '', measuredValue: '', checkedAt: twoHoursAgo }
-  demo1Before.charging = { status: 'problem', notes: 'Cable needs tilting to start charging', skipReason: '', measuredValue: '', checkedAt: twoHoursAgo }
-  demo1Before.battery_level = { status: 'working', notes: 'Checked on status bar', skipReason: '', measuredValue: '54%', checkedAt: twoHoursAgo }
-  demo1Before.battery_temperature = { status: 'working', notes: 'Feels normal to touch', skipReason: '', measuredValue: 'Normal', checkedAt: twoHoursAgo }
+  demo1Before.screen_touch = { status: 'working', notes: 'All corners responsive', skipReason: '', measuredValue: '', checkedAt: fourHoursAgo }
+  demo1Before.display_colors = { status: 'working', notes: 'No lines or tint visible', skipReason: '', measuredValue: '', checkedAt: fourHoursAgo }
+  demo1Before.front_camera = { status: 'working', notes: 'Clear preview', skipReason: '', measuredValue: '', checkedAt: fourHoursAgo }
+  demo1Before.rear_camera = { status: 'working', notes: 'Auto-focus working', skipReason: '', measuredValue: '', checkedAt: fourHoursAgo }
+  demo1Before.microphone = { status: 'working', notes: 'Voice recording clear', skipReason: '', measuredValue: '', checkedAt: fourHoursAgo }
+  demo1Before.speaker = { status: 'working', notes: 'Ringtone clear', skipReason: '', measuredValue: '', checkedAt: fourHoursAgo }
+  demo1Before.vibration = { status: 'working', notes: 'Normal haptic tap', skipReason: '', measuredValue: '', checkedAt: fourHoursAgo }
+  demo1Before.volume_buttons = { status: 'working', notes: 'Both buttons click smoothly', skipReason: '', measuredValue: '', checkedAt: fourHoursAgo }
+  demo1Before.power_button = { status: 'working', notes: 'Lock/wake normal', skipReason: '', measuredValue: '', checkedAt: fourHoursAgo }
+  demo1Before.charging = { status: 'problem', notes: 'Cable needs tilting to start charging', skipReason: '', measuredValue: '', checkedAt: fourHoursAgo }
+  demo1Before.battery_level = { status: 'working', notes: 'Checked on status bar', skipReason: '', measuredValue: '54%', checkedAt: fourHoursAgo }
+  demo1Before.battery_temperature = { status: 'working', notes: 'Feels normal to touch', skipReason: '', measuredValue: 'Normal', checkedAt: fourHoursAgo }
 
   const demo2Before = createEmptyHardwareMap()
   demo2Before.screen_touch = { status: 'problem', notes: 'Right edge touch intermittently unresponsive', skipReason: '', measuredValue: '', checkedAt: threeDaysAgo }
@@ -162,8 +185,13 @@ export function buildDemoRecords(): RepairRecord[] {
       recordCode: 'RP-DEMO-1001',
       isDemo: true,
       status: 'before_signed',
-      createdAt: twoHoursAgo,
-      updatedAt: twoHoursAgo,
+      lifecycleStage: 'in_progress',
+      shareToken: 'demo-shop-invite-1001',
+      shareEnabled: true,
+      version: 1,
+      lockedAt: twoHoursAgo,
+      createdAt: fourHoursAgo,
+      updatedAt: oneHourAgo,
       beforeSignedAt: twoHoursAgo,
       lastStep: 6,
       device: {
@@ -190,15 +218,21 @@ export function buildDemoRecords(): RepairRecord[] {
         cameraDamage: { present: false, severity: 'minor', notes: '' },
         backPanelDamage: { present: false, severity: 'minor', notes: '' },
         otherDefects: { present: false, notes: '' },
-        additionalNotes: 'Sample demo record ready for After Repair comparison.',
+        additionalNotes: 'Sample demo record ready for Shop Portal updates and After Repair comparison.',
         photoIds: [],
       },
       repair: {
         shopName: 'Bharat Mobile Care (Demo Shop)',
         technicianName: 'Ramesh Verma',
+        shopPhone: '+91 98000 00001 (Demo)',
+        shopEmail: 'demo-shop@example.invalid',
+        shopAddress: 'MG Road, Sector 14 (Demo)',
         reportedIssue: 'Charging port loose — intermittent charging',
         proposedRepair: 'Inspect and replace USB-C charging sub-board',
         estimatedCost: '850',
+        expectedCompletionDate: tomorrow,
+        initialInspectionNotes: 'USB-C pin wobbles slightly; display and cameras verified normal.',
+        shopDamageObservations: 'Minor scuff near bottom frame matches customer note.',
         customerApprovedWork: 'USB-C port replacement only',
         additionalNotes: 'Demo record only. Confirm final price before replacing extra parts.',
       },
@@ -218,12 +252,24 @@ export function buildDemoRecords(): RepairRecord[] {
       },
       afterHardware: createEmptyHardwareMap(),
       afterNotes: '',
+      statusHistory: [
+        { id: 'dh-1', stage: 'repair_created', note: 'Demo repair record created', actor: 'customer', actorName: 'Aarav Mehta (Demo)', createdAt: fourHoursAgo },
+        { id: 'dh-2', stage: 'before_completed', note: '12-point before-repair inspection logged', actor: 'customer', actorName: 'Aarav Mehta (Demo)', createdAt: fourHoursAgo },
+        { id: 'dh-3', stage: 'shop_confirmed', note: 'Shop confirmed handover & estimate (INR 850)', actor: 'shop', actorName: 'Ramesh Verma', createdAt: twoHoursAgo },
+        { id: 'dh-4', stage: 'in_progress', note: 'Replacement USB-C sub-board inspection in progress', actor: 'shop', actorName: 'Ramesh Verma', createdAt: oneHourAgo },
+      ],
+      versions: [],
     },
     {
       id: 'demo-record-1002',
       recordCode: 'RP-DEMO-1002',
       isDemo: true,
       status: 'completed',
+      lifecycleStage: 'closed',
+      shareToken: 'demo-shop-invite-1002',
+      shareEnabled: true,
+      version: 1,
+      lockedAt: threeDaysAgo,
       createdAt: threeDaysAgo,
       updatedAt: twoDaysAgo,
       beforeSignedAt: threeDaysAgo,
@@ -259,9 +305,15 @@ export function buildDemoRecords(): RepairRecord[] {
       repair: {
         shopName: 'Metro Phone Clinic (Demo Shop)',
         technicianName: 'Vikram Patel',
+        shopPhone: '+91 98000 00002 (Demo)',
+        shopEmail: '',
+        shopAddress: 'Station Road (Demo)',
         reportedIssue: 'Cracked screen with green line and touch gap',
         proposedRepair: 'Display assembly replacement',
         estimatedCost: '4200',
+        expectedCompletionDate: twoDaysAgo.slice(0, 10),
+        initialInspectionNotes: 'Right-edge touch intermittent; green line confirmed.',
+        shopDamageObservations: 'Hairline crack bottom-right; frame clean.',
         customerApprovedWork: 'Replace display assembly only',
         additionalNotes: 'Demo sample record — no real repair transaction.',
       },
@@ -280,7 +332,30 @@ export function buildDemoRecords(): RepairRecord[] {
         },
       },
       afterHardware: demo2After,
-      afterNotes: 'Sample note: Display and touch checks changed from problem to working normally after replacement. Battery temperature was not checked before handover, so it is marked unable to compare.',
+      afterNotes: 'Sample note: Display and touch checks changed from problem to working normally after replacement. Battery temperature was not checked before handover, so it is marked unable to test.',
+      afterSignatures: {
+        owner: {
+          name: 'Priya Sharma (Demo)',
+          dataUrl: ownerSig2,
+          confirmed: true,
+          signedAt: twoDaysAgo,
+        },
+        shop: {
+          name: 'Metro Phone Clinic (Demo Shop)',
+          dataUrl: shopSig2,
+          confirmed: true,
+          signedAt: twoDaysAgo,
+        },
+      },
+      statusHistory: [
+        { id: 'dh-21', stage: 'repair_created', note: 'Demo repair record created', actor: 'customer', actorName: 'Priya Sharma (Demo)', createdAt: threeDaysAgo },
+        { id: 'dh-22', stage: 'before_completed', note: 'Before-repair inspection completed', actor: 'customer', actorName: 'Priya Sharma (Demo)', createdAt: threeDaysAgo },
+        { id: 'dh-23', stage: 'shop_confirmed', note: 'Shop acknowledged condition and estimate', actor: 'shop', actorName: 'Vikram Patel', createdAt: threeDaysAgo },
+        { id: 'dh-24', stage: 'ready_for_pickup', note: 'Display replacement completed, ready for check', actor: 'shop', actorName: 'Vikram Patel', createdAt: twoDaysAgo },
+        { id: 'dh-25', stage: 'after_completed', note: 'After-repair checks compared neutrally', actor: 'customer', actorName: 'Priya Sharma (Demo)', createdAt: twoDaysAgo },
+        { id: 'dh-26', stage: 'closed', note: 'Both parties acknowledged and closed record', actor: 'system', actorName: 'RepairProof', createdAt: twoDaysAgo },
+      ],
+      versions: [],
     },
   ]
 }

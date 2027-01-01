@@ -2,6 +2,7 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
+  BatteryCharging,
   CheckCircle2,
   HelpCircle,
   Info,
@@ -46,6 +47,47 @@ export function HardwareChecklistStep({
   const [activeIdx, setActiveIdx] = useState(0)
   const [skipModalOpen, setSkipModalOpen] = useState(false)
   const [skipReasonInput, setSkipReasonInput] = useState('')
+  const [batteryHint, setBatteryHint] = useState<string | null>(null)
+
+  const tryReadBrowserBattery = async () => {
+    const nav = navigator as Navigator & {
+      getBattery?: () => Promise<{ level: number; charging: boolean }>
+    }
+    if (typeof nav.getBattery !== 'function') {
+      setBatteryHint(
+        lang === 'hi'
+          ? 'यह ब्राउज़र Battery API उपलब्ध नहीं कराता। कृपया फोन स्क्रीन देखकर मान लिखें।'
+          : 'This browser does not expose the optional Battery API. Please read the status bar manually.',
+      )
+      return
+    }
+    try {
+      const bat = await nav.getBattery()
+      const pct = `${Math.round(bat.level * 100)}%`
+      const chg = bat.charging
+        ? lang === 'hi'
+          ? 'चार्ज हो रहा है'
+          : 'Charging'
+        : lang === 'hi'
+          ? 'चार्ज नहीं हो रहा'
+          : 'Not charging'
+      updateEntry(currentTest.id, {
+        measuredValue: currentTest.id === 'battery_level' ? pct : `${pct} (${chg})`,
+        notes: entry.notes || `Browser API hint: ${pct}, ${chg}`,
+      })
+      setBatteryHint(
+        lang === 'hi'
+          ? `ब्राउज़र से पढ़ा गया (यदि यह वही फोन है): ${pct} • ${chg}`
+          : `Read from this browser (only valid if opened on the phone being inspected): ${pct} • ${chg}`,
+      )
+    } catch {
+      setBatteryHint(
+        lang === 'hi'
+          ? 'बैटरी जानकारी उपलब्ध नहीं हो सकी। कृपया मैनुअली दर्ज करें।'
+          : 'Could not read battery info. Please enter manually.',
+      )
+    }
+  }
 
   const currentTest = HARDWARE_TESTS[activeIdx]
   const currentText = lang === 'hi' ? currentTest.hi : currentTest.en
@@ -325,13 +367,31 @@ export function HardwareChecklistStep({
 
         {/* Optional measured value (Battery level / temperature) */}
         {currentTest.hasValueField && currentText.valueLabel && (
-          <div className="max-w-sm">
+          <div className="space-y-2.5 max-w-md">
             <TextField
               label={currentText.valueLabel}
               placeholder={currentText.valuePlaceholder}
               value={entry.measuredValue}
               onChange={(e) => updateEntry(currentTest.id, { measuredValue: e.target.value })}
             />
+            {(currentTest.id === 'battery_level' || currentTest.id === 'charging') && (
+              <div className="space-y-1.5">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  icon={<BatteryCharging className="h-3.5 w-3.5" />}
+                  onClick={() => void tryReadBrowserBattery()}
+                >
+                  {lang === 'hi'
+                    ? 'ब्राउज़र बैटरी जानकारी पढ़ने का प्रयास करें (वैकल्पिक)'
+                    : 'Read browser battery hint (if accessible)'}
+                </Button>
+                {batteryHint && (
+                  <p className="text-[11px] leading-relaxed text-slate-600">{batteryHint}</p>
+                )}
+              </div>
+            )}
           </div>
         )}
 

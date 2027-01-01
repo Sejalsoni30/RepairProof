@@ -11,6 +11,7 @@ import { useToast } from '../hooks/useToast'
 import { useLanguage } from '../i18n/LanguageContext'
 import { getAttachmentsByRecord, getRecordById, saveRecord } from '../lib/db'
 import { formatDateTime } from '../lib/format'
+import { appendStatusEvent } from '../lib/lifecycle'
 import { downloadRepairPdf } from '../lib/pdfGenerator'
 import type { DamageAttachment, RepairRecord } from '../types/repair'
 
@@ -84,10 +85,11 @@ export function DualSignaturePage() {
     setSaving(true)
     try {
       const now = new Date().toISOString()
-      const updated: RepairRecord = {
+      let updated: RepairRecord = {
         ...record,
         status: record.status === 'completed' ? 'completed' : 'before_signed',
         beforeSignedAt: now,
+        lockedAt: now,
         signatures: {
           owner: {
             name: ownerName.trim(),
@@ -102,6 +104,22 @@ export function DualSignaturePage() {
             signedAt: now,
           },
         },
+      }
+      if (updated.lifecycleStage === 'repair_created' || updated.lifecycleStage === 'before_completed') {
+        updated = appendStatusEvent(
+          updated,
+          'before_completed',
+          `Before-repair inspection acknowledged (v${updated.version})`,
+          'customer',
+          ownerName.trim(),
+        )
+        updated = appendStatusEvent(
+          updated,
+          'shop_confirmed',
+          `Repair shop acknowledged handover condition (v${updated.version})`,
+          'shop',
+          shopName.trim(),
+        )
       }
       const saved = await saveRecord(updated)
       setRecord(saved)

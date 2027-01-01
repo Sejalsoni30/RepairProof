@@ -43,9 +43,9 @@ export function ComparisonStatusBadge({ result }: { result: ComparisonStatus }) 
   const { t } = useLanguage()
   const map: Record<ComparisonStatus, { tone: BadgeTone; icon: typeof CheckCircle2 }> = {
     no_change: { tone: 'emerald', icon: CheckCircle2 },
-    changed: { tone: 'blue', icon: RefreshCw },
-    was_ok_now_problem: { tone: 'orange', icon: AlertCircle },
-    unable_to_check: { tone: 'slate', icon: HelpCircle },
+    issue_resolved: { tone: 'blue', icon: RefreshCw },
+    new_issue_detected: { tone: 'orange', icon: AlertCircle },
+    unable_to_test: { tone: 'slate', icon: HelpCircle },
   }
   const { tone, icon: Icon } = map[result]
   return (

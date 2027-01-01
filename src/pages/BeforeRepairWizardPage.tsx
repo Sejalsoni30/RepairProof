@@ -1,6 +1,6 @@
-import { Save } from 'lucide-react'
+import { Lock, Save } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { DamageDocumentationStep } from '../components/repair/DamageDocumentationStep'
 import { DeviceInfoStep } from '../components/repair/DeviceInfoStep'
 import { HardwareChecklistStep } from '../components/repair/HardwareChecklistStep'
@@ -15,6 +15,7 @@ import { ProgressStepper } from '../components/ui/ProgressStepper'
 import { useToast } from '../hooks/useToast'
 import { useLanguage } from '../i18n/LanguageContext'
 import { getAttachmentsByRecord, getRecordById, saveRecord } from '../lib/db'
+import { isRecordLocked } from '../lib/lifecycle'
 import type {
   DamageAttachment,
   DeviceInfo,
@@ -110,6 +111,23 @@ export function BeforeRepairWizardPage() {
             <Button onClick={() => navigate('/records')} variant="primary">
               {t.detail.backToRecords}
             </Button>
+          }
+        />
+      </div>
+    )
+  }
+
+  if (isRecordLocked(record)) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-16">
+        <EmptyState
+          icon={<Lock className="h-6 w-6" />}
+          title={`Record ${record.recordCode} (v${record.version}) is acknowledged & locked`}
+          description="Acknowledged reports are never silently modified. Open the record detail page to view Version History and create a new version if corrections are needed."
+          action={
+            <Link to={`/repair/${record.id}`}>
+              <Button variant="primary">Open Record Detail</Button>
+            </Link>
           }
         />
       </div>

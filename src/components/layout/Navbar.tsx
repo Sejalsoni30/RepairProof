@@ -1,13 +1,17 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Languages, LayoutDashboard, Menu, X } from 'lucide-react'
+import { Cloud, CloudOff, Languages, LayoutDashboard, Menu, Moon, Sun, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
+import { useTheme } from '../../context/ThemeContext'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { cn } from '../../lib/cn'
 import { BrandLogo } from './BrandLogo'
 
 export function Navbar() {
   const { lang, t, setLang } = useLanguage()
+  const { theme, toggleTheme } = useTheme()
+  const { isConfigured, user } = useAuth()
   const [open, setOpen] = useState(false)
   const location = useLocation()
 
@@ -55,13 +59,49 @@ export function Navbar() {
             className={cn(
               'hidden items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition sm:inline-flex',
               location.pathname === '/dashboard'
-                ? 'border-[#101B32] bg-[#101B32] text-white'
+                ? 'border-[#101B32] bg-[#101B32] text-white dark:border-[#38BDF8] dark:bg-[#2563EB]'
                 : 'border-slate-200 bg-white text-[#101B32] hover:bg-slate-50',
             )}
           >
             <LayoutDashboard className="h-3.5 w-3.5" />
             <span>{t.nav.dashboard}</span>
           </Link>
+
+          {/* Cloud / Auth pill */}
+          <Link
+            to="/auth"
+            title={
+              isConfigured
+                ? user
+                  ? `Signed in: ${user.email}`
+                  : 'Sign in with Supabase'
+                : 'Local-First Mode — Click to configure Supabase'
+            }
+            className={cn(
+              'hidden h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-bold transition md:inline-flex',
+              isConfigured && user
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                : 'border-slate-200 bg-slate-100/80 text-slate-600 hover:bg-slate-200/80',
+            )}
+          >
+            {isConfigured ? <Cloud className="h-3.5 w-3.5" /> : <CloudOff className="h-3.5 w-3.5" />}
+            <span>{isConfigured ? (user ? 'Synced' : 'Sign In') : 'Local'}</span>
+          </Link>
+
+          {/* Dark / Light Theme Toggle */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-[#101B32] transition hover:bg-slate-50"
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+          >
+            {theme === 'dark' ? (
+              <Sun className="h-4 w-4 text-[#38BDF8]" />
+            ) : (
+              <Moon className="h-4 w-4 text-slate-600" />
+            )}
+          </button>
 
           {/* Language Toggle */}
           <div
