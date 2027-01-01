@@ -162,6 +162,8 @@ export function normalizeRecord(raw: RepairRecord): RepairRecord {
 export function normalizeAttachment(raw: DamageAttachment): DamageAttachment {
   return {
     ...raw,
+    mediaType:
+      raw.mediaType === 'video' || raw.mimeType?.startsWith('video/') ? 'video' : 'image',
     phase: raw.phase === 'after' ? 'after' : 'before',
     category: raw.category ?? 'other',
     description: raw.description ?? raw.caption ?? '',

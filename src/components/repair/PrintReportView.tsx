@@ -1,15 +1,16 @@
 import { HARDWARE_TESTS } from '../../constants/hardwareTests'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { buildComparisonSummary } from '../../lib/comparison'
-import { formatDateTime, formatINR, maskImei } from '../../lib/format'
-import type { RepairRecord } from '../../types/repair'
+import { formatBytes, formatDateTime, formatINR, maskImei } from '../../lib/format'
+import type { DamageAttachment, RepairRecord } from '../../types/repair'
 
 interface PrintReportViewProps {
   record: RepairRecord
   photoPreviews: Record<string, string>
+  videoAttachments?: DamageAttachment[]
 }
 
-export function PrintReportView({ record, photoPreviews }: PrintReportViewProps) {
+export function PrintReportView({ record, photoPreviews, videoAttachments = [] }: PrintReportViewProps) {
   const { lang, t } = useLanguage()
   const hasAfter = Object.values(record.afterHardware).some((e) => e.status !== null)
   const summary = buildComparisonSummary(record.beforeHardware, record.afterHardware)
@@ -211,22 +212,34 @@ export function PrintReportView({ record, photoPreviews }: PrintReportViewProps)
         </div>
       </section>
 
-      {/* Photos */}
-      {photoEntries.length > 0 && (
+      {/* Photos & Video Evidence */}
+      {(photoEntries.length > 0 || videoAttachments.length > 0) && (
         <section className="print-avoid-break mt-4">
           <h2 className="mb-1.5 border-b border-gray-300 pb-1 text-xs font-bold text-[#111827] uppercase">
             {t.detail.photosTitle}
           </h2>
-          <div className="grid grid-cols-3 gap-2">
-            {photoEntries.map(([id, src]) => (
-              <img
-                key={id}
-                src={src}
-                alt="Attached damage"
-                className="h-32 w-full rounded border border-slate-300 object-cover"
-              />
-            ))}
-          </div>
+          {photoEntries.length > 0 && (
+            <div className="grid grid-cols-3 gap-2">
+              {photoEntries.map(([id, src]) => (
+                <img
+                  key={id}
+                  src={src}
+                  alt="Attached damage"
+                  className="h-32 w-full rounded border border-slate-300 object-cover"
+                />
+              ))}
+            </div>
+          )}
+          {videoAttachments.length > 0 && (
+            <ul className="mt-2 space-y-1 text-[11px]">
+              {videoAttachments.map((vid) => (
+                <li key={vid.id}>
+                  <strong>[VIDEO • {vid.phase.toUpperCase()}]</strong> {vid.fileName} ({formatBytes(vid.size)})
+                  {vid.description ? ` — ${vid.description}` : ''}
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       )}
 

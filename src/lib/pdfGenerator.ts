@@ -3,7 +3,7 @@ import { HARDWARE_TESTS } from '../constants/hardwareTests'
 import type { CheckStatus, ComparisonStatus, DamageAttachment, RepairRecord } from '../types/repair'
 import { buildComparisonSummary } from './comparison'
 import { formatDateTimeAscii, maskImei } from './format'
-import { blobToDataUrl, loadImage } from './imageUtils'
+import { blobToDataUrl, isVideoMimeType, loadImage } from './imageUtils'
 import { buildShopPortalUrl, generateQrDataUrl } from './qr'
 
 const NAVY = [17, 24, 39] as const
@@ -537,21 +537,24 @@ export async function generateRepairPdf(
     y += 3
   }
 
+  const imageAttachments = attachments.filter((a) => !isVideoMimeType(a.mimeType))
+  const videoAttachments = attachments.filter((a) => isVideoMimeType(a.mimeType))
+
   // Embed damage photos (up to 6 thumbnails neatly in 3-column grid)
-  if (attachments.length > 0) {
+  if (imageAttachments.length > 0) {
     ensureSpace(44)
     doc.setFont('helvetica', 'bold')
     doc.setFontSize(7.6)
     doc.setTextColor(SLATE_600[0], SLATE_600[1], SLATE_600[2])
-    doc.text(`ATTACHED DAMAGE PHOTOS (${attachments.length})`, MARGIN, y + 5)
+    doc.text(`ATTACHED EVIDENCE PHOTOS (${imageAttachments.length})`, MARGIN, y + 5)
     y += 7
 
     const thumbW = (CONTENT_W - 8) / 3
     const thumbH = 34
-    for (let i = 0; i < attachments.length; i += 3) {
+    for (let i = 0; i < imageAttachments.length; i += 3) {
       ensureSpace(thumbH + 8)
       for (let j = 0; j < 3; j++) {
-        const att = attachments[i + j]
+        const att = imageAttachments[i + j]
         if (!att) continue
         const tx = MARGIN + j * (thumbW + 4)
         try {
@@ -586,6 +589,26 @@ export async function generateRepairPdf(
       }
       y += thumbH + 7
     }
+  }
+
+  if (videoAttachments.length > 0) {
+    ensureSpace(14)
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(7.4)
+    doc.setTextColor(SLATE_600[0], SLATE_600[1], SLATE_600[2])
+    doc.text(`ATTACHED EVIDENCE VIDEOS (${videoAttachments.length} recorded locally / in portal)`, MARGIN, y + 5)
+    y += 7
+    for (const vid of videoAttachments) {
+      const text = `[${vid.phase.toUpperCase()} • ${vid.category}] ${vid.fileName}${vid.description ? ` — ${vid.description}` : ''}`
+      const h = Math.max(6.8, measureSmartTextHeight(text, CONTENT_W - 8, 7.3, 3.4) + 3)
+      ensureSpace(h)
+      doc.setFillColor(WHITE[0], WHITE[1], WHITE[2])
+      doc.setDrawColor(BORDER[0], BORDER[1], BORDER[2])
+      doc.rect(MARGIN, y, CONTENT_W, h, 'FD')
+      drawSmartText(text, MARGIN + 3, y + 4.4, CONTENT_W - 6, { size: 7.3 })
+      y += h
+    }
+    y += 3
   }
 
   // ===== 5. SOFTWARE SNAPSHOT =====

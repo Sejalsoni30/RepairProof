@@ -231,6 +231,7 @@ export interface DamageAttachment {
   recordId: string
   fileName: string
   mimeType: string
+  mediaType?: 'image' | 'video'
   size: number
   blob: Blob
   phase: EvidencePhase

@@ -184,8 +184,10 @@ create table if not exists public.evidence (
   ),
   file_name text not null,
   storage_path text not null,
-  mime_type text not null check (mime_type in ('image/jpeg', 'image/png', 'image/webp')),
-  size_bytes integer not null check (size_bytes > 0 and size_bytes <= 12582912),
+  mime_type text not null check (
+    mime_type in ('image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm')
+  ),
+  size_bytes integer not null check (size_bytes > 0 and size_bytes <= 26214400),
   description text not null default '',
   uploaded_by text not null default 'customer' check (uploaded_by in ('customer', 'shop')),
   created_at timestamptz not null default now()
@@ -525,8 +527,8 @@ values (
   'repair-evidence',
   'repair-evidence',
   false,
-  12582912,
-  array['image/jpeg', 'image/png', 'image/webp']
+  26214400,
+  array['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm']
 )
 on conflict (id) do nothing;
 

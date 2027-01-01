@@ -1,7 +1,13 @@
 const MAX_IMAGE_DIMENSION = 1280
 const JPEG_QUALITY = 0.78
 export const MAX_UPLOAD_SIZE_BYTES = 12 * 1024 * 1024
+export const MAX_VIDEO_SIZE_BYTES = 25 * 1024 * 1024
 export const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
+export const ALLOWED_VIDEO_TYPES = new Set(['video/mp4', 'video/webm'])
+
+export function isVideoMimeType(mimeType: string): boolean {
+  return mimeType.toLowerCase().startsWith('video/')
+}
 
 export function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -66,6 +72,31 @@ export async function compressImageFile(file: File): Promise<{ blob: Blob; mimeT
     blob: compressedBlob,
     mimeType: 'image/jpeg',
     size: compressedBlob.size,
+  }
+}
+
+export async function processEvidenceFile(file: File): Promise<{
+  blob: Blob
+  mimeType: string
+  size: number
+  mediaType: 'image' | 'video'
+}> {
+  if (ALLOWED_VIDEO_TYPES.has(file.type)) {
+    if (file.size > MAX_VIDEO_SIZE_BYTES) {
+      throw new Error('VIDEO_TOO_LARGE')
+    }
+    return {
+      blob: file,
+      mimeType: file.type,
+      size: file.size,
+      mediaType: 'video',
+    }
+  }
+
+  const compressed = await compressImageFile(file)
+  return {
+    ...compressed,
+    mediaType: 'image',
   }
 }
 

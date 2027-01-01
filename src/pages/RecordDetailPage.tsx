@@ -38,14 +38,15 @@ import { buildComparisonSummary } from '../lib/comparison'
 import { subscribeToRecordRealtime } from '../lib/dataService'
 import { deleteRecordAndAttachments, getAttachmentsByRecord, getRecordById, saveRecord } from '../lib/db'
 import { formatDateTime, formatINR, maskImei } from '../lib/format'
-import { blobToDataUrl } from '../lib/imageUtils'
+import { blobToDataUrl, isVideoMimeType } from '../lib/imageUtils'
 import { appendStatusEvent, createNewRecordVersion, isRecordLocked } from '../lib/lifecycle'
 import type { DamageAttachment, LifecycleStage, RepairRecord } from '../types/repair'
 
 async function fetchRecordBundle(recordId: string) {
   const [rec, atts] = await Promise.all([getRecordById(recordId), getAttachmentsByRecord(recordId)])
+  const imageAtts = atts.filter((att) => !att.mimeType.startsWith('video/'))
   const pairs = await Promise.all(
-    atts.map(async (att) => [att.id, await blobToDataUrl(att.blob)] as const),
+    imageAtts.map(async (att) => [att.id, await blobToDataUrl(att.blob)] as const),
   )
   return {
     rec: rec ?? null,
@@ -206,7 +207,11 @@ export function RecordDetailPage() {
 
   return (
     <>
-      <PrintReportView record={record} photoPreviews={photoPreviews} />
+      <PrintReportView
+        record={record}
+        photoPreviews={photoPreviews}
+        videoAttachments={attachments.filter((a) => isVideoMimeType(a.mimeType))}
+      />
 
       <div className="no-print mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10 lg:px-8">
         <Link

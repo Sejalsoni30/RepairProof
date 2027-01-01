@@ -1,10 +1,10 @@
-import { Eye, ImagePlus, Trash2, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { Eye, Film, ImagePlus, Trash2, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useToast } from '../../hooks/useToast'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { removeEvidenceItem, saveEvidenceItem, updateEvidenceItem } from '../../lib/dataService'
 import { formatBytes } from '../../lib/format'
-import { blobToDataUrl, compressImageFile } from '../../lib/imageUtils'
+import { isVideoMimeType, processEvidenceFile } from '../../lib/imageUtils'
 import type { DamageAttachment, EvidenceCategory, EvidencePhase } from '../../types/repair'
 import { Badge } from '../ui/Badge'
 import { Button } from '../ui/Button'
@@ -46,22 +46,23 @@ export function EvidenceManager({
   const [previews, setPreviews] = useState<Record<string, string>>({})
   const [lightbox, setLightbox] = useState<DamageAttachment | null>(null)
 
-  const filtered = items.filter((i) => i.phase === phase)
+  const filtered = useMemo(() => items.filter((i) => i.phase === phase), [items, phase])
 
   useEffect(() => {
-    let active = true
-    void Promise.all(
-      filtered.map(async (att) => [att.id, await blobToDataUrl(att.blob)] as const),
-    ).then((pairs) => {
-      if (active) {
-        setPreviews(Object.fromEntries(pairs))
-      }
-    })
-    return () => {
-      active = false
+    const urls: Record<string, string> = {}
+    for (const att of filtered) {
+      urls[att.id] = URL.createObjectURL(att.blob)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items, phase])
+    const timer = window.setTimeout(() => {
+      setPreviews(urls)
+    }, 0)
+    return () => {
+      window.clearTimeout(timer)
+      for (const u of Object.values(urls)) {
+        URL.revokeObjectURL(u)
+      }
+    }
+  }, [filtered])
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? [])
@@ -72,7 +73,7 @@ export function EvidenceManager({
     try {
       for (const file of files) {
         try {
-          const { blob, mimeType, size } = await compressImageFile(file)
+          const { blob, mimeType, size } = await processEvidenceFile(file)
           const saved = await saveEvidenceItem({
             recordId,
             fileName: file.name,
@@ -87,15 +88,36 @@ export function EvidenceManager({
           created.push(saved)
         } catch (err) {
           const msg = err instanceof Error ? err.message : ''
-          if (msg === 'UNSUPPORTED_IMAGE_TYPE') showToast(t.wizard.damage.photoErrorType, 'error')
-          else if (msg === 'IMAGE_TOO_LARGE') showToast(t.wizard.damage.photoErrorSize, 'error')
-          else showToast(t.wizard.damage.photoErrorGeneric, 'error')
+          if (msg === 'UNSUPPORTED_IMAGE_TYPE') {
+            showToast(
+              lang === 'hi'
+                ? 'केवल JPG, PNG, WebP फोटो या MP4/WebM वीडियो चुनें।'
+                : 'Unsupported format. Use JPG, PNG, WebP photos or MP4/WebM video.',
+              'error',
+            )
+          } else if (msg === 'IMAGE_TOO_LARGE') {
+            showToast(t.wizard.damage.photoErrorSize, 'error')
+          } else if (msg === 'VIDEO_TOO_LARGE') {
+            showToast(
+              lang === 'hi'
+                ? 'वीडियो फ़ाइल 25 MB से छोटी होनी चाहिए।'
+                : 'Video file exceeds 25 MB limit. Please upload a shorter clip.',
+              'error',
+            )
+          } else {
+            showToast(t.wizard.damage.photoErrorGeneric, 'error')
+          }
         }
       }
       if (created.length > 0) {
         onChange([...items, ...created])
         setDescription('')
-        showToast(`${t.wizard.damage.photoUploadedToast} (${created.length})`, 'success')
+        showToast(
+          lang === 'hi'
+            ? `${created.length} साक्ष्य फ़ाइलें जोड़ी गईं`
+            : `${created.length} evidence item(s) added`,
+          'success',
+        )
       }
     } finally {
       setUploading(false)
@@ -133,7 +155,7 @@ export function EvidenceManager({
           </Badge>
           <span className="text-xs font-semibold text-[var(--text-muted)]">
             {filtered.length}{' '}
-            {lang === 'hi' ? 'फोटो' : filtered.length === 1 ? 'photo' : 'photos'}
+            {lang === 'hi' ? 'फ़ाइलें' : filtered.length === 1 ? 'file' : 'files'}
           </span>
         </div>
       </div>
@@ -155,7 +177,7 @@ export function EvidenceManager({
           </div>
           <div className="space-y-1.5 sm:col-span-5">
             <label className="block text-sm font-semibold text-[var(--text-primary)]">
-              {lang === 'hi' ? 'फोटो विवरण (वैकल्पिक)' : 'Description (optional)'}
+              {lang === 'hi' ? 'विवरण (वैकल्पिक)' : 'Description (optional)'}
             </label>
             <input
               type="text"
@@ -163,17 +185,17 @@ export function EvidenceManager({
               onChange={(e) => setDescription(e.target.value)}
               placeholder={
                 lang === 'hi'
-                  ? 'जैसे: नीचे दाएं कोने पर खरोंच'
-                  : 'e.g. Scuff near bottom-right corner'
+                  ? 'जैसे: टच रिस्पॉन्स वीडियो या कोने की खरोंच'
+                  : 'e.g. Touch screen clip or scuff near corner'
               }
-              className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-input)] px-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+              className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-input)] px-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--primary)]"
             />
           </div>
           <div className="sm:col-span-3">
             <input
               ref={fileRef}
               type="file"
-              accept="image/jpeg,image/png,image/webp"
+              accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
               multiple
               onChange={handleUpload}
               className="hidden"
@@ -187,11 +209,13 @@ export function EvidenceManager({
               onClick={() => fileRef.current?.click()}
               className="w-full"
             >
-              {lang === 'hi' ? 'फोटो जोड़ें' : 'Add Photos'}
+              {lang === 'hi' ? 'फोटो / वीडियो जोड़ें' : 'Add Photo / Video'}
             </Button>
           </div>
           <p className="text-[11px] text-[var(--text-muted)] sm:col-span-12">
-            {t.wizard.damage.uploadHint}
+            {lang === 'hi'
+              ? 'JPG, PNG, WebP (अधिकतम 12 MB) या छोटे MP4/WebM वीडियो (अधिकतम 25 MB) चुनें।'
+              : 'Supports JPG, PNG, WebP photos (up to 12 MB) and short MP4 / WebM condition clips (up to 25 MB).'}
           </p>
         </div>
       )}
@@ -199,75 +223,95 @@ export function EvidenceManager({
       {filtered.length === 0 ? (
         <p className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-5 text-center text-xs text-[var(--text-muted)]">
           {lang === 'hi'
-            ? 'इस चरण के लिए अभी कोई फोटो नहीं जुड़ी है।'
-            : 'No evidence photos uploaded for this phase yet.'}
+            ? 'इस चरण के लिए अभी कोई फोटो या वीडियो नहीं जुड़ा है।'
+            : 'No evidence photos or videos uploaded for this phase yet.'}
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((att) => (
-            <div
-              key={att.id}
-              className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xs"
-            >
-              <div className="group relative aspect-[4/3] w-full bg-[var(--surface-secondary)]">
-                {previews[att.id] && (
-                  <img
-                    src={previews[att.id]}
-                    alt={att.description || att.fileName}
-                    className="h-full w-full object-cover"
-                  />
-                )}
-                  <button
-                  type="button"
-                  onClick={() => setLightbox(att)}
-                  className="absolute right-2 bottom-2 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-[#111827]/85 text-white transition hover:bg-[#047857]"
-                  aria-label="Preview image"
-                >
-                  <Eye className="h-4 w-4" />
-                </button>
-              </div>
-              <div className="space-y-2 p-3">
-                <div className="flex flex-wrap items-center justify-between gap-1.5">
-                  <Badge tone="slate">{getCategoryLabel(att.category)}</Badge>
-                  <span className="text-[10px] font-semibold text-[var(--text-muted)] uppercase">
-                    {att.uploadedBy} · {formatBytes(att.size)}
-                  </span>
-                </div>
-                {!readOnly ? (
-                  <input
-                    type="text"
-                    defaultValue={att.description}
-                    onBlur={(e) => {
-                      if (e.target.value !== att.description) {
-                        void handleUpdateDesc(att, e.target.value)
-                      }
-                    }}
-                    placeholder={lang === 'hi' ? 'विवरण जोड़ें...' : 'Add description...'}
-                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--primary)] focus:bg-[var(--surface-input)]"
-                  />
-                ) : (
-                  att.description && (
-                    <p className="text-xs leading-snug text-[var(--text-secondary)]">
-                      {att.description}
-                    </p>
-                  )
-                )}
-                <div className="flex items-center justify-between gap-2 pt-0.5">
-                  <span className="truncate text-[11px] text-[var(--text-muted)]">{att.fileName}</span>
-                  {!readOnly && (
-                    <button
-                      type="button"
-                      onClick={() => void handleRemove(att)}
-                      className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[var(--text-muted)] transition hover:bg-[var(--danger-bg)] hover:text-[var(--danger)]"
-                      aria-label={t.wizard.damage.removePhoto}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+          {filtered.map((att) => {
+            const isVideo = isVideoMimeType(att.mimeType)
+            return (
+              <div
+                key={att.id}
+                className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xs"
+              >
+                <div className="group relative aspect-[4/3] w-full bg-[var(--surface-secondary)]">
+                  {previews[att.id] &&
+                    (isVideo ? (
+                      <video
+                        src={previews[att.id]}
+                        controls
+                        playsInline
+                        preload="metadata"
+                        className="h-full w-full bg-[#111827] object-cover"
+                      />
+                    ) : (
+                      <img
+                        src={previews[att.id]}
+                        alt={att.description || att.fileName}
+                        className="h-full w-full object-cover"
+                      />
+                    ))}
+                  {isVideo && (
+                    <span className="pointer-events-none absolute top-2 left-2 inline-flex items-center gap-1 rounded-md bg-[#111827]/85 px-2 py-0.5 text-[10px] font-bold text-[#34D399]">
+                      <Film className="h-3 w-3" />
+                      VIDEO
+                    </span>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => setLightbox(att)}
+                    className="absolute right-2 bottom-2 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-[#111827]/85 text-white transition hover:bg-[#047857]"
+                    aria-label="Preview media"
+                  >
+                    <Eye className="h-4 w-4" />
+                  </button>
+                </div>
+                <div className="space-y-2 p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <Badge tone="slate">{getCategoryLabel(att.category)}</Badge>
+                    <span className="text-[10px] font-semibold text-[var(--text-muted)] uppercase">
+                      {att.uploadedBy} · {formatBytes(att.size)}
+                    </span>
+                  </div>
+                  {!readOnly ? (
+                    <input
+                      type="text"
+                      defaultValue={att.description}
+                      onBlur={(e) => {
+                        if (e.target.value !== att.description) {
+                          void handleUpdateDesc(att, e.target.value)
+                        }
+                      }}
+                      placeholder={lang === 'hi' ? 'विवरण जोड़ें...' : 'Add description...'}
+                      className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--primary)] focus:bg-[var(--surface-input)]"
+                    />
+                  ) : (
+                    att.description && (
+                      <p className="text-xs leading-snug text-[var(--text-secondary)]">
+                        {att.description}
+                      </p>
+                    )
+                  )}
+                  <div className="flex items-center justify-between gap-2 pt-0.5">
+                    <span className="truncate text-[11px] text-[var(--text-muted)]">
+                      {att.fileName}
+                    </span>
+                    {!readOnly && (
+                      <button
+                        type="button"
+                        onClick={() => void handleRemove(att)}
+                        className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[var(--text-muted)] transition hover:bg-[var(--danger-bg)] hover:text-[var(--danger)]"
+                        aria-label={t.wizard.damage.removePhoto}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       )}
 
@@ -291,11 +335,21 @@ export function EvidenceManager({
             >
               <X className="h-5 w-5" />
             </button>
-            <img
-              src={previews[lightbox.id]}
-              alt={lightbox.description || lightbox.fileName}
-              className="min-h-0 max-h-[calc(100dvh-9rem)] w-full rounded-xl bg-[var(--surface-secondary)] object-contain"
-            />
+            {isVideoMimeType(lightbox.mimeType) ? (
+              <video
+                src={previews[lightbox.id]}
+                controls
+                autoPlay
+                playsInline
+                className="min-h-0 max-h-[calc(100dvh-9rem)] w-full rounded-xl bg-[#111827]"
+              />
+            ) : (
+              <img
+                src={previews[lightbox.id]}
+                alt={lightbox.description || lightbox.fileName}
+                className="min-h-0 max-h-[calc(100dvh-9rem)] w-full rounded-xl bg-[var(--surface-secondary)] object-contain"
+              />
+            )}
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div>
                 <p className="font-bold text-[var(--text-primary)]">{lightbox.fileName}</p>
