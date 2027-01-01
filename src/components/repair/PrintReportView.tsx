@@ -318,6 +318,50 @@ export function PrintReportView({ record, photoPreviews, videoAttachments = [] }
             )}
           </div>
         </div>
+        {(record.afterSignatures?.owner || record.afterSignatures?.shop) && (
+          <div className="mt-3 grid grid-cols-2 gap-4 text-[11px]">
+            <div className="rounded border border-slate-300 p-2.5">
+              <p className="font-bold">After-Repair Customer Pickup Signature</p>
+              {record.afterSignatures?.owner ? (
+                <>
+                  <img
+                    src={record.afterSignatures.owner.dataUrl}
+                    alt="After customer signature"
+                    className="my-1.5 h-16 w-full object-contain"
+                  />
+                  <p>
+                    <strong>{record.afterSignatures.owner.name}</strong>
+                  </p>
+                  <p className="text-slate-600">
+                    {formatDateTime(record.afterSignatures.owner.signedAt, lang)}
+                  </p>
+                </>
+              ) : (
+                <p className="py-4 text-slate-400">{t.sign.unsignedStatus}</p>
+              )}
+            </div>
+            <div className="rounded border border-slate-300 p-2.5">
+              <p className="font-bold">After-Repair Shop Handover Signature</p>
+              {record.afterSignatures?.shop ? (
+                <>
+                  <img
+                    src={record.afterSignatures.shop.dataUrl}
+                    alt="After shop signature"
+                    className="my-1.5 h-16 w-full object-contain"
+                  />
+                  <p>
+                    <strong>{record.afterSignatures.shop.name}</strong>
+                  </p>
+                  <p className="text-slate-600">
+                    {formatDateTime(record.afterSignatures.shop.signedAt, lang)}
+                  </p>
+                </>
+              ) : (
+                <p className="py-4 text-slate-400">{t.sign.unsignedStatus}</p>
+              )}
+            </div>
+          </div>
+        )}
       </section>
 
       <p className="mt-4 rounded border border-slate-300 bg-slate-50 p-2 text-[10px] leading-relaxed text-slate-700">

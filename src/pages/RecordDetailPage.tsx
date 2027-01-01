@@ -906,6 +906,58 @@ export function RecordDetailPage() {
               </div>
             ))}
           </div>
+
+          {(record.afterSignatures?.owner || record.afterSignatures?.shop) && (
+            <div className="border-t border-[var(--border)] pt-4">
+              <p className="mb-3 text-xs font-bold tracking-wider text-[var(--primary-ink)] uppercase">
+                {lang === 'hi'
+                  ? 'रिपेयर के बाद पिकअप पुष्टि हस्ताक्षर'
+                  : 'Post-Repair Pickup Acknowledgements'}
+              </p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {[
+                  {
+                    title: lang === 'hi' ? 'ग्राहक पिकअप हस्ताक्षर' : 'Customer Pickup Signature',
+                    sig: record.afterSignatures?.owner ?? null,
+                  },
+                  {
+                    title: lang === 'hi' ? 'शॉप हैंडओवर हस्ताक्षर' : 'Shop Handover Signature',
+                    sig: record.afterSignatures?.shop ?? null,
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.title}
+                    className="rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] p-4"
+                  >
+                    <p className="text-xs font-bold text-[var(--text-secondary)] uppercase">
+                      {item.title}
+                    </p>
+                    {item.sig ? (
+                      <>
+                        <div className="mt-2 rounded-xl border border-[var(--border)] bg-white p-2">
+                          <img
+                            src={item.sig.dataUrl}
+                            alt={item.title}
+                            className="h-24 w-full object-contain"
+                          />
+                        </div>
+                        <p className="mt-2 text-sm font-bold text-[var(--text-primary)]">
+                          {item.sig.name}
+                        </p>
+                        <p className="text-xs text-[var(--text-muted)]">
+                          {t.sign.timestampLabel}: {formatDateTime(item.sig.signedAt, lang)}
+                        </p>
+                      </>
+                    ) : (
+                      <p className="py-6 text-center text-xs text-[var(--text-muted)]">
+                        {t.sign.unsignedStatus}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </Card>
 
         {/* Immutable Version History */}

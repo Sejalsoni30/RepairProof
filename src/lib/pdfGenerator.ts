@@ -858,6 +858,51 @@ export async function generateRepairPdf(
       drawSmartText(record.afterNotes, MARGIN + 3, y + 9.4, CONTENT_W - 8, { size: 7.6 })
       y += h + 4
     }
+
+    if (record.afterSignatures?.owner || record.afterSignatures?.shop) {
+      ensureSpace(44)
+      y += 2
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(7.4)
+      doc.setTextColor(NAVY[0], NAVY[1], NAVY[2])
+      doc.text('POST-REPAIR PICKUP DUAL ACKNOWLEDGEMENTS', MARGIN, y + 4)
+      y += 6
+      const afterSigEntries = [
+        { title: 'Customer Pickup Signature', sig: record.afterSignatures?.owner ?? null },
+        { title: 'Shop Handover Signature', sig: record.afterSignatures?.shop ?? null },
+      ]
+      afterSigEntries.forEach((item, idx) => {
+        const sx = MARGIN + idx * (sigBoxW + 6)
+        doc.setFillColor(WHITE[0], WHITE[1], WHITE[2])
+        doc.setDrawColor(BORDER[0], BORDER[1], BORDER[2])
+        doc.roundedRect(sx, y, sigBoxW, sigBoxH, 1.8, 1.8, 'FD')
+        doc.setFont('helvetica', 'bold')
+        doc.setFontSize(7.2)
+        doc.setTextColor(NAVY[0], NAVY[1], NAVY[2])
+        doc.text(item.title.toUpperCase(), sx + 3.5, y + 5.5)
+        if (item.sig?.dataUrl) {
+          doc.setFillColor(SURFACE[0], SURFACE[1], SURFACE[2])
+          doc.roundedRect(sx + 3.5, y + 7.5, sigBoxW - 7, 17, 1, 1, 'F')
+          try {
+            doc.addImage(item.sig.dataUrl, 'PNG', sx + 4.5, y + 8.5, sigBoxW - 9, 15)
+          } catch {
+            doc.setFontSize(7)
+            doc.text('[Signature image recorded]', sx + 8, y + 17)
+          }
+          drawSmartText(`Name: ${item.sig.name}`, sx + 3.5, y + 29, sigBoxW - 7, { size: 7.6, bold: true })
+          doc.setFont('helvetica', 'normal')
+          doc.setFontSize(6.8)
+          doc.setTextColor(SLATE_600[0], SLATE_600[1], SLATE_600[2])
+          doc.text(`Signed: ${formatDateTimeAscii(item.sig.signedAt)}`, sx + 3.5, y + 33)
+        } else {
+          doc.setFont('helvetica', 'italic')
+          doc.setFontSize(8)
+          doc.setTextColor(SLATE_400[0], SLATE_400[1], SLATE_400[2])
+          doc.text('Not signed yet', sx + 3.5, y + 20)
+        }
+      })
+      y += sigBoxH + 4
+    }
   }
 
   // ===== 9. QR CODE & SECURE ACCESS + TIMELINE SUMMARY =====

@@ -13,19 +13,21 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CheckStatusBadge, ComparisonStatusBadge } from '../components/records/StatusBadge'
 import { EvidenceManager } from '../components/repair/EvidenceManager'
 import { HardwareChecklistStep } from '../components/repair/HardwareChecklistStep'
+import { SignaturePad } from '../components/repair/SignaturePad'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { EmptyState } from '../components/ui/EmptyState'
-import { TextAreaField } from '../components/ui/Input'
+import { TextAreaField, TextField } from '../components/ui/Input'
 import { HARDWARE_TESTS } from '../constants/hardwareTests'
 import { useToast } from '../hooks/useToast'
 import { useLanguage } from '../i18n/LanguageContext'
 import { cn } from '../lib/cn'
 import { buildComparisonSummary } from '../lib/comparison'
 import { getAttachmentsByRecord, getRecordById, saveRecord } from '../lib/db'
+import { formatDateTime } from '../lib/format'
 import { appendStatusEvent } from '../lib/lifecycle'
-import type { DamageAttachment, HardwareChecklistMap, RepairRecord } from '../types/repair'
+import type { DamageAttachment, DualSignatures, HardwareChecklistMap, RepairRecord } from '../types/repair'
 
 export function AfterRepairPage() {
   const { id } = useParams<{ id: string }>()
@@ -41,6 +43,13 @@ export function AfterRepairPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
 
+  const [afterOwnerName, setAfterOwnerName] = useState('')
+  const [afterOwnerSig, setAfterOwnerSig] = useState('')
+  const [afterOwnerConfirmed, setAfterOwnerConfirmed] = useState(false)
+  const [afterShopName, setAfterShopName] = useState('')
+  const [afterShopSig, setAfterShopSig] = useState('')
+  const [afterShopConfirmed, setAfterShopConfirmed] = useState(false)
+
   useEffect(() => {
     if (!id) return
     let mounted = true
@@ -51,6 +60,23 @@ export function AfterRepairPage() {
           setRecord(rec)
           setAfterHardware(rec.afterHardware)
           setAfterNotes(rec.afterNotes || '')
+          setAfterOwnerName(
+            rec.afterSignatures?.owner?.name ||
+              rec.signatures.owner?.name ||
+              rec.device.ownerName ||
+              '',
+          )
+          setAfterOwnerSig(rec.afterSignatures?.owner?.dataUrl || '')
+          setAfterOwnerConfirmed(Boolean(rec.afterSignatures?.owner?.confirmed))
+          setAfterShopName(
+            rec.afterSignatures?.shop?.name ||
+              rec.signatures.shop?.name ||
+              rec.repair.technicianName ||
+              rec.repair.shopName ||
+              '',
+          )
+          setAfterShopSig(rec.afterSignatures?.shop?.dataUrl || '')
+          setAfterShopConfirmed(Boolean(rec.afterSignatures?.shop?.confirmed))
           if (rec.status === 'completed') {
             setViewMode('compare')
           }
@@ -77,11 +103,70 @@ export function AfterRepairPage() {
     }
   }
 
+  const buildAfterSignaturesPayload = (): {
+    valid: boolean
+    payload: DualSignatures | undefined
+    bothSigned: boolean
+  } => {
+    if (afterOwnerSig && (!afterOwnerName.trim() || !afterOwnerConfirmed)) {
+      showToast(
+        lang === 'hi'
+          ? 'कृपया ग्राहक पिकअप हस्ताक्षर का नाम व पुष्टि बॉक्स पूरा करें।'
+          : 'Please complete the customer pickup signer name and confirmation checkbox.',
+        'error',
+      )
+      return { valid: false, payload: undefined, bothSigned: false }
+    }
+    if (afterShopSig && (!afterShopName.trim() || !afterShopConfirmed)) {
+      showToast(
+        lang === 'hi'
+          ? 'कृपया शॉप पिकअप हस्ताक्षर का नाम व पुष्टि बॉक्स पूरा करें।'
+          : 'Please complete the shop pickup signer name and confirmation checkbox.',
+        'error',
+      )
+      return { valid: false, payload: undefined, bothSigned: false }
+    }
+    const now = new Date().toISOString()
+    const ownerEntry =
+      afterOwnerSig && afterOwnerConfirmed
+        ? {
+            name: afterOwnerName.trim(),
+            dataUrl: afterOwnerSig,
+            confirmed: true,
+            signedAt: record?.afterSignatures?.owner?.signedAt || now,
+          }
+        : null
+    const shopEntry =
+      afterShopSig && afterShopConfirmed
+        ? {
+            name: afterShopName.trim(),
+            dataUrl: afterShopSig,
+            confirmed: true,
+            signedAt: record?.afterSignatures?.shop?.signedAt || now,
+          }
+        : null
+    if (!ownerEntry && !shopEntry) {
+      return { valid: true, payload: undefined, bothSigned: false }
+    }
+    return {
+      valid: true,
+      payload: { owner: ownerEntry, shop: shopEntry },
+      bothSigned: Boolean(ownerEntry && shopEntry),
+    }
+  }
+
   const handleSaveProgress = async () => {
     if (!record || !afterHardware) return
+    const sigRes = buildAfterSignaturesPayload()
+    if (!sigRes.valid) return
     setSaving(true)
     try {
-      const saved = await saveRecord({ ...record, afterHardware, afterNotes })
+      const saved = await saveRecord({
+        ...record,
+        afterHardware,
+        afterNotes,
+        afterSignatures: sigRes.payload ?? record.afterSignatures,
+      })
       setRecord(saved)
       showToast(t.common.saved, 'info')
     } finally {
@@ -91,17 +176,22 @@ export function AfterRepairPage() {
 
   const handleCompleteComparison = async () => {
     if (!record || !afterHardware) return
+    const sigRes = buildAfterSignaturesPayload()
+    if (!sigRes.valid) return
     setSaving(true)
     try {
       let next: RepairRecord = {
         ...record,
         afterHardware,
         afterNotes,
+        afterSignatures: sigRes.payload ?? record.afterSignatures,
       }
       next = appendStatusEvent(
         next,
         'after_completed',
-        'After-repair 12-point inspection compared with before record',
+        sigRes.bothSigned
+          ? 'After-repair inspection & pickup dual acknowledgements completed'
+          : 'After-repair 12-point inspection compared with before record',
         'customer',
         record.device.ownerName || 'Customer',
       )
@@ -367,6 +457,108 @@ export function AfterRepairPage() {
             <p className="rounded-xl bg-[var(--surface-secondary)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
               {t.after.neutralFooterNote}
             </p>
+          </Card>
+
+          {/* After-Repair Pickup Dual Acknowledgements */}
+          <Card className="space-y-4">
+            <div className="border-b border-[var(--border)] pb-3">
+              <h2 className="text-base font-bold text-[var(--text-primary)]">
+                {lang === 'hi'
+                  ? 'रिपेयर के बाद पिकअप पुष्टि हस्ताक्षर (Customer & Shop)'
+                  : 'Post-Repair Pickup Dual Acknowledgements'}
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                {lang === 'hi'
+                  ? 'फोन वापस लेते समय ग्राहक और शॉप दोनों पक्ष बाद-रिपेयर तुलना की पुष्टि हस्ताक्षर कर सकते हैं।'
+                  : 'Both customer and repair shop can sign below at pickup to acknowledge the after-repair comparison.'}
+              </p>
+            </div>
+
+            <div className="grid gap-5 lg:grid-cols-2">
+              <div className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] p-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-[var(--text-primary)] uppercase">
+                    {t.sign.ownerSection}
+                  </span>
+                  <Badge tone={afterOwnerSig && afterOwnerConfirmed ? 'emerald' : 'slate'}>
+                    {afterOwnerSig && afterOwnerConfirmed
+                      ? t.sign.signedStatus
+                      : t.sign.unsignedStatus}
+                  </Badge>
+                </div>
+                <TextField
+                  label={t.sign.nameLabel}
+                  value={afterOwnerName}
+                  onChange={(e) => setAfterOwnerName(e.target.value)}
+                />
+                <SignaturePad
+                  label={lang === 'hi' ? 'ग्राहक पिकअप हस्ताक्षर' : 'Customer Pickup Signature'}
+                  strokeColor="#111827"
+                  value={afterOwnerSig}
+                  onChange={setAfterOwnerSig}
+                />
+                <label className="flex cursor-pointer items-start gap-2 text-xs text-[var(--text-secondary)]">
+                  <input
+                    type="checkbox"
+                    checked={afterOwnerConfirmed}
+                    onChange={(e) => setAfterOwnerConfirmed(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 accent-[var(--primary)]"
+                  />
+                  <span>
+                    {lang === 'hi'
+                      ? 'मैं फोन वापस प्राप्त करने और रिपेयर-बाद जांच तुलना की पुष्टि करता/करती हूँ।'
+                      : 'I confirm receiving the device back and reviewing the after-repair comparison results.'}
+                  </span>
+                </label>
+                {record.afterSignatures?.owner?.signedAt && (
+                  <p className="text-[11px] text-[var(--text-muted)]">
+                    {formatDateTime(record.afterSignatures.owner.signedAt, lang)}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] p-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-[var(--text-primary)] uppercase">
+                    {t.sign.shopSection}
+                  </span>
+                  <Badge tone={afterShopSig && afterShopConfirmed ? 'emerald' : 'slate'}>
+                    {afterShopSig && afterShopConfirmed
+                      ? t.sign.signedStatus
+                      : t.sign.unsignedStatus}
+                  </Badge>
+                </div>
+                <TextField
+                  label={t.sign.nameLabel}
+                  value={afterShopName}
+                  onChange={(e) => setAfterShopName(e.target.value)}
+                />
+                <SignaturePad
+                  label={lang === 'hi' ? 'शॉप हैंडओवर हस्ताक्षर' : 'Shop Handover Signature'}
+                  strokeColor="#059669"
+                  value={afterShopSig}
+                  onChange={setAfterShopSig}
+                />
+                <label className="flex cursor-pointer items-start gap-2 text-xs text-[var(--text-secondary)]">
+                  <input
+                    type="checkbox"
+                    checked={afterShopConfirmed}
+                    onChange={(e) => setAfterShopConfirmed(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 accent-[var(--primary)]"
+                  />
+                  <span>
+                    {lang === 'hi'
+                      ? 'शॉप पुष्टि करती है कि डिवाइस ग्राहक को सौंप दिया गया और बाद-जांच दर्ज हुई।'
+                      : 'Shop confirms handing the phone back and reviewing the after-repair checklist.'}
+                  </span>
+                </label>
+                {record.afterSignatures?.shop?.signedAt && (
+                  <p className="text-[11px] text-[var(--text-muted)]">
+                    {formatDateTime(record.afterSignatures.shop.signedAt, lang)}
+                  </p>
+                )}
+              </div>
+            </div>
           </Card>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
