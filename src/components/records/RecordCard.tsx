@@ -2,7 +2,7 @@ import { ArrowRight, Calendar, FileEdit, FileText, GitCompareArrows, Smartphone,
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { formatDateTime, formatINR } from '../../lib/format'
-import { getStageLabel } from '../../lib/lifecycle'
+import { getStageLabel, getWarrantyStatus } from '../../lib/lifecycle'
 import type { RepairRecord } from '../../types/repair'
 import { Badge } from '../ui/Badge'
 import { Button } from '../ui/Button'
@@ -33,6 +33,9 @@ export function RecordCard({ record, onDelete, onDownloadPdf, downloadingId }: R
             </span>
             <RecordStatusBadge status={record.status} />
             <Badge tone="slate">v{record.version}</Badge>
+            {getWarrantyStatus(record.warranty).state === 'active' && (
+              <Badge tone="emerald">Warranty {record.warranty?.durationDays}d</Badge>
+            )}
             {record.isDemo && <Badge tone="cyan">{t.common.demoBadge}</Badge>}
           </div>
           {record.repair.estimatedCost && (

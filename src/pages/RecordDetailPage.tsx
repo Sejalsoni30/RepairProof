@@ -28,6 +28,7 @@ import { RepairTimeline } from '../components/repair/RepairTimeline'
 import { ReplacementPartsPanel } from '../components/repair/ReplacementPartsPanel'
 import { ShareInviteModal } from '../components/repair/ShareInviteModal'
 import { VersionHistoryPanel } from '../components/repair/VersionHistoryPanel'
+import { WarrantyPanel } from '../components/repair/WarrantyPanel'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
@@ -833,6 +834,31 @@ export function RecordDetailPage() {
               setRecord(saved)
               showToast(
                 lang === 'hi' ? 'पार्ट विवरण सहेजा गया' : 'Replacement parts updated',
+                'success',
+              )
+            }}
+          />
+        </div>
+
+        {/* Warranty Details */}
+        <div className="mb-6">
+          <WarrantyPanel
+            warranty={record.warranty}
+            defaultProvider={record.repair.shopName || 'Repair Shop'}
+            onSaveWarranty={async (nextWarranty) => {
+              const next = appendStatusEvent(
+                { ...record, warranty: nextWarranty },
+                record.lifecycleStage,
+                nextWarranty.enabled
+                  ? `Warranty recorded: ${nextWarranty.durationDays} days by ${nextWarranty.providerName}`
+                  : 'Warranty coverage disabled',
+                'shop',
+                nextWarranty.providerName || record.repair.shopName || 'Repair Shop',
+              )
+              const saved = await saveRecord(next)
+              setRecord(saved)
+              showToast(
+                lang === 'hi' ? 'वारंटी विवरण सहेजा गया' : 'Warranty details updated',
                 'success',
               )
             }}

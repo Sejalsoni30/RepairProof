@@ -236,6 +236,16 @@ export function PrintReportView({ record, photoPreviews, videoAttachments = [] }
                   .join('; ')}
               </li>
             )}
+            {record.warranty?.enabled && (
+              <li className="pt-1">
+                <strong>Warranty:</strong> {record.warranty.durationDays} days by{' '}
+                {record.warranty.providerName}
+                {record.warranty.expiresAt
+                  ? ` (until ${formatDateTime(record.warranty.expiresAt, lang)})`
+                  : ''}
+                {record.warranty.coveredScope ? ` — ${record.warranty.coveredScope}` : ''}
+              </li>
+            )}
           </ul>
         </div>
       </section>

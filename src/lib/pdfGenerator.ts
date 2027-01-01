@@ -707,6 +707,21 @@ export async function generateRepairPdf(
     y += 3
   }
 
+  if (record.warranty?.enabled) {
+    const wLine = `Duration: ${record.warranty.durationDays} days · Provider: ${record.warranty.providerName}${record.warranty.expiresAt ? ` · Valid until ${formatDateTimeAscii(record.warranty.expiresAt)}` : ''}${record.warranty.coveredScope ? ` · Covered: ${record.warranty.coveredScope}` : ''}${record.warranty.exclusions ? ` · Exclusions: ${record.warranty.exclusions}` : ''}`
+    const h = Math.max(11, measureSmartTextHeight(wLine, CONTENT_W - 8, 7.4, 3.5) + 7)
+    ensureSpace(h)
+    doc.setFillColor(GREEN_BG[0], GREEN_BG[1], GREEN_BG[2])
+    doc.setDrawColor(167, 243, 208)
+    doc.roundedRect(MARGIN, y + 1, CONTENT_W, h - 1, 1.5, 1.5, 'FD')
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(7.2)
+    doc.setTextColor(GREEN_TEXT[0], GREEN_TEXT[1], GREEN_TEXT[2])
+    doc.text('REPAIR WARRANTY COVERAGE TERMS', MARGIN + 3, y + 5.2)
+    drawSmartText(wLine, MARGIN + 3, y + 9.2, CONTENT_W - 8, { size: 7.4 })
+    y += h + 3
+  }
+
   // ===== 7. DUAL SIGNATURES =====
   drawSectionHeader('6', 'Dual Signatures (Before Repair)', 'Signed on owner device')
   ensureSpace(44)

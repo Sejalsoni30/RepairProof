@@ -7,6 +7,7 @@ import { EstimateBuilder } from '../components/repair/EstimateBuilder'
 import { RepairTimeline } from '../components/repair/RepairTimeline'
 import { ReplacementPartsPanel } from '../components/repair/ReplacementPartsPanel'
 import { SignaturePad } from '../components/repair/SignaturePad'
+import { WarrantyPanel } from '../components/repair/WarrantyPanel'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
@@ -20,7 +21,7 @@ import { useLanguage } from '../i18n/LanguageContext'
 import { fetchRepairByInviteToken, saveRecord, submitShopPortalUpdate } from '../lib/dataService'
 import { formatDateTime } from '../lib/format'
 import { appendStatusEvent, isShareLinkActive } from '../lib/lifecycle'
-import type { DamageAttachment, LifecycleStage, RepairDetails, RepairRecord, ReplacementPartEntry } from '../types/repair'
+import type { DamageAttachment, LifecycleStage, RepairDetails, RepairRecord, ReplacementPartEntry, WarrantyInfo } from '../types/repair'
 
 const SHOP_ALLOWED_STAGES: readonly LifecycleStage[] = [
   'shop_confirmed',
@@ -180,6 +181,22 @@ export function ShopPortalPage() {
       lang === 'hi' ? 'पार्ट विवरण अपडेट हुआ' : 'Replacement parts log updated',
       'success',
     )
+  }
+
+  const handleSaveWarranty = async (nextWarranty: WarrantyInfo) => {
+    if (!record) return
+    const nextRec = appendStatusEvent(
+      { ...record, warranty: nextWarranty },
+      record.lifecycleStage,
+      nextWarranty.enabled
+        ? `Shop recorded ${nextWarranty.durationDays}-day service warranty`
+        : 'Warranty disabled by shop',
+      'shop',
+      form.technicianName.trim() || form.shopName.trim() || 'Repair Shop',
+    )
+    const saved = await saveRecord(nextRec)
+    setRecord(saved)
+    showToast(lang === 'hi' ? 'वारंटी सहेजी गई' : 'Warranty information saved', 'success')
   }
 
   if (loading) {
@@ -421,6 +438,12 @@ export function ShopPortalPage() {
             parts={record.replacementParts ?? []}
             defaultInstaller={form.technicianName || form.shopName || 'Repair Shop'}
             onSaveParts={handleSaveParts}
+          />
+
+          <WarrantyPanel
+            warranty={record.warranty}
+            defaultProvider={form.shopName || 'Repair Shop'}
+            onSaveWarranty={handleSaveWarranty}
           />
 
           <Card className="space-y-4">

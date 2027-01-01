@@ -5,6 +5,7 @@ import type {
   RecordVersionSnapshot,
   RepairRecord,
   StatusHistoryEntry,
+  WarrantyInfo,
 } from '../types/repair'
 import { generateId } from './format'
 
@@ -141,6 +142,7 @@ export function normalizeRecord(raw: RepairRecord): RepairRecord {
     statusHistory: history,
     versions: Array.isArray(raw.versions) ? raw.versions : [],
     replacementParts: Array.isArray(raw.replacementParts) ? raw.replacementParts : [],
+    warranty: raw.warranty,
     lockedAt:
       raw.lockedAt ??
       (raw.signatures?.owner && raw.signatures?.shop ? raw.beforeSignedAt : undefined),
@@ -274,6 +276,23 @@ export function isShareLinkActive(
   record: Pick<RepairRecord, 'shareEnabled' | 'shareExpiresAt'>,
 ): boolean {
   return record.shareEnabled && !isShareLinkExpired(record)
+}
+
+export function getWarrantyStatus(warranty?: WarrantyInfo): {
+  state: 'none' | 'active' | 'expired'
+  daysRemaining: number
+} {
+  if (!warranty || !warranty.enabled || warranty.durationDays <= 0 || !warranty.expiresAt) {
+    return { state: 'none', daysRemaining: 0 }
+  }
+  const diffMs = new Date(warranty.expiresAt).getTime() - Date.now()
+  if (Number.isNaN(diffMs) || diffMs <= 0) {
+    return { state: 'expired', daysRemaining: 0 }
+  }
+  return {
+    state: 'active',
+    daysRemaining: Math.ceil(diffMs / (1000 * 60 * 60 * 24)),
+  }
 }
 
 export function isActiveRepair(record: RepairRecord): boolean {

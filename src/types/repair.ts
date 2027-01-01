@@ -153,6 +153,16 @@ export type PartOrigin =
   | 'refurbished'
   | 'customer_supplied'
 
+export interface WarrantyInfo {
+  enabled: boolean
+  durationDays: number
+  coveredScope: string
+  exclusions: string
+  providerName: string
+  startsAt?: string
+  expiresAt?: string
+}
+
 export interface ReplacementPartEntry {
   id: string
   partName: string
@@ -262,6 +272,7 @@ export interface RepairRecord {
   statusHistory: StatusHistoryEntry[]
   versions: RecordVersionSnapshot[]
   replacementParts?: ReplacementPartEntry[]
+  warranty?: WarrantyInfo
   ownerId?: string
   shopId?: string
 }
