@@ -4,7 +4,7 @@ import { en } from './en'
 import { hi } from './hi'
 import type { Translations } from './types'
 
-const STORAGE_KEY = 'repairproof-language'
+const STORAGE_KEY = 'repairproof-lang-v2'
 
 interface LanguageContextValue {
   lang: Language
@@ -24,7 +24,7 @@ function getInitialLanguage(): Language {
   } catch {
     // Ignore storage access errors
   }
-  return 'hi'
+  return 'en'
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {

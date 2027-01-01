@@ -559,7 +559,7 @@ export const en: Translations = {
       'Our wording, badges, and comparisons always stay neutral. RepairProof never takes sides, blames a shop, or treats a recorded difference as proof of wrongdoing.',
     indiaTitle: 'Designed for India',
     indiaBody:
-      'Hindi is the default experience with instant English switching and optional Hindi voice guidance. Estimates use Indian Rupees (₹), and the local-first design works smoothly even on unreliable connections.',
+      'English is the default experience with instant Hindi switching and optional voice guidance in both languages. Estimates use Indian Rupees (₹), and the local-first design works smoothly even on unreliable connections.',
     roadmapTitle: 'Transparent Prototype Architecture',
     roadmapBody:
       'Built with React, TypeScript, Tailwind CSS, Framer Motion, React Hook Form, Zod, IndexedDB, and jsPDF. No fake backend or pretended hardware automation—so users, shop owners, and judges can evaluate a real end-to-end flow.',

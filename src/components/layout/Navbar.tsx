@@ -72,19 +72,6 @@ export function Navbar() {
             <Languages className="ml-1.5 hidden h-3.5 w-3.5 text-slate-500 sm:block" />
             <button
               type="button"
-              onClick={() => setLang('hi')}
-              className={cn(
-                'cursor-pointer rounded-md px-2.5 py-1 text-xs font-bold transition',
-                lang === 'hi'
-                  ? 'bg-white text-[#101B32] shadow-xs'
-                  : 'text-slate-500 hover:text-[#101B32]',
-              )}
-              aria-pressed={lang === 'hi'}
-            >
-              हिंदी
-            </button>
-            <button
-              type="button"
               onClick={() => setLang('en')}
               className={cn(
                 'cursor-pointer rounded-md px-2.5 py-1 text-xs font-bold transition',
@@ -95,6 +82,19 @@ export function Navbar() {
               aria-pressed={lang === 'en'}
             >
               EN
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang('hi')}
+              className={cn(
+                'cursor-pointer rounded-md px-2.5 py-1 text-xs font-bold transition',
+                lang === 'hi'
+                  ? 'bg-white text-[#101B32] shadow-xs'
+                  : 'text-slate-500 hover:text-[#101B32]',
+              )}
+              aria-pressed={lang === 'hi'}
+            >
+              हिंदी
             </button>
           </div>
 
