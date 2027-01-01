@@ -143,6 +143,10 @@ export function normalizeRecord(raw: RepairRecord): RepairRecord {
     lockedAt:
       raw.lockedAt ??
       (raw.signatures?.owner && raw.signatures?.shop ? raw.beforeSignedAt : undefined),
+    damage: {
+      ...raw.damage,
+      bodyMapMarkers: Array.isArray(raw.damage?.bodyMapMarkers) ? raw.damage.bodyMapMarkers : [],
+    },
     repair: {
       ...raw.repair,
       shopPhone: raw.repair.shopPhone ?? '',

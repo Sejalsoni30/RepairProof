@@ -56,6 +56,16 @@ export const damageItemSchema = z.object({
   notes: z.string().max(400),
 })
 
+export const damageMarkerSchema = z.object({
+  id: z.string(),
+  face: z.enum(['front', 'back']),
+  xPct: z.number().min(0).max(100),
+  yPct: z.number().min(0).max(100),
+  zone: z.string().max(80),
+  severity: z.enum(['minor', 'moderate', 'severe']),
+  note: z.string().max(240),
+})
+
 export const existingDamageSchema = z.object({
   screenCracks: damageItemSchema,
   bodyScratches: damageItemSchema,
@@ -67,6 +77,7 @@ export const existingDamageSchema = z.object({
   }),
   additionalNotes: z.string().max(800),
   photoIds: z.array(z.string()),
+  bodyMapMarkers: z.array(damageMarkerSchema).optional(),
 })
 
 export const repairDetailsSchema = z.object({

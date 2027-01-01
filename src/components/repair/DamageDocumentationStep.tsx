@@ -7,6 +7,7 @@ import type { DamageAttachment, DamageSeverity, ExistingDamage } from '../../typ
 import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
 import { SelectField, TextAreaField } from '../ui/Input'
+import { DamageMapper } from './DamageMapper'
 import { EvidenceManager } from './EvidenceManager'
 
 interface DamageDocumentationStepProps {
@@ -217,6 +218,11 @@ export function DamageDocumentationStep({
         rows={2}
         value={form.additionalNotes}
         onChange={(e) => setForm((prev) => ({ ...prev, additionalNotes: e.target.value }))}
+      />
+
+      <DamageMapper
+        markers={form.bodyMapMarkers ?? []}
+        onChange={(next) => setForm((prev) => ({ ...prev, bodyMapMarkers: next }))}
       />
 
       <div className="space-y-2 border-t border-[var(--border)] pt-5">

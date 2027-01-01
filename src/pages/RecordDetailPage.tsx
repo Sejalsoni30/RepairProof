@@ -20,6 +20,7 @@ import {
 } from '../components/records/StatusBadge'
 import { EvidenceManager } from '../components/repair/EvidenceManager'
 import { PrintReportView } from '../components/repair/PrintReportView'
+import { DamageMapper } from '../components/repair/DamageMapper'
 import { RepairTimeline } from '../components/repair/RepairTimeline'
 import { ShareInviteModal } from '../components/repair/ShareInviteModal'
 import { VersionHistoryPanel } from '../components/repair/VersionHistoryPanel'
@@ -607,6 +608,13 @@ export function RecordDetailPage() {
             </div>
           )}
         </Card>
+
+        {/* Visual Damage Mapper (if pins exist or read-only display) */}
+        {(record.damage.bodyMapMarkers?.length ?? 0) > 0 && (
+          <div className="mb-6">
+            <DamageMapper markers={record.damage.bodyMapMarkers ?? []} readOnly />
+          </div>
+        )}
 
         {/* Separated Before & After Evidence Management */}
         <Card className="mb-6 space-y-5">

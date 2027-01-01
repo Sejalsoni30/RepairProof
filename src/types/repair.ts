@@ -109,6 +109,18 @@ export interface DamageItem {
   notes: string
 }
 
+export type DeviceFace = 'front' | 'back'
+
+export interface DamageMarker {
+  id: string
+  face: DeviceFace
+  xPct: number
+  yPct: number
+  zone: string
+  severity: DamageSeverity
+  note: string
+}
+
 export interface ExistingDamage {
   screenCracks: DamageItem
   bodyScratches: DamageItem
@@ -120,6 +132,7 @@ export interface ExistingDamage {
   }
   additionalNotes: string
   photoIds: string[]
+  bodyMapMarkers?: DamageMarker[]
 }
 
 export interface RepairDetails {

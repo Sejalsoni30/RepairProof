@@ -174,6 +174,17 @@ export function PrintReportView({ record, photoPreviews }: PrintReportViewProps)
                 <strong>{t.wizard.damage.otherDefects}:</strong> {record.damage.otherDefects.notes}
               </li>
             )}
+            {(record.damage.bodyMapMarkers?.length ?? 0) > 0 && (
+              <li className="pt-1">
+                <strong>Damage Map Pins ({record.damage.bodyMapMarkers?.length}):</strong>{' '}
+                {record.damage.bodyMapMarkers
+                  ?.map(
+                    (m, i) =>
+                      `#${i + 1} [${m.face}/${m.severity}] ${m.zone}: ${m.note}`,
+                  )
+                  .join('; ')}
+              </li>
+            )}
           </ul>
         </div>
         <div>

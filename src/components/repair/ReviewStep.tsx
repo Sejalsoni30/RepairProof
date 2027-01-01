@@ -236,6 +236,14 @@ export function ReviewStep({
               </span>
               <Badge tone="blue">{attachments.length}</Badge>
             </li>
+            {(record.damage.bodyMapMarkers?.length ?? 0) > 0 && (
+              <li className="flex items-center justify-between gap-2">
+                <span className="text-xs text-[var(--text-secondary)]">
+                  {lang === 'hi' ? 'मैप किए गए डैमेज पिन' : 'Mapped Damage Pins'}
+                </span>
+                <Badge tone="amber">{record.damage.bodyMapMarkers?.length ?? 0}</Badge>
+              </li>
+            )}
           </ul>
         </Card>
       </div>
