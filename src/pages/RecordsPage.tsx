@@ -20,7 +20,6 @@ import { useLanguage } from '../i18n/LanguageContext'
 import { downloadBackupJson, importBackupFromFile } from '../lib/backup'
 import { cn } from '../lib/cn'
 import { getAttachmentsByRecord } from '../lib/db'
-import { downloadRepairPdf } from '../lib/pdfGenerator'
 import type { RecordStatus, RepairRecord } from '../types/repair'
 
 export function RecordsPage() {
@@ -63,7 +62,10 @@ export function RecordsPage() {
   const handleDownloadPdf = async (rec: RepairRecord) => {
     setDownloadingId(rec.id)
     try {
-      const atts = await getAttachmentsByRecord(rec.id)
+      const [atts, { downloadRepairPdf }] = await Promise.all([
+        getAttachmentsByRecord(rec.id),
+        import('../lib/pdfGenerator'),
+      ])
       const { fileName } = await downloadRepairPdf(rec, atts)
       showToast(`${t.detail.pdfDownloadedToast}: ${fileName}`, 'success')
     } catch {

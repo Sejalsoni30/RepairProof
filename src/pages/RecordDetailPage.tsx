@@ -11,7 +11,7 @@ import {
   Share2,
   Trash2,
 } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   CheckStatusBadge,
@@ -39,8 +39,19 @@ import { deleteRecordAndAttachments, getAttachmentsByRecord, getRecordById, save
 import { formatDateTime, formatINR, maskImei } from '../lib/format'
 import { blobToDataUrl } from '../lib/imageUtils'
 import { appendStatusEvent, createNewRecordVersion, isRecordLocked } from '../lib/lifecycle'
-import { downloadRepairPdf, shareRepairPdf } from '../lib/pdfGenerator'
 import type { DamageAttachment, LifecycleStage, RepairRecord } from '../types/repair'
+
+async function fetchRecordBundle(recordId: string) {
+  const [rec, atts] = await Promise.all([getRecordById(recordId), getAttachmentsByRecord(recordId)])
+  const pairs = await Promise.all(
+    atts.map(async (att) => [att.id, await blobToDataUrl(att.blob)] as const),
+  )
+  return {
+    rec: rec ?? null,
+    atts,
+    previews: Object.fromEntries(pairs) as Record<string, string>,
+  }
+}
 
 export function RecordDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -57,25 +68,25 @@ export function RecordDetailPage() {
   const [inviteOpen, setInviteOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
 
-  const loadRecord = useCallback(async () => {
-    if (!id) return
-    const [rec, atts] = await Promise.all([getRecordById(id), getAttachmentsByRecord(id)])
-    setRecord(rec ?? null)
-    setAttachments(atts)
-    const pairs = await Promise.all(
-      atts.map(async (att) => [att.id, await blobToDataUrl(att.blob)] as const),
-    )
-    setPhotoPreviews(Object.fromEntries(pairs))
-    setLoading(false)
-  }, [id])
-
   useEffect(() => {
-    void loadRecord()
     if (!id) return
-    return subscribeToRecordRealtime(id, () => {
-      void loadRecord()
-    })
-  }, [id, loadRecord])
+    let cancelled = false
+    const sync = () => {
+      void fetchRecordBundle(id).then((bundle) => {
+        if (cancelled) return
+        setRecord(bundle.rec)
+        setAttachments(bundle.atts)
+        setPhotoPreviews(bundle.previews)
+        setLoading(false)
+      })
+    }
+    sync()
+    const unsub = subscribeToRecordRealtime(id, sync)
+    return () => {
+      cancelled = true
+      unsub()
+    }
+  }, [id])
 
   const hasAfter = useMemo(() => {
     if (!record) return false
@@ -126,6 +137,7 @@ export function RecordDetailPage() {
     if (!record) return
     setPdfBusy(true)
     try {
+      const { downloadRepairPdf } = await import('../lib/pdfGenerator')
       const { fileName } = await downloadRepairPdf(record, attachments)
       showToast(`${t.detail.pdfDownloadedToast}: ${fileName}`, 'success')
     } catch {
@@ -139,6 +151,7 @@ export function RecordDetailPage() {
     if (!record) return
     setShareBusy(true)
     try {
+      const { shareRepairPdf } = await import('../lib/pdfGenerator')
       const result = await shareRepairPdf(record, attachments)
       if (result.status === 'shared') showToast(t.detail.pdfSharedToast, 'success')
       else if (result.status === 'cancelled') showToast(t.detail.pdfShareCancelled, 'info')

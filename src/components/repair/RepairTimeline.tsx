@@ -13,27 +13,20 @@ import { useState } from 'react'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { cn } from '../../lib/cn'
 import { formatDateTime } from '../../lib/format'
-import { getStageIndex, LIFECYCLE_STAGES } from '../../lib/lifecycle'
+import { getStageIndex, getStageLabel, LIFECYCLE_STAGES } from '../../lib/lifecycle'
 import type { ActorRole, LifecycleStage, StatusHistoryEntry } from '../../types/repair'
 import { Badge } from '../ui/Badge'
 import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
 
-const STAGE_META: Record<
-  LifecycleStage,
-  { en: string; hi: string; icon: typeof FilePlus2 }
-> = {
-  repair_created: { en: 'Repair created', hi: 'रिपेयर रिकॉर्ड बना', icon: FilePlus2 },
-  before_completed: { en: 'Before inspection completed', hi: 'पहले की जांच पूर्ण', icon: ClipboardCheck },
-  shop_confirmed: { en: 'Shop confirmed', hi: 'शॉप ने पुष्टि की', icon: Store },
-  in_progress: { en: 'Repair in progress', hi: 'रिपेयर चल रही है', icon: Wrench },
-  ready_for_pickup: { en: 'Ready for pickup', hi: 'लेने के लिए तैयार', icon: PackageCheck },
-  after_completed: { en: 'After inspection completed', hi: 'बाद की जांच पूर्ण', icon: ShieldCheck },
-  closed: { en: 'Repair closed', hi: 'रिपेयर बंद / पूर्ण', icon: CheckCircle2 },
-}
-
-export function getStageLabel(stage: LifecycleStage, lang: 'en' | 'hi'): string {
-  return lang === 'hi' ? STAGE_META[stage].hi : STAGE_META[stage].en
+const STAGE_ICONS: Record<LifecycleStage, typeof FilePlus2> = {
+  repair_created: FilePlus2,
+  before_completed: ClipboardCheck,
+  shop_confirmed: Store,
+  in_progress: Wrench,
+  ready_for_pickup: PackageCheck,
+  after_completed: ShieldCheck,
+  closed: CheckCircle2,
 }
 
 interface RepairTimelineProps {
@@ -98,8 +91,7 @@ export function RepairTimeline({
       {/* 7-Stage Vertical Stepper */}
       <ol className="relative space-y-3">
         {LIFECYCLE_STAGES.map((stage, idx) => {
-          const meta = STAGE_META[stage]
-          const Icon = meta.icon
+          const Icon = STAGE_ICONS[stage]
           const done = idx < activeIdx || (idx === activeIdx && stage === 'closed')
           const active = idx === activeIdx && stage !== 'closed'
           const log = latestByStage.get(stage)
@@ -140,7 +132,7 @@ export function RepairTimeline({
                         : 'text-[var(--text-muted)]',
                     )}
                   >
-                    {lang === 'hi' ? meta.hi : meta.en}
+                    {getStageLabel(stage, lang)}
                   </p>
                   {log && (
                     <span className="text-[11px] font-medium text-[var(--text-muted)]">

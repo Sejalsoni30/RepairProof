@@ -18,6 +18,20 @@ export const LIFECYCLE_STAGES: readonly LifecycleStage[] = [
   'closed',
 ] as const
 
+const STAGE_LABELS: Record<LifecycleStage, { en: string; hi: string }> = {
+  repair_created: { en: 'Repair created', hi: 'रिपेयर रिकॉर्ड बना' },
+  before_completed: { en: 'Before inspection completed', hi: 'पहले की जांच पूर्ण' },
+  shop_confirmed: { en: 'Shop confirmed', hi: 'शॉप ने पुष्टि की' },
+  in_progress: { en: 'Repair in progress', hi: 'रिपेयर चल रही है' },
+  ready_for_pickup: { en: 'Ready for pickup', hi: 'लेने के लिए तैयार' },
+  after_completed: { en: 'After inspection completed', hi: 'बाद की जांच पूर्ण' },
+  closed: { en: 'Repair closed', hi: 'रिपेयर बंद / पूर्ण' },
+}
+
+export function getStageLabel(stage: LifecycleStage, lang: 'en' | 'hi'): string {
+  return lang === 'hi' ? STAGE_LABELS[stage].hi : STAGE_LABELS[stage].en
+}
+
 export function getStageIndex(stage: LifecycleStage): number {
   const idx = LIFECYCLE_STAGES.indexOf(stage)
   return idx === -1 ? 0 : idx

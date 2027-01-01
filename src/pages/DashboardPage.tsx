@@ -18,7 +18,6 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { DashboardCharts } from '../components/dashboard/DashboardCharts'
 import { RecordCard } from '../components/records/RecordCard'
-import { getStageLabel } from '../components/repair/RepairTimeline'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
@@ -31,8 +30,7 @@ import { downloadBackupJson } from '../lib/backup'
 import { cn } from '../lib/cn'
 import { getAttachmentsByRecord } from '../lib/db'
 import { formatDateTime } from '../lib/format'
-import { isActiveRepair, isCompletedRepair, isPendingConfirmation } from '../lib/lifecycle'
-import { downloadRepairPdf } from '../lib/pdfGenerator'
+import { getStageLabel, isActiveRepair, isCompletedRepair, isPendingConfirmation } from '../lib/lifecycle'
 import { isSupabaseConfigured } from '../lib/supabase'
 import type { RepairRecord } from '../types/repair'
 
@@ -95,7 +93,10 @@ export function DashboardPage() {
   const handleDownloadPdf = async (rec: RepairRecord) => {
     try {
       setDownloadingId(rec.id)
-      const atts = await getAttachmentsByRecord(rec.id)
+      const [atts, { downloadRepairPdf }] = await Promise.all([
+        getAttachmentsByRecord(rec.id),
+        import('../lib/pdfGenerator'),
+      ])
       const { fileName } = await downloadRepairPdf(rec, atts)
       showToast(`${t.detail.pdfDownloadedToast}: ${fileName}`, 'success')
     } catch {

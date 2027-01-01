@@ -12,7 +12,6 @@ import { useLanguage } from '../i18n/LanguageContext'
 import { getAttachmentsByRecord, getRecordById, saveRecord } from '../lib/db'
 import { formatDateTime } from '../lib/format'
 import { appendStatusEvent } from '../lib/lifecycle'
-import { downloadRepairPdf } from '../lib/pdfGenerator'
 import type { DamageAttachment, RepairRecord } from '../types/repair'
 
 export function DualSignaturePage() {
@@ -137,6 +136,7 @@ export function DualSignaturePage() {
     if (!record) return
     try {
       setPdfLoading(true)
+      const { downloadRepairPdf } = await import('../lib/pdfGenerator')
       const { fileName } = await downloadRepairPdf(record, attachments)
       showToast(`${t.detail.pdfDownloadedToast}: ${fileName}`, 'success')
     } catch {

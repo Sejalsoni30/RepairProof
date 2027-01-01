@@ -1,9 +1,8 @@
 import { useMemo } from 'react'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { countChecklistProgress } from '../../lib/comparison'
-import { LIFECYCLE_STAGES } from '../../lib/lifecycle'
+import { getStageLabel, LIFECYCLE_STAGES } from '../../lib/lifecycle'
 import type { RepairRecord } from '../../types/repair'
-import { getStageLabel } from '../repair/RepairTimeline'
 import { Card } from '../ui/Card'
 
 export function DashboardCharts({ records }: { records: RepairRecord[] }) {

@@ -12,6 +12,22 @@ import {
 import { generateRecordCode } from '../lib/format'
 import type { RepairRecord } from '../types/repair'
 
+async function loadLocalRecordsFromDb(): Promise<RepairRecord[]> {
+  const initialized = await getMeta('demoInitialized')
+  let list = await getAllRecords()
+
+  if (!initialized && list.length === 0) {
+    const demos = buildDemoRecords()
+    for (const d of demos) {
+      await saveRecordPreserveTimestamp(d)
+    }
+    await setMeta('demoInitialized', true)
+    list = await getAllRecords()
+  }
+
+  return list
+}
+
 export function useRecords() {
   const [records, setRecords] = useState<RepairRecord[]>([])
   const [loading, setLoading] = useState(true)
@@ -20,18 +36,7 @@ export function useRecords() {
   const refresh = useCallback(async () => {
     try {
       setError(null)
-      const initialized = await getMeta('demoInitialized')
-      let list = await getAllRecords()
-
-      if (!initialized && list.length === 0) {
-        const demos = buildDemoRecords()
-        for (const d of demos) {
-          await saveRecordPreserveTimestamp(d)
-        }
-        await setMeta('demoInitialized', true)
-        list = await getAllRecords()
-      }
-
+      const list = await loadLocalRecordsFromDb()
       setRecords(list)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load local records')
@@ -41,8 +46,28 @@ export function useRecords() {
   }, [])
 
   useEffect(() => {
-    void refresh()
-  }, [refresh])
+    let cancelled = false
+    loadLocalRecordsFromDb()
+      .then((list) => {
+        if (!cancelled) {
+          setError(null)
+          setRecords(list)
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : 'Failed to load local records')
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false)
+        }
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const createDraft = useCallback(async (): Promise<RepairRecord> => {
     const existing = await getAllRecords()
