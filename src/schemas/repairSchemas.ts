@@ -138,6 +138,15 @@ export const lifecycleStageSchema = z.enum([
   'closed',
 ])
 
+export const customerFeedbackSchema = z.object({
+  rating: z.number().int().min(1).max(5),
+  pricingTransparent: z.boolean(),
+  conditionMatched: z.boolean(),
+  timelyUpdates: z.boolean(),
+  comment: z.string().max(600),
+  submittedAt: z.string(),
+})
+
 export const warrantyInfoSchema = z.object({
   enabled: z.boolean(),
   durationDays: z.number().int().min(0).max(1825),
@@ -222,6 +231,7 @@ export const repairRecordSchema = z.object({
   versions: z.array(z.any()).optional(),
   replacementParts: z.array(replacementPartSchema).optional(),
   warranty: warrantyInfoSchema.optional(),
+  feedback: customerFeedbackSchema.optional(),
 })
 
 export const serializedAttachmentSchema = z.object({

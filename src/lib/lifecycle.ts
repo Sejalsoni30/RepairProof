@@ -143,6 +143,7 @@ export function normalizeRecord(raw: RepairRecord): RepairRecord {
     versions: Array.isArray(raw.versions) ? raw.versions : [],
     replacementParts: Array.isArray(raw.replacementParts) ? raw.replacementParts : [],
     warranty: raw.warranty,
+    feedback: raw.feedback,
     lockedAt:
       raw.lockedAt ??
       (raw.signatures?.owner && raw.signatures?.shop ? raw.beforeSignedAt : undefined),

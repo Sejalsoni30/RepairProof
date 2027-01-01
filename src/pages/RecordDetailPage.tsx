@@ -23,6 +23,7 @@ import {
 } from '../components/records/StatusBadge'
 import { EvidenceManager } from '../components/repair/EvidenceManager'
 import { PrintReportView } from '../components/repair/PrintReportView'
+import { CustomerFeedbackPanel } from '../components/repair/CustomerFeedbackPanel'
 import { DamageMapper } from '../components/repair/DamageMapper'
 import { RepairTimeline } from '../components/repair/RepairTimeline'
 import { ReplacementPartsPanel } from '../components/repair/ReplacementPartsPanel'
@@ -985,6 +986,29 @@ export function RecordDetailPage() {
             </div>
           )}
         </Card>
+
+        {/* Post-Repair Customer Feedback */}
+        <div className="mb-6">
+          <CustomerFeedbackPanel
+            lifecycleStage={record.lifecycleStage}
+            feedback={record.feedback}
+            onSubmitFeedback={async (nextFeedback) => {
+              const next = appendStatusEvent(
+                { ...record, feedback: nextFeedback },
+                record.lifecycleStage,
+                `Customer submitted feedback (${nextFeedback.rating}/5)`,
+                'customer',
+                record.device.ownerName || 'Customer',
+              )
+              const saved = await saveRecord(next)
+              setRecord(saved)
+              showToast(
+                lang === 'hi' ? 'ग्राहक प्रतिक्रिया सहेजी गई' : 'Feedback submitted — thank you!',
+                'success',
+              )
+            }}
+          />
+        </div>
 
         {/* Immutable Version History */}
         <div className="mb-6">

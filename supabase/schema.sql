@@ -133,6 +133,7 @@ create table if not exists public.repair_records (
   damage jsonb not null default '{}'::jsonb,
   repair_details jsonb not null default '{}'::jsonb,
   warranty jsonb default '{}'::jsonb,
+  feedback jsonb,
   after_notes text not null default '',
   before_signed_at timestamptz,
   completed_at timestamptz,

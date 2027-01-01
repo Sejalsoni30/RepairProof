@@ -6,6 +6,7 @@ import {
   FolderOpen,
   PackageCheck,
   Search,
+  Star,
   Store,
   UserCheck,
   Wrench,
@@ -65,14 +66,21 @@ export function ShopDashboardPage() {
     let inProgress = 0
     let ready = 0
     let completed = 0
+    let ratingSum = 0
+    let ratingCount = 0
     for (const r of scopedRecords) {
       const b = getShopBucket(r)
       if (b === 'needs_review') needsReview++
       else if (b === 'in_progress') inProgress++
       else if (b === 'ready') ready++
       else completed++
+      if (r.feedback) {
+        ratingSum += r.feedback.rating
+        ratingCount++
+      }
     }
-    return { total: scopedRecords.length, needsReview, inProgress, ready, completed }
+    const avgRating = ratingCount > 0 ? (ratingSum / ratingCount).toFixed(1) : null
+    return { total: scopedRecords.length, needsReview, inProgress, ready, completed, avgRating, ratingCount }
   }, [scopedRecords])
 
   const filtered = useMemo(() => {
@@ -137,6 +145,12 @@ export function ShopDashboardPage() {
                 ) : (
                   <Badge tone="slate">
                     {lang === 'hi' ? 'साझा शॉप व्यू' : 'Workspace View'}
+                  </Badge>
+                )}
+                {counts.avgRating && (
+                  <Badge tone="amber">
+                    <Star className="h-3.5 w-3.5 fill-current" />
+                    {counts.avgRating} / 5 ({counts.ratingCount})
                   </Badge>
                 )}
               </div>
@@ -341,6 +355,12 @@ export function ShopDashboardPage() {
                       <RecordStatusBadge status={rec.status} />
                       <Badge tone="blue">{getStageLabel(rec.lifecycleStage, lang)}</Badge>
                       <Badge tone="slate">v{rec.version}</Badge>
+                      {rec.feedback && (
+                        <Badge tone="amber">
+                          <Star className="h-3 w-3 fill-current" />
+                          {rec.feedback.rating}/5
+                        </Badge>
+                      )}
                       {rec.isDemo && <Badge tone="cyan">Demo</Badge>}
                     </div>
 

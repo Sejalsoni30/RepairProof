@@ -377,6 +377,15 @@ export function PrintReportView({ record, photoPreviews, videoAttachments = [] }
       <p className="mt-4 rounded border border-slate-300 bg-slate-50 p-2 text-[10px] leading-relaxed text-slate-700">
         {t.common.neutralNotice}
       </p>
+
+      {record.feedback && (
+        <section className="print-avoid-break mt-3 rounded border border-slate-300 p-2.5 text-[11px]">
+          <p className="font-bold text-[#111827]">
+            Customer Feedback: {record.feedback.rating} / 5 ({formatDateTime(record.feedback.submittedAt, lang)})
+          </p>
+          {record.feedback.comment && <p className="mt-1 text-slate-700">{record.feedback.comment}</p>}
+        </section>
+      )}
     </div>
   )
 }

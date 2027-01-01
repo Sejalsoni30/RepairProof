@@ -918,6 +918,20 @@ export async function generateRepairPdf(
       })
       y += sigBoxH + 4
     }
+    if (record.feedback) {
+      ensureSpace(16)
+      const fbLine = `Rating: ${record.feedback.rating}/5 · Clear pricing: ${record.feedback.pricingTransparent ? 'Yes' : 'No'} · Condition matched: ${record.feedback.conditionMatched ? 'Yes' : 'No'}${record.feedback.comment ? ` — ${record.feedback.comment}` : ''}`
+      const fh = Math.max(10, measureSmartTextHeight(fbLine, CONTENT_W - 8, 7.4, 3.5) + 6.5)
+      doc.setFillColor(SURFACE[0], SURFACE[1], SURFACE[2])
+      doc.setDrawColor(BORDER[0], BORDER[1], BORDER[2])
+      doc.roundedRect(MARGIN, y + 1, CONTENT_W, fh, 1.5, 1.5, 'FD')
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(7.1)
+      doc.setTextColor(NAVY[0], NAVY[1], NAVY[2])
+      doc.text(`CUSTOMER FEEDBACK (${formatDateTimeAscii(record.feedback.submittedAt)})`, MARGIN + 3, y + 5)
+      drawSmartText(fbLine, MARGIN + 3, y + 9, CONTENT_W - 8, { size: 7.4 })
+      y += fh + 3
+    }
   }
 
   // ===== 9. QR CODE & SECURE ACCESS + TIMELINE SUMMARY =====
