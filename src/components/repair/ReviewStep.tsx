@@ -5,6 +5,7 @@ import { countChecklistProgress } from '../../lib/comparison'
 import { formatINR, maskImei } from '../../lib/format'
 import type { DamageAttachment, RepairRecord } from '../../types/repair'
 import { CheckStatusBadge } from '../records/StatusBadge'
+import { AiRepairAssistant } from './AiRepairAssistant'
 import { Badge } from '../ui/Badge'
 import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
@@ -283,6 +284,9 @@ export function ReviewStep({
           </div>
         </dl>
       </Card>
+
+      {/* Optional Gemini AI Repair Helper */}
+      <AiRepairAssistant record={record} defaultMode="repair_brief" />
 
       {/* Neutrality Banner + Action */}
       <Card className="flex flex-col items-start justify-between gap-4 border-(--primary-soft-border) bg-(--primary-soft) sm:flex-row sm:items-center">

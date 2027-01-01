@@ -22,6 +22,7 @@ import {
   RecordStatusBadge,
 } from '../components/records/StatusBadge'
 import { EvidenceManager } from '../components/repair/EvidenceManager'
+import { AiRepairAssistant } from '../components/repair/AiRepairAssistant'
 import { PrintReportView } from '../components/repair/PrintReportView'
 import { CustomerFeedbackPanel } from '../components/repair/CustomerFeedbackPanel'
 import { DamageMapper } from '../components/repair/DamageMapper'
@@ -688,6 +689,14 @@ export function RecordDetailPage() {
             </div>
           </div>
         </Card>
+
+        {/* Gemini AI Repair Assistant */}
+        <div className="mb-6">
+          <AiRepairAssistant
+            record={record}
+            defaultMode={hasAfter ? 'after_comparison' : 'repair_brief'}
+          />
+        </div>
 
         {/* Comparison Summary Cards */}
         {hasAfter && (

@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { AiRepairAssistant } from '../components/repair/AiRepairAssistant'
 import { CheckStatusBadge, ComparisonStatusBadge } from '../components/records/StatusBadge'
 import { EvidenceManager } from '../components/repair/EvidenceManager'
 import { HardwareChecklistStep } from '../components/repair/HardwareChecklistStep'
@@ -458,6 +459,16 @@ export function AfterRepairPage() {
               {t.after.neutralFooterNote}
             </p>
           </Card>
+
+          {/* Optional AI After-Repair Summary */}
+          <AiRepairAssistant
+            record={{
+              ...record,
+              afterHardware,
+              afterNotes,
+            }}
+            defaultMode="after_comparison"
+          />
 
           {/* After-Repair Pickup Dual Acknowledgements */}
           <Card className="space-y-4">

@@ -7,6 +7,7 @@ import {
   Lock,
   MessageSquareOff,
   ShieldCheck,
+  Sparkles,
   Trash2,
   WifiOff,
 } from 'lucide-react'
@@ -109,6 +110,24 @@ export function PrivacyPage() {
             <h2 className="text-lg font-bold">{t.privacyPage.noExternalTitle}</h2>
             <p className="mt-1 text-sm leading-relaxed text-gray-300">
               {t.privacyPage.noExternalBody}
+            </p>
+          </div>
+        </div>
+      </Card>
+
+      <Card className="mt-4 space-y-2 border-(--primary-soft-border) bg-(--primary-soft)">
+        <div className="flex items-start gap-3">
+          <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-(--primary-ink)" />
+          <div>
+            <h2 className="text-base font-bold text-(--text-primary)">
+              {lang === 'hi'
+                ? 'वैकल्पिक Gemini AI सहायक — गोपनीयता व सर्वर प्रॉक्सी'
+                : 'Optional Gemini AI Assistant — Server-Side Proxy & PII Redaction'}
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-(--text-secondary) sm:text-sm">
+              {lang === 'hi'
+                ? 'AI सहायता केवल तब चलती है जब आप स्वयं विश्लेषण बटन दबाते हैं। अनुरोध सुरक्षित /api/gemini-assistant सर्वर प्रॉक्सी से जाते हैं (API कुंजी ब्राउज़र में कभी नहीं आती), और नाम, फ़ोन नंबर, IMEI, ईमेल या हस्ताक्षर नहीं भेजे जाते।'
+                : 'The Gemini AI helper only runs when you explicitly click Analyze. Requests pass through the /api/gemini-assistant server proxy so API keys never enter browser bundles, and owner names, IMEI numbers, phones, emails, and signatures are automatically excluded.'}
             </p>
           </div>
         </div>

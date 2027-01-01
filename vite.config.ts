@@ -1,9 +1,10 @@
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
+import { geminiProxyPlugin } from './server/geminiProxyPlugin.ts'
 
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), tailwindcss(), geminiProxyPlugin(mode)],
   build: {
     chunkSizeWarningLimit: 620,
     rolldownOptions: {
@@ -48,4 +49,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))
