@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { CheckStatusBadge } from '../components/records/StatusBadge'
 import { EvidenceManager } from '../components/repair/EvidenceManager'
+import { EstimateBuilder } from '../components/repair/EstimateBuilder'
 import { RepairTimeline } from '../components/repair/RepairTimeline'
 import { SignaturePad } from '../components/repair/SignaturePad'
 import { Badge } from '../components/ui/Badge'
@@ -70,6 +71,8 @@ export function ShopPortalPage() {
             shopPhone: res.record.repair.shopPhone ?? '',
             shopEmail: res.record.repair.shopEmail ?? '',
             shopAddress: res.record.repair.shopAddress ?? '',
+            estimateItems: res.record.repair.estimateItems ?? [],
+            estimateApproval: res.record.repair.estimateApproval ?? { status: 'pending' },
             expectedCompletionDate: res.record.repair.expectedCompletionDate ?? '',
             initialInspectionNotes: res.record.repair.initialInspectionNotes ?? '',
             shopDamageObservations: res.record.repair.shopDamageObservations ?? '',
@@ -324,6 +327,20 @@ export function ShopPortalPage() {
                     value={form.shopDamageObservations ?? ''}
                     onChange={(e) =>
                       setForm((p) => ({ ...p, shopDamageObservations: e.target.value }))
+                    }
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <EstimateBuilder
+                    items={form.estimateItems ?? []}
+                    onChange={(nextItems, computedTotal) =>
+                      setForm((p) => ({
+                        ...p,
+                        estimateItems: nextItems,
+                        estimatedCost:
+                          nextItems.length > 0 ? String(computedTotal) : p.estimatedCost,
+                        estimateApproval: { status: 'pending' },
+                      }))
                     }
                   />
                 </div>

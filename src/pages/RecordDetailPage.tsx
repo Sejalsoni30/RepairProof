@@ -1,5 +1,6 @@
 import {
   ArrowLeft,
+  CheckCircle2,
   Download,
   FileEdit,
   FileText,
@@ -8,8 +9,10 @@ import {
   PenTool,
   Printer,
   QrCode,
+  Receipt,
   Share2,
   Trash2,
+  XCircle,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -40,7 +43,7 @@ import { deleteRecordAndAttachments, getAttachmentsByRecord, getRecordById, save
 import { formatDateTime, formatINR, maskImei } from '../lib/format'
 import { blobToDataUrl, isVideoMimeType } from '../lib/imageUtils'
 import { appendStatusEvent, createNewRecordVersion, isRecordLocked } from '../lib/lifecycle'
-import type { DamageAttachment, LifecycleStage, RepairRecord } from '../types/repair'
+import type { DamageAttachment, EstimateApprovalStatus, LifecycleStage, RepairRecord } from '../types/repair'
 
 async function fetchRecordBundle(recordId: string) {
   const [rec, atts] = await Promise.all([getRecordById(recordId), getAttachmentsByRecord(recordId)])
@@ -69,6 +72,8 @@ export function RecordDetailPage() {
   const [shareBusy, setShareBusy] = useState(false)
   const [inviteOpen, setInviteOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
+  const [approvalNote, setApprovalNote] = useState('')
+  const [approvalBusy, setApprovalBusy] = useState(false)
 
   useEffect(() => {
     if (!id) return
@@ -133,6 +138,51 @@ export function RecordDetailPage() {
         : `Created v${saved.version} — previous acknowledged version preserved`,
       'success',
     )
+  }
+
+  const handleEstimateDecision = async (decision: EstimateApprovalStatus) => {
+    if (!record) return
+    setApprovalBusy(true)
+    try {
+      const now = new Date().toISOString()
+      const labelMap: Record<EstimateApprovalStatus, string> = {
+        pending: 'Pending approval',
+        approved: `Customer approved estimate (${formatINR(record.repair.estimatedCost)})`,
+        changes_requested: 'Customer requested changes on repair estimate',
+        declined: 'Customer declined repair estimate',
+      }
+      const noteText = approvalNote.trim()
+        ? `${labelMap[decision]} — ${approvalNote.trim()}`
+        : labelMap[decision]
+
+      const withHistory = appendStatusEvent(
+        {
+          ...record,
+          repair: {
+            ...record.repair,
+            estimateApproval: {
+              status: decision,
+              respondedAt: now,
+              customerNote: approvalNote.trim(),
+            },
+          },
+        },
+        record.lifecycleStage,
+        noteText,
+        'customer',
+        record.device.ownerName || 'Customer',
+      )
+
+      const saved = await saveRecord(withHistory)
+      setRecord(saved)
+      setApprovalNote('')
+      showToast(
+        lang === 'hi' ? 'अनुमान निर्णय दर्ज किया गया' : 'Estimate approval status recorded',
+        decision === 'approved' ? 'success' : 'info',
+      )
+    } finally {
+      setApprovalBusy(false)
+    }
   }
 
   const handleDownloadPdf = async () => {
@@ -490,6 +540,146 @@ export function RecordDetailPage() {
             </Card>
           </div>
         </div>
+
+        {/* Itemized Repair Estimate & Customer Approval */}
+        <Card className="mb-6 space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border)] pb-3">
+            <div className="flex items-start gap-2.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary-ink)]">
+                <Receipt className="h-4.5 w-4.5" />
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-[var(--text-primary)]">
+                  {lang === 'hi'
+                    ? 'अनुमान बिल और ग्राहक स्वीकृति'
+                    : 'Repair Estimate & Customer Approval'}
+                </h2>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  {lang === 'hi'
+                    ? 'कुल अनुमानित खर्च की समीक्षा करें और अपनी सहमति दर्ज करें।'
+                    : 'Review the itemized quote breakdown and record explicit customer approval.'}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge
+                tone={
+                  record.repair.estimateApproval?.status === 'approved'
+                    ? 'emerald'
+                    : record.repair.estimateApproval?.status === 'changes_requested'
+                      ? 'amber'
+                      : record.repair.estimateApproval?.status === 'declined'
+                        ? 'orange'
+                        : 'blue'
+                }
+              >
+                {record.repair.estimateApproval?.status === 'approved'
+                  ? lang === 'hi'
+                    ? 'ग्राहक द्वारा स्वीकृत'
+                    : 'Approved by Customer'
+                  : record.repair.estimateApproval?.status === 'changes_requested'
+                    ? lang === 'hi'
+                      ? 'बदलाव का अनुरोध'
+                      : 'Changes Requested'
+                    : record.repair.estimateApproval?.status === 'declined'
+                      ? lang === 'hi'
+                        ? 'अस्वीकृत'
+                        : 'Declined'
+                      : lang === 'hi'
+                        ? 'स्वीकृति लंबित'
+                        : 'Pending Customer Approval'}
+              </Badge>
+              <span className="text-sm font-extrabold tabular-nums text-[var(--text-primary)]">
+                {formatINR(record.repair.estimatedCost)}
+              </span>
+            </div>
+          </div>
+
+          {(record.repair.estimateItems?.length ?? 0) > 0 && (
+            <div className="overflow-x-auto rounded-xl border border-[var(--border)]">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[var(--surface-secondary)] font-bold text-[var(--text-secondary)] uppercase">
+                  <tr>
+                    <th className="px-4 py-2.5">{lang === 'hi' ? 'विवरण' : 'Item'}</th>
+                    <th className="px-4 py-2.5">{lang === 'hi' ? 'प्रकार' : 'Category'}</th>
+                    <th className="px-4 py-2.5 text-right">{lang === 'hi' ? 'मात्रा' : 'Qty'}</th>
+                    <th className="px-4 py-2.5 text-right">{lang === 'hi' ? 'राशि' : 'Line Total'}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border)]">
+                  {record.repair.estimateItems?.map((item) => (
+                    <tr key={item.id}>
+                      <td className="px-4 py-2.5 font-semibold text-[var(--text-primary)]">
+                        {item.description}
+                      </td>
+                      <td className="px-4 py-2.5 uppercase text-[var(--text-muted)]">
+                        {item.category}
+                      </td>
+                      <td className="px-4 py-2.5 text-right tabular-nums text-[var(--text-secondary)]">
+                        {item.qty} × {formatINR(String(item.unitCost))}
+                      </td>
+                      <td className="px-4 py-2.5 text-right font-bold tabular-nums text-[var(--text-primary)]">
+                        {formatINR(String(item.qty * item.unitCost))}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {record.repair.estimateApproval?.respondedAt && (
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] px-3.5 py-2.5 text-xs text-[var(--text-secondary)]">
+              <strong>{lang === 'hi' ? 'निर्णय समय' : 'Recorded'}:</strong>{' '}
+              {formatDateTime(record.repair.estimateApproval.respondedAt, lang)}
+              {record.repair.estimateApproval.customerNote && (
+                <span> — {record.repair.estimateApproval.customerNote}</span>
+              )}
+            </div>
+          )}
+
+          <div className="flex flex-col gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] p-3.5 sm:flex-row sm:items-center">
+            <input
+              type="text"
+              value={approvalNote}
+              onChange={(e) => setApprovalNote(e.target.value)}
+              placeholder={
+                lang === 'hi'
+                  ? 'वैकल्पिक टिप्पणी (जैसे: कृपया केवल असली पार्ट लगाएं)...'
+                  : 'Optional approval note (e.g. Proceed up to ₹3,500)...'
+              }
+              className="min-h-10 flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface-input)] px-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--primary)]"
+            />
+            <div className="flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                variant="primary"
+                loading={approvalBusy}
+                icon={<CheckCircle2 className="h-3.5 w-3.5" />}
+                onClick={() => void handleEstimateDecision('approved')}
+              >
+                {lang === 'hi' ? 'अनुमान स्वीकार करें' : 'Approve Estimate'}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                loading={approvalBusy}
+                onClick={() => void handleEstimateDecision('changes_requested')}
+              >
+                {lang === 'hi' ? 'बदलाव पूछें' : 'Request Changes'}
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                loading={approvalBusy}
+                icon={<XCircle className="h-3.5 w-3.5" />}
+                onClick={() => void handleEstimateDecision('declined')}
+              >
+                {lang === 'hi' ? 'अस्वीकार' : 'Decline'}
+              </Button>
+            </div>
+          </div>
+        </Card>
 
         {/* Comparison Summary Cards */}
         {hasAfter && (

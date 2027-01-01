@@ -152,6 +152,8 @@ export function normalizeRecord(raw: RepairRecord): RepairRecord {
       shopPhone: raw.repair.shopPhone ?? '',
       shopEmail: raw.repair.shopEmail ?? '',
       shopAddress: raw.repair.shopAddress ?? '',
+      estimateItems: Array.isArray(raw.repair.estimateItems) ? raw.repair.estimateItems : [],
+      estimateApproval: raw.repair.estimateApproval ?? { status: 'pending' },
       expectedCompletionDate: raw.repair.expectedCompletionDate ?? '',
       initialInspectionNotes: raw.repair.initialInspectionNotes ?? '',
       shopDamageObservations: raw.repair.shopDamageObservations ?? '',

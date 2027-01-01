@@ -80,6 +80,20 @@ export const existingDamageSchema = z.object({
   bodyMapMarkers: z.array(damageMarkerSchema).optional(),
 })
 
+export const repairEstimateItemSchema = z.object({
+  id: z.string(),
+  description: z.string().max(160),
+  category: z.enum(['part', 'labour', 'diagnostic', 'other']),
+  qty: z.number().min(1).max(99),
+  unitCost: z.number().min(0).max(500000),
+})
+
+export const estimateApprovalSchema = z.object({
+  status: z.enum(['pending', 'approved', 'changes_requested', 'declined']),
+  respondedAt: z.string().optional(),
+  customerNote: z.string().max(400).optional(),
+})
+
 export const repairDetailsSchema = z.object({
   shopName: z.string().trim().min(1, 'REQUIRED_SHOP').max(100),
   technicianName: z.string().trim().max(80),
@@ -93,6 +107,8 @@ export const repairDetailsSchema = z.object({
     .trim()
     .max(20)
     .refine((val) => val === '' || /^[0-9]+(\.[0-9]{1,2})?$/.test(val), 'INVALID_COST'),
+  estimateItems: z.array(repairEstimateItemSchema).optional(),
+  estimateApproval: estimateApprovalSchema.optional(),
   expectedCompletionDate: z.string().trim().max(40).optional(),
   initialInspectionNotes: z.string().trim().max(600).optional(),
   shopDamageObservations: z.string().trim().max(600).optional(),
@@ -167,6 +183,8 @@ export const repairRecordSchema = z.object({
     reportedIssue: z.string(),
     proposedRepair: z.string(),
     estimatedCost: z.string(),
+    estimateItems: z.array(repairEstimateItemSchema).optional(),
+    estimateApproval: estimateApprovalSchema.optional(),
     expectedCompletionDate: z.string().optional(),
     initialInspectionNotes: z.string().optional(),
     shopDamageObservations: z.string().optional(),

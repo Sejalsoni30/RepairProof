@@ -135,6 +135,24 @@ export interface ExistingDamage {
   bodyMapMarkers?: DamageMarker[]
 }
 
+export type EstimateItemCategory = 'part' | 'labour' | 'diagnostic' | 'other'
+
+export interface RepairEstimateItem {
+  id: string
+  description: string
+  category: EstimateItemCategory
+  qty: number
+  unitCost: number
+}
+
+export type EstimateApprovalStatus = 'pending' | 'approved' | 'changes_requested' | 'declined'
+
+export interface EstimateApproval {
+  status: EstimateApprovalStatus
+  respondedAt?: string
+  customerNote?: string
+}
+
 export interface RepairDetails {
   shopName: string
   technicianName: string
@@ -144,6 +162,8 @@ export interface RepairDetails {
   reportedIssue: string
   proposedRepair: string
   estimatedCost: string
+  estimateItems?: RepairEstimateItem[]
+  estimateApproval?: EstimateApproval
   expectedCompletionDate?: string
   initialInspectionNotes?: string
   shopDamageObservations?: string

@@ -14,6 +14,7 @@ import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
 import { TextAreaField, TextField } from '../ui/Input'
 import { SelectWithOther } from '../ui/SelectWithOther'
+import { EstimateBuilder } from './EstimateBuilder'
 
 interface RepairDetailsStepProps {
   initialValues: RepairDetails
@@ -43,12 +44,15 @@ export function RepairDetailsStep({
       expectedCompletionDate: initialValues.expectedCompletionDate ?? '',
       initialInspectionNotes: initialValues.initialInspectionNotes ?? '',
       shopDamageObservations: initialValues.shopDamageObservations ?? '',
+      estimateItems: initialValues.estimateItems ?? [],
+      estimateApproval: initialValues.estimateApproval ?? { status: 'pending' },
     },
   })
 
   const reportedIssue = useWatch({ control, name: 'reportedIssue' })
   const proposedRepair = useWatch({ control, name: 'proposedRepair' })
   const customerApprovedWork = useWatch({ control, name: 'customerApprovedWork' })
+  const estimateItems = useWatch({ control, name: 'estimateItems' }) ?? []
 
   const getError = (key?: string): string | undefined => {
     if (!key) return undefined
@@ -163,6 +167,20 @@ export function RepairDetailsStep({
             customPlaceholder={t.wizard.shop.customerApprovedPlaceholder}
             error={getError(errors.customerApprovedWork?.message)}
           />
+          <div className="sm:col-span-2">
+            <EstimateBuilder
+              items={estimateItems}
+              onChange={(nextItems, computedTotal) => {
+                setValue('estimateItems', nextItems, { shouldDirty: true })
+                if (nextItems.length > 0) {
+                  setValue('estimatedCost', String(computedTotal), {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  })
+                }
+              }}
+            />
+          </div>
           <div className="sm:col-span-2">
             <TextAreaField
               label={t.wizard.shop.additionalNotes}

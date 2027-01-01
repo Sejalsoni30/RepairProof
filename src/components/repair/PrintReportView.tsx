@@ -208,6 +208,23 @@ export function PrintReportView({ record, photoPreviews, videoAttachments = [] }
             <li>
               <strong>{t.wizard.shop.estimatedCost}:</strong> {formatINR(record.repair.estimatedCost)}
             </li>
+            {record.repair.estimateApproval?.status && (
+              <li>
+                <strong>Estimate Approval:</strong>{' '}
+                {record.repair.estimateApproval.status.toUpperCase()}
+                {record.repair.estimateApproval.respondedAt
+                  ? ` (${formatDateTime(record.repair.estimateApproval.respondedAt, lang)})`
+                  : ''}
+              </li>
+            )}
+            {(record.repair.estimateItems?.length ?? 0) > 0 && (
+              <li className="pt-1">
+                <strong>Itemized Quote:</strong>{' '}
+                {record.repair.estimateItems
+                  ?.map((i) => `${i.description} (${i.qty}×₹${i.unitCost})`)
+                  .join(', ')}
+              </li>
+            )}
           </ul>
         </div>
       </section>

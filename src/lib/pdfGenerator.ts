@@ -637,12 +637,17 @@ export async function generateRepairPdf(
 
   // ===== 6. REPAIR ESTIMATE & DETAILS =====
   drawSectionHeader('5', 'Repair Estimate & Shop Details')
+  const approvalStatus = record.repair.estimateApproval?.status ?? 'pending'
+  const approvalSummary = record.repair.estimateApproval?.respondedAt
+    ? `${approvalStatus.toUpperCase()} (${formatDateTimeAscii(record.repair.estimateApproval.respondedAt)})${record.repair.estimateApproval.customerNote ? ` — ${record.repair.estimateApproval.customerNote}` : ''}`
+    : approvalStatus.toUpperCase()
   const repairRows = [
     ['Shop Name', record.repair.shopName || '-'],
     ['Technician Name', record.repair.technicianName || '-'],
     ['Reported Issue', record.repair.reportedIssue || '-'],
     ['Proposed Repair', record.repair.proposedRepair || '-'],
     ['Estimated Cost', sanitizeAsciiCost(record.repair.estimatedCost)],
+    ['Customer Estimate Approval', approvalSummary],
     ['Customer-Approved Work', record.repair.customerApprovedWork || '-'],
     ['Additional Notes', record.repair.additionalNotes || '-'],
   ]
@@ -658,6 +663,27 @@ export async function generateRepairPdf(
     doc.text(label, MARGIN + 3, y + 4.9)
     drawSmartText(value, MARGIN + 54, y + 4.9, CONTENT_W - 58, { size: 7.8 })
     y += h
+  }
+
+  const estimateItems = record.repair.estimateItems ?? []
+  if (estimateItems.length > 0) {
+    ensureSpace(14)
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(7.4)
+    doc.setTextColor(SLATE_600[0], SLATE_600[1], SLATE_600[2])
+    doc.text(`ITEMIZED QUOTE BREAKDOWN (${estimateItems.length} items)`, MARGIN, y + 5)
+    y += 7
+    for (const item of estimateItems) {
+      const lineText = `${item.description} [${item.category}] — Qty ${item.qty} x INR ${item.unitCost} = INR ${item.qty * item.unitCost}`
+      const h = Math.max(6.8, measureSmartTextHeight(lineText, CONTENT_W - 8, 7.3, 3.4) + 3)
+      ensureSpace(h)
+      doc.setFillColor(WHITE[0], WHITE[1], WHITE[2])
+      doc.setDrawColor(BORDER[0], BORDER[1], BORDER[2])
+      doc.rect(MARGIN, y, CONTENT_W, h, 'FD')
+      drawSmartText(lineText, MARGIN + 3, y + 4.4, CONTENT_W - 6, { size: 7.3 })
+      y += h
+    }
+    y += 3
   }
 
   // ===== 7. DUAL SIGNATURES =====
