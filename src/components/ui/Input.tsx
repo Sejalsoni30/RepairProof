@@ -1,4 +1,10 @@
-import { forwardRef, type InputHTMLAttributes, type TextareaHTMLAttributes } from 'react'
+import { ChevronDown } from 'lucide-react'
+import {
+  forwardRef,
+  type InputHTMLAttributes,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+} from 'react'
 import { cn } from '../../lib/cn'
 
 interface BaseFieldProps {
@@ -68,6 +74,43 @@ export const TextAreaField = forwardRef<
         )}
         {...props}
       />
+      {helper && !error && <p className="text-xs leading-relaxed text-slate-500">{helper}</p>}
+      {error && <p className="text-xs font-medium text-rose-600">{error}</p>}
+    </div>
+  )
+})
+
+export const SelectField = forwardRef<
+  HTMLSelectElement,
+  SelectHTMLAttributes<HTMLSelectElement> & BaseFieldProps
+>(function SelectField({ label, helper, error, required, id, className, children, ...props }, ref) {
+  const fieldId = id || props.name
+  return (
+    <div className="space-y-1.5">
+      {label && (
+        <label htmlFor={fieldId} className="block text-sm font-semibold text-[#101B32]">
+          {label}
+          {required && <span className="ml-1 text-[#2563EB]">*</span>}
+        </label>
+      )}
+      <div className="relative">
+        <select
+          ref={ref}
+          id={fieldId}
+          className={cn(
+            'min-h-11 w-full cursor-pointer appearance-none rounded-xl border bg-white py-2.5 pr-10 pl-3.5 text-sm text-[#0F172A] transition',
+            'disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500',
+            error
+              ? 'border-rose-400 focus:border-rose-500'
+              : 'border-slate-200 hover:border-slate-300 focus:border-[#2563EB]',
+            className,
+          )}
+          {...props}
+        >
+          {children}
+        </select>
+        <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+      </div>
       {helper && !error && <p className="text-xs leading-relaxed text-slate-500">{helper}</p>}
       {error && <p className="text-xs font-medium text-rose-600">{error}</p>}
     </div>

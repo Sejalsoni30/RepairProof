@@ -153,11 +153,19 @@ export interface Translations {
       title: string
       subtitle: string
       brand: string
+      brandSelectPlaceholder: string
       brandPlaceholder: string
+      customBrandLabel: string
       model: string
+      modelSelectPlaceholder: string
+      modelSelectBrandFirst: string
       modelPlaceholder: string
+      customModelLabel: string
       androidVersion: string
+      androidSelectPlaceholder: string
       androidPlaceholder: string
+      customAndroidLabel: string
+      otherOption: string
       ownerName: string
       ownerPlaceholder: string
       imeiToggle: string

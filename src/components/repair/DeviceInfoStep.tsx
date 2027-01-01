@@ -1,16 +1,44 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowRight, Shield, Smartphone } from 'lucide-react'
+import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
+import {
+  ANDROID_VERSIONS,
+  getBrandNames,
+  getModelsForBrand,
+  isPresetAndroidVersion,
+  isPresetBrand,
+  isPresetModelForBrand,
+  OTHER_OPTION,
+} from '../../constants/deviceCatalog'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { deviceInfoSchema } from '../../schemas/repairSchemas'
 import type { DeviceInfo } from '../../types/repair'
 import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
-import { TextField } from '../ui/Input'
+import { SelectField, TextField } from '../ui/Input'
 
 interface DeviceInfoStepProps {
   initialValues: DeviceInfo
   onSaveAndNext: (values: DeviceInfo) => Promise<void>
+}
+
+const BRAND_NAMES = getBrandNames()
+
+function getInitialBrandChoice(brand: string): string {
+  if (!brand) return ''
+  return isPresetBrand(brand) ? brand : OTHER_OPTION
+}
+
+function getInitialModelChoice(brand: string, model: string): string {
+  if (!model) return ''
+  if (!brand || !isPresetBrand(brand)) return OTHER_OPTION
+  return isPresetModelForBrand(brand, model) ? model : OTHER_OPTION
+}
+
+function getInitialAndroidChoice(version: string): string {
+  if (!version) return ''
+  return isPresetAndroidVersion(version) ? version : OTHER_OPTION
 }
 
 export function DeviceInfoStep({ initialValues, onSaveAndNext }: DeviceInfoStepProps) {
@@ -20,18 +48,67 @@ export function DeviceInfoStep({ initialValues, onSaveAndNext }: DeviceInfoStepP
     register,
     handleSubmit,
     control,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<DeviceInfo>({
     resolver: zodResolver(deviceInfoSchema),
     defaultValues: initialValues,
   })
 
+  const [brandChoice, setBrandChoice] = useState<string>(() =>
+    getInitialBrandChoice(initialValues.brand),
+  )
+  const [modelChoice, setModelChoice] = useState<string>(() =>
+    getInitialModelChoice(initialValues.brand, initialValues.model),
+  )
+  const [androidChoice, setAndroidChoice] = useState<string>(() =>
+    getInitialAndroidChoice(initialValues.androidVersion),
+  )
+
   const imeiEnabled = useWatch({ control, name: 'imeiEnabled' })
+  const brandValue = useWatch({ control, name: 'brand' })
+  const modelValue = useWatch({ control, name: 'model' })
+  const androidValue = useWatch({ control, name: 'androidVersion' })
+
+  const availableModels = brandChoice && brandChoice !== OTHER_OPTION
+    ? getModelsForBrand(brandChoice)
+    : []
 
   const getError = (key?: string): string | undefined => {
     if (!key) return undefined
     const map = t.validation as Record<string, string>
     return map[key] || key
+  }
+
+  const handleBrandSelect = (next: string) => {
+    setBrandChoice(next)
+    if (next === OTHER_OPTION) {
+      setValue('brand', '', { shouldValidate: false })
+      setModelChoice(OTHER_OPTION)
+      setValue('model', '', { shouldValidate: false })
+    } else {
+      setValue('brand', next, { shouldValidate: true })
+      setModelChoice('')
+      setValue('model', '', { shouldValidate: false })
+    }
+  }
+
+  const handleModelSelect = (next: string) => {
+    setModelChoice(next)
+    if (next === OTHER_OPTION) {
+      setValue('model', '', { shouldValidate: false })
+    } else {
+      setValue('model', next, { shouldValidate: true })
+    }
+  }
+
+  const handleAndroidSelect = (next: string) => {
+    setAndroidChoice(next)
+    if (next === OTHER_OPTION) {
+      setValue('androidVersion', '', { shouldValidate: false })
+    } else {
+      setValue('androidVersion', next, { shouldValidate: true })
+    }
   }
 
   const onSubmit = async (data: DeviceInfo) => {
@@ -55,27 +132,144 @@ export function DeviceInfoStep({ initialValues, onSaveAndNext }: DeviceInfoStepP
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <TextField
-            label={t.wizard.device.brand}
-            placeholder={t.wizard.device.brandPlaceholder}
-            required
-            error={getError(errors.brand?.message)}
-            {...register('brand')}
-          />
-          <TextField
-            label={t.wizard.device.model}
-            placeholder={t.wizard.device.modelPlaceholder}
-            required
-            error={getError(errors.model?.message)}
-            {...register('model')}
-          />
-          <TextField
-            label={t.wizard.device.androidVersion}
-            placeholder={t.wizard.device.androidPlaceholder}
-            required
-            error={getError(errors.androidVersion?.message)}
-            {...register('androidVersion')}
-          />
+          {/* Brand Dropdown + Other Input */}
+          <div className="space-y-2.5">
+            <SelectField
+              id="device-brand-select"
+              label={t.wizard.device.brand}
+              required
+              value={brandChoice}
+              onChange={(e) => handleBrandSelect(e.target.value)}
+              error={brandChoice !== OTHER_OPTION ? getError(errors.brand?.message) : undefined}
+            >
+              <option value="">{t.wizard.device.brandSelectPlaceholder}</option>
+              {BRAND_NAMES.map((brand) => (
+                <option key={brand} value={brand}>
+                  {brand}
+                </option>
+              ))}
+              <option value={OTHER_OPTION}>{t.wizard.device.otherOption}</option>
+            </SelectField>
+
+            {brandChoice === OTHER_OPTION && (
+              <TextField
+                id="device-brand-custom"
+                label={t.wizard.device.customBrandLabel}
+                placeholder={t.wizard.device.brandPlaceholder}
+                required
+                value={brandValue}
+                onChange={(e) =>
+                  setValue('brand', e.target.value, { shouldValidate: true, shouldDirty: true })
+                }
+                error={getError(errors.brand?.message)}
+              />
+            )}
+          </div>
+
+          {/* Model Dropdown (filtered by Brand) + Other Input */}
+          <div className="space-y-2.5">
+            {brandChoice === OTHER_OPTION ? (
+              <TextField
+                id="device-model-custom-direct"
+                label={t.wizard.device.model}
+                placeholder={t.wizard.device.modelPlaceholder}
+                required
+                value={modelValue}
+                onChange={(e) =>
+                  setValue('model', e.target.value, { shouldValidate: true, shouldDirty: true })
+                }
+                error={getError(errors.model?.message)}
+              />
+            ) : (
+              <>
+                <SelectField
+                  id="device-model-select"
+                  label={t.wizard.device.model}
+                  required
+                  disabled={!brandChoice}
+                  value={modelChoice}
+                  onChange={(e) => handleModelSelect(e.target.value)}
+                  error={
+                    modelChoice !== OTHER_OPTION ? getError(errors.model?.message) : undefined
+                  }
+                >
+                  <option value="">
+                    {brandChoice
+                      ? t.wizard.device.modelSelectPlaceholder
+                      : t.wizard.device.modelSelectBrandFirst}
+                  </option>
+                  {availableModels.map((model) => (
+                    <option key={model} value={model}>
+                      {model}
+                    </option>
+                  ))}
+                  {brandChoice && (
+                    <option value={OTHER_OPTION}>{t.wizard.device.otherOption}</option>
+                  )}
+                </SelectField>
+
+                {modelChoice === OTHER_OPTION && (
+                  <TextField
+                    id="device-model-custom"
+                    label={t.wizard.device.customModelLabel}
+                    placeholder={t.wizard.device.modelPlaceholder}
+                    required
+                    value={modelValue}
+                    onChange={(e) =>
+                      setValue('model', e.target.value, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      })
+                    }
+                    error={getError(errors.model?.message)}
+                  />
+                )}
+              </>
+            )}
+          </div>
+
+          {/* Android / OS Version Dropdown + Other Input */}
+          <div className="space-y-2.5">
+            <SelectField
+              id="device-android-select"
+              label={t.wizard.device.androidVersion}
+              required
+              value={androidChoice}
+              onChange={(e) => handleAndroidSelect(e.target.value)}
+              error={
+                androidChoice !== OTHER_OPTION
+                  ? getError(errors.androidVersion?.message)
+                  : undefined
+              }
+            >
+              <option value="">{t.wizard.device.androidSelectPlaceholder}</option>
+              {ANDROID_VERSIONS.map((ver) => (
+                <option key={ver} value={ver}>
+                  {ver}
+                </option>
+              ))}
+              <option value={OTHER_OPTION}>{t.wizard.device.otherOption}</option>
+            </SelectField>
+
+            {androidChoice === OTHER_OPTION && (
+              <TextField
+                id="device-android-custom"
+                label={t.wizard.device.customAndroidLabel}
+                placeholder={t.wizard.device.androidPlaceholder}
+                required
+                value={androidValue}
+                onChange={(e) =>
+                  setValue('androidVersion', e.target.value, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  })
+                }
+                error={getError(errors.androidVersion?.message)}
+              />
+            )}
+          </div>
+
+          {/* Owner Name */}
           <TextField
             label={t.wizard.device.ownerName}
             placeholder={t.wizard.device.ownerPlaceholder}
