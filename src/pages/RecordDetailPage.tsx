@@ -25,6 +25,7 @@ import { EvidenceManager } from '../components/repair/EvidenceManager'
 import { PrintReportView } from '../components/repair/PrintReportView'
 import { DamageMapper } from '../components/repair/DamageMapper'
 import { RepairTimeline } from '../components/repair/RepairTimeline'
+import { ReplacementPartsPanel } from '../components/repair/ReplacementPartsPanel'
 import { ShareInviteModal } from '../components/repair/ShareInviteModal'
 import { VersionHistoryPanel } from '../components/repair/VersionHistoryPanel'
 import { Badge } from '../components/ui/Badge'
@@ -810,6 +811,33 @@ export function RecordDetailPage() {
             <DamageMapper markers={record.damage.bodyMapMarkers ?? []} readOnly />
           </div>
         )}
+
+        {/* Replacement Parts Log */}
+        <div className="mb-6">
+          <ReplacementPartsPanel
+            parts={record.replacementParts ?? []}
+            defaultInstaller={record.repair.technicianName || record.repair.shopName || 'Repair Shop'}
+            readOnly={record.lifecycleStage === 'closed'}
+            onSaveParts={async (nextParts, summary) => {
+              let next: RepairRecord = { ...record, replacementParts: nextParts }
+              if (summary) {
+                next = appendStatusEvent(
+                  next,
+                  record.lifecycleStage,
+                  summary,
+                  'shop',
+                  record.repair.technicianName || record.repair.shopName || 'Repair Shop',
+                )
+              }
+              const saved = await saveRecord(next)
+              setRecord(saved)
+              showToast(
+                lang === 'hi' ? 'पार्ट विवरण सहेजा गया' : 'Replacement parts updated',
+                'success',
+              )
+            }}
+          />
+        </div>
 
         {/* Separated Before & After Evidence Management */}
         <Card className="mb-6 space-y-5">

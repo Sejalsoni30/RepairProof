@@ -5,6 +5,7 @@ import { CheckStatusBadge } from '../components/records/StatusBadge'
 import { EvidenceManager } from '../components/repair/EvidenceManager'
 import { EstimateBuilder } from '../components/repair/EstimateBuilder'
 import { RepairTimeline } from '../components/repair/RepairTimeline'
+import { ReplacementPartsPanel } from '../components/repair/ReplacementPartsPanel'
 import { SignaturePad } from '../components/repair/SignaturePad'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
@@ -16,8 +17,9 @@ import { localizeOptions, PROPOSED_REPAIR_OPTIONS } from '../constants/formPrese
 import { HARDWARE_TESTS } from '../constants/hardwareTests'
 import { useToast } from '../hooks/useToast'
 import { useLanguage } from '../i18n/LanguageContext'
-import { fetchRepairByInviteToken, submitShopPortalUpdate } from '../lib/dataService'
-import type { DamageAttachment, LifecycleStage, RepairDetails, RepairRecord } from '../types/repair'
+import { fetchRepairByInviteToken, saveRecord, submitShopPortalUpdate } from '../lib/dataService'
+import { appendStatusEvent } from '../lib/lifecycle'
+import type { DamageAttachment, LifecycleStage, RepairDetails, RepairRecord, ReplacementPartEntry } from '../types/repair'
 
 const SHOP_ALLOWED_STAGES: readonly LifecycleStage[] = [
   'shop_confirmed',
@@ -157,6 +159,26 @@ export function ShopPortalPage() {
       setRecord(res.updatedRecord)
       showToast(lang === 'hi' ? 'टाइमलाइन अपडेट हुई' : 'Repair timeline updated', 'success')
     }
+  }
+
+  const handleSaveParts = async (nextParts: ReplacementPartEntry[], addedSummary?: string) => {
+    if (!record) return
+    let nextRec: RepairRecord = { ...record, replacementParts: nextParts }
+    if (addedSummary) {
+      nextRec = appendStatusEvent(
+        nextRec,
+        record.lifecycleStage,
+        addedSummary,
+        'shop',
+        form.technicianName.trim() || form.shopName.trim() || 'Repair Shop',
+      )
+    }
+    const saved = await saveRecord(nextRec)
+    setRecord(saved)
+    showToast(
+      lang === 'hi' ? 'पार्ट विवरण अपडेट हुआ' : 'Replacement parts log updated',
+      'success',
+    )
   }
 
   if (loading) {
@@ -387,6 +409,12 @@ export function ShopPortalPage() {
               </div>
             </Card>
           </form>
+
+          <ReplacementPartsPanel
+            parts={record.replacementParts ?? []}
+            defaultInstaller={form.technicianName || form.shopName || 'Repair Shop'}
+            onSaveParts={handleSaveParts}
+          />
 
           <Card className="space-y-4">
             <h2 className="text-base font-bold text-[var(--text-primary)]">

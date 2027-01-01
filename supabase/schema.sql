@@ -252,6 +252,26 @@ create table if not exists public.record_versions (
   unique (repair_record_id, version)
 );
 
+-- -----------------------------------------------------------------------------
+-- 9B. REPLACEMENT PARTS LOG
+-- -----------------------------------------------------------------------------
+create table if not exists public.replacement_parts (
+  id uuid primary key default gen_random_uuid(),
+  repair_record_id uuid not null references public.repair_records (id) on delete cascade,
+  part_name text not null,
+  origin text not null default 'compatible_aftermarket' check (
+    origin in ('oem_genuine', 'compatible_aftermarket', 'refurbished', 'customer_supplied')
+  ),
+  serial_or_batch text default '',
+  cost text default '',
+  warranty_months integer not null default 0,
+  installed_by text default '',
+  notes text default '',
+  installed_at timestamptz not null default now()
+);
+
+create index if not exists idx_parts_record on public.replacement_parts (repair_record_id, installed_at desc);
+
 -- Updated_at helper trigger
 create or replace function public.touch_updated_at()
 returns trigger
@@ -292,6 +312,7 @@ alter table public.evidence enable row level security;
 alter table public.status_history enable row level security;
 alter table public.acknowledgements enable row level security;
 alter table public.record_versions enable row level security;
+alter table public.replacement_parts enable row level security;
 
 -- Helper: true if caller owns the record or owns the assigned shop
 create or replace function public.can_access_repair(rec_id uuid)
@@ -383,6 +404,10 @@ create policy "Authorized read record versions" on public.record_versions
   for select using (public.can_access_repair(repair_record_id));
 create policy "Authorized insert record versions" on public.record_versions
   for insert with check (public.can_access_repair(repair_record_id));
+
+create policy "Authorized access to replacement parts" on public.replacement_parts
+  for all using (public.can_access_repair(repair_record_id))
+  with check (public.can_access_repair(repair_record_id));
 
 -- =============================================================================
 -- SECURE INVITE-TOKEN RPC FUNCTIONS (for zero-install Repair Shop Portal)

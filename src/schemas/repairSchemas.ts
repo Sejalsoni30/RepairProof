@@ -138,6 +138,18 @@ export const lifecycleStageSchema = z.enum([
   'closed',
 ])
 
+export const replacementPartSchema = z.object({
+  id: z.string(),
+  partName: z.string().max(140),
+  origin: z.enum(['oem_genuine', 'compatible_aftermarket', 'refurbished', 'customer_supplied']),
+  serialOrBatch: z.string().max(80),
+  cost: z.string().max(20),
+  warrantyMonths: z.number().int().min(0).max(120),
+  installedAt: z.string(),
+  installedBy: z.string().max(100),
+  notes: z.string().max(300),
+})
+
 export const statusHistoryEntrySchema = z.object({
   id: z.string(),
   stage: lifecycleStageSchema,
@@ -197,6 +209,7 @@ export const repairRecordSchema = z.object({
   afterSignatures: dualSignaturesSchema.optional(),
   statusHistory: z.array(statusHistoryEntrySchema).optional(),
   versions: z.array(z.any()).optional(),
+  replacementParts: z.array(replacementPartSchema).optional(),
 })
 
 export const serializedAttachmentSchema = z.object({

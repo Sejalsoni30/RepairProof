@@ -147,6 +147,24 @@ export interface RepairEstimateItem {
 
 export type EstimateApprovalStatus = 'pending' | 'approved' | 'changes_requested' | 'declined'
 
+export type PartOrigin =
+  | 'oem_genuine'
+  | 'compatible_aftermarket'
+  | 'refurbished'
+  | 'customer_supplied'
+
+export interface ReplacementPartEntry {
+  id: string
+  partName: string
+  origin: PartOrigin
+  serialOrBatch: string
+  cost: string
+  warrantyMonths: number
+  installedAt: string
+  installedBy: string
+  notes: string
+}
+
 export interface EstimateApproval {
   status: EstimateApprovalStatus
   respondedAt?: string
@@ -242,6 +260,7 @@ export interface RepairRecord {
   afterSignatures?: DualSignatures
   statusHistory: StatusHistoryEntry[]
   versions: RecordVersionSnapshot[]
+  replacementParts?: ReplacementPartEntry[]
   ownerId?: string
   shopId?: string
 }

@@ -225,6 +225,17 @@ export function PrintReportView({ record, photoPreviews, videoAttachments = [] }
                   .join(', ')}
               </li>
             )}
+            {(record.replacementParts?.length ?? 0) > 0 && (
+              <li className="pt-1">
+                <strong>Replacement Parts:</strong>{' '}
+                {record.replacementParts
+                  ?.map(
+                    (p) =>
+                      `${p.partName} [${p.origin}${p.serialOrBatch ? `, SN:${p.serialOrBatch}` : ''}${p.warrantyMonths > 0 ? `, ${p.warrantyMonths}mo warranty` : ''}]`,
+                  )
+                  .join('; ')}
+              </li>
+            )}
           </ul>
         </div>
       </section>
