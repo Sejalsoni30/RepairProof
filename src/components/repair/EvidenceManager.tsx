@@ -8,6 +8,7 @@ import { blobToDataUrl, compressImageFile } from '../../lib/imageUtils'
 import type { DamageAttachment, EvidenceCategory, EvidencePhase } from '../../types/repair'
 import { Badge } from '../ui/Badge'
 import { Button } from '../ui/Button'
+import { SelectField } from '../ui/Input'
 
 interface EvidenceManagerProps {
   recordId: string
@@ -138,21 +139,18 @@ export function EvidenceManager({
 
       {!readOnly && (
         <div className="grid gap-3 rounded-2xl border border-dashed border-slate-300 bg-[#F5F7FB]/80 p-4 sm:grid-cols-12 sm:items-end">
-          <div className="space-y-1 sm:col-span-4">
-            <label className="block text-xs font-semibold text-slate-600">
-              {lang === 'hi' ? 'श्रेणी' : 'Category'}
-            </label>
-            <select
+          <div className="sm:col-span-4">
+            <SelectField
+              label={lang === 'hi' ? 'श्रेणी' : 'Category'}
               value={category}
               onChange={(e) => setCategory(e.target.value as EvidenceCategory)}
-              className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-[#0F172A]"
             >
               {CATEGORIES.map((c) => (
                 <option key={c.value} value={c.value}>
                   {lang === 'hi' ? c.hi : c.en}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </div>
           <div className="space-y-1 sm:col-span-5">
             <label className="block text-xs font-semibold text-slate-600">

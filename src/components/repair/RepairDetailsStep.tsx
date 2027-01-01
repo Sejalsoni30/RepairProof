@@ -1,12 +1,19 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowLeft, ArrowRight, Wrench } from 'lucide-react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
+import {
+  APPROVED_WORK_OPTIONS,
+  localizeOptions,
+  PROPOSED_REPAIR_OPTIONS,
+  REPORTED_ISSUE_OPTIONS,
+} from '../../constants/formPresets'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { repairDetailsSchema } from '../../schemas/repairSchemas'
 import type { RepairDetails } from '../../types/repair'
 import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
 import { TextAreaField, TextField } from '../ui/Input'
+import { SelectWithOther } from '../ui/SelectWithOther'
 
 interface RepairDetailsStepProps {
   initialValues: RepairDetails
@@ -22,6 +29,8 @@ export function RepairDetailsStep({
   const { lang, t } = useLanguage()
   const {
     register,
+    control,
+    setValue,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<RepairDetails>({
@@ -37,11 +46,19 @@ export function RepairDetailsStep({
     },
   })
 
+  const reportedIssue = useWatch({ control, name: 'reportedIssue' })
+  const proposedRepair = useWatch({ control, name: 'proposedRepair' })
+  const customerApprovedWork = useWatch({ control, name: 'customerApprovedWork' })
+
   const getError = (key?: string): string | undefined => {
     if (!key) return undefined
     const map = t.validation as Record<string, string>
     return map[key] || key
   }
+
+  const otherLabel = t.wizard.device.otherOption
+  const selectPrompt = lang === 'hi' ? 'चुनें...' : 'Select an option...'
+  const specifyLabel = lang === 'hi' ? 'अपना विवरण लिखें' : 'Specify details'
 
   return (
     <form onSubmit={handleSubmit(onSaveAndNext)} noValidate>
@@ -88,23 +105,37 @@ export function RepairDetailsStep({
             />
           </div>
           <div className="sm:col-span-2">
-            <TextAreaField
+            <SelectWithOther
+              id="repair-reported-issue"
               label={t.wizard.shop.reportedIssue}
-              placeholder={t.wizard.shop.reportedIssuePlaceholder}
               required
-              rows={2}
+              options={localizeOptions(REPORTED_ISSUE_OPTIONS, lang)}
+              value={reportedIssue || ''}
+              onChange={(v) =>
+                setValue('reportedIssue', v, { shouldValidate: true, shouldDirty: true })
+              }
+              selectPlaceholder={selectPrompt}
+              otherLabel={otherLabel}
+              customLabel={specifyLabel}
+              customPlaceholder={t.wizard.shop.reportedIssuePlaceholder}
               error={getError(errors.reportedIssue?.message)}
-              {...register('reportedIssue')}
             />
           </div>
           <div className="sm:col-span-2">
-            <TextAreaField
+            <SelectWithOther
+              id="repair-proposed"
               label={t.wizard.shop.proposedRepair}
-              placeholder={t.wizard.shop.proposedRepairPlaceholder}
               required
-              rows={2}
+              options={localizeOptions(PROPOSED_REPAIR_OPTIONS, lang)}
+              value={proposedRepair || ''}
+              onChange={(v) =>
+                setValue('proposedRepair', v, { shouldValidate: true, shouldDirty: true })
+              }
+              selectPlaceholder={selectPrompt}
+              otherLabel={otherLabel}
+              customLabel={specifyLabel}
+              customPlaceholder={t.wizard.shop.proposedRepairPlaceholder}
               error={getError(errors.proposedRepair?.message)}
-              {...register('proposedRepair')}
             />
           </div>
           <TextField
@@ -114,11 +145,19 @@ export function RepairDetailsStep({
             error={getError(errors.estimatedCost?.message)}
             {...register('estimatedCost')}
           />
-          <TextField
+          <SelectWithOther
+            id="repair-approved"
             label={t.wizard.shop.customerApprovedWork}
-            placeholder={t.wizard.shop.customerApprovedPlaceholder}
+            options={localizeOptions(APPROVED_WORK_OPTIONS, lang)}
+            value={customerApprovedWork || ''}
+            onChange={(v) =>
+              setValue('customerApprovedWork', v, { shouldValidate: true, shouldDirty: true })
+            }
+            selectPlaceholder={selectPrompt}
+            otherLabel={otherLabel}
+            customLabel={specifyLabel}
+            customPlaceholder={t.wizard.shop.customerApprovedPlaceholder}
             error={getError(errors.customerApprovedWork?.message)}
-            {...register('customerApprovedWork')}
           />
           <div className="sm:col-span-2">
             <TextAreaField

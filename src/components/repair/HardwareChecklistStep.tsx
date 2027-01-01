@@ -11,6 +11,12 @@ import {
   Volume2,
 } from 'lucide-react'
 import { useState } from 'react'
+import {
+  BATTERY_LEVEL_OPTIONS,
+  BATTERY_TEMP_OPTIONS,
+  localizeOptions,
+  SKIP_REASON_OPTIONS,
+} from '../../constants/formPresets'
 import { HARDWARE_TESTS } from '../../constants/hardwareTests'
 import { useSpeechGuidance } from '../../hooks/useSpeechGuidance'
 import { useLanguage } from '../../i18n/LanguageContext'
@@ -21,8 +27,9 @@ import { CheckStatusBadge } from '../records/StatusBadge'
 import { Badge } from '../ui/Badge'
 import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
-import { TextAreaField, TextField } from '../ui/Input'
+import { TextAreaField } from '../ui/Input'
 import { Modal } from '../ui/Modal'
+import { SelectWithOther } from '../ui/SelectWithOther'
 
 interface HardwareChecklistStepProps {
   mode: 'before' | 'after'
@@ -368,11 +375,22 @@ export function HardwareChecklistStep({
         {/* Optional measured value (Battery level / temperature) */}
         {currentTest.hasValueField && currentText.valueLabel && (
           <div className="space-y-2.5 max-w-md">
-            <TextField
+            <SelectWithOther
+              key={currentTest.id}
+              id={`hw-val-${currentTest.id}`}
               label={currentText.valueLabel}
-              placeholder={currentText.valuePlaceholder}
+              options={localizeOptions(
+                currentTest.id === 'battery_level'
+                  ? BATTERY_LEVEL_OPTIONS
+                  : BATTERY_TEMP_OPTIONS,
+                lang,
+              )}
               value={entry.measuredValue}
-              onChange={(e) => updateEntry(currentTest.id, { measuredValue: e.target.value })}
+              onChange={(v) => updateEntry(currentTest.id, { measuredValue: v })}
+              selectPlaceholder={lang === 'hi' ? 'चुनें...' : 'Select...'}
+              otherLabel={t.wizard.device.otherOption}
+              customLabel={lang === 'hi' ? 'सटीक मान लिखें' : 'Enter exact value'}
+              customPlaceholder={currentText.valuePlaceholder}
             />
             {(currentTest.id === 'battery_level' || currentTest.id === 'charging') && (
               <div className="space-y-1.5">
@@ -455,11 +473,16 @@ export function HardwareChecklistStep({
           </>
         }
       >
-        <TextField
+        <SelectWithOther
+          id="hw-skip-reason"
           label={t.wizard.hardware.skipReasonLabel}
-          placeholder={t.wizard.hardware.skipReasonPlaceholder}
+          options={localizeOptions(SKIP_REASON_OPTIONS, lang)}
           value={skipReasonInput}
-          onChange={(e) => setSkipReasonInput(e.target.value)}
+          onChange={setSkipReasonInput}
+          selectPlaceholder={lang === 'hi' ? 'कारण चुनें...' : 'Select a reason...'}
+          otherLabel={t.wizard.device.otherOption}
+          customLabel={lang === 'hi' ? 'अपना कारण लिखें' : 'Specify reason'}
+          customPlaceholder={t.wizard.hardware.skipReasonPlaceholder}
         />
       </Modal>
     </div>

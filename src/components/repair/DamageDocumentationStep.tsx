@@ -1,11 +1,12 @@
 import { ArrowLeft, ArrowRight, Camera } from 'lucide-react'
 import { useState } from 'react'
+import { DAMAGE_LOCATION_OPTIONS, localizeOptions } from '../../constants/formPresets'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { cn } from '../../lib/cn'
 import type { DamageAttachment, DamageSeverity, ExistingDamage } from '../../types/repair'
 import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
-import { TextAreaField } from '../ui/Input'
+import { SelectField, TextAreaField } from '../ui/Input'
 import { EvidenceManager } from './EvidenceManager'
 
 interface DamageDocumentationStepProps {
@@ -30,8 +31,9 @@ export function DamageDocumentationStep({
   onBack,
   onSaveAndNext,
 }: DamageDocumentationStepProps) {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
   const [form, setForm] = useState<ExistingDamage>(initialValues)
+  const locationOptions = localizeOptions(DAMAGE_LOCATION_OPTIONS, lang)
 
   const damageFields: DamageToggleKey[] = [
     { key: 'screenCracks', label: t.wizard.damage.screenCracks },
@@ -118,19 +120,47 @@ export function DamageDocumentationStep({
               </div>
 
               {item.present && (
-                <div className="mt-3">
-                  <input
-                    type="text"
-                    placeholder={t.wizard.damage.itemNotesPlaceholder}
-                    value={item.notes}
-                    onChange={(e) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        [key]: { ...prev[key], notes: e.target.value },
-                      }))
-                    }
-                    className="min-h-10 w-full rounded-xl border border-amber-200/90 bg-white px-3.5 py-2 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#2563EB]"
-                  />
+                <div className="mt-3 grid gap-2.5 sm:grid-cols-12">
+                  <div className="sm:col-span-5">
+                    <SelectField
+                      aria-label="Damage location preset"
+                      value=""
+                      onChange={(e) => {
+                        const loc = e.target.value
+                        if (!loc) return
+                        setForm((prev) => ({
+                          ...prev,
+                          [key]: {
+                            ...prev[key],
+                            notes: prev[key].notes ? `${loc} — ${prev[key].notes}` : loc,
+                          },
+                        }))
+                      }}
+                    >
+                      <option value="">
+                        {lang === 'hi' ? 'स्थान चुनें (वैकल्पिक)...' : 'Quick location preset...'}
+                      </option>
+                      {locationOptions.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </SelectField>
+                  </div>
+                  <div className="sm:col-span-7">
+                    <input
+                      type="text"
+                      placeholder={t.wizard.damage.itemNotesPlaceholder}
+                      value={item.notes}
+                      onChange={(e) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          [key]: { ...prev[key], notes: e.target.value },
+                        }))
+                      }
+                      className="min-h-11 w-full rounded-xl border border-amber-200/90 bg-white px-3.5 py-2 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#2563EB]"
+                    />
+                  </div>
                 </div>
               )}
             </div>

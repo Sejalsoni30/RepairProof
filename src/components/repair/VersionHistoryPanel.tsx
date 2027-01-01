@@ -1,5 +1,6 @@
 import { GitBranch, History, Lock } from 'lucide-react'
 import { useState } from 'react'
+import { localizeOptions, REVISION_REASON_OPTIONS } from '../../constants/formPresets'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { formatDateTime } from '../../lib/format'
 import type { RepairRecord } from '../../types/repair'
@@ -8,6 +9,7 @@ import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
 import { TextField } from '../ui/Input'
 import { Modal } from '../ui/Modal'
+import { SelectWithOther } from '../ui/SelectWithOther'
 
 interface VersionHistoryPanelProps {
   record: RepairRecord
@@ -133,16 +135,21 @@ export function VersionHistoryPanel({ record, onCreateNewVersion }: VersionHisto
         }
       >
         <div className="space-y-4">
-          <TextField
+          <SelectWithOther
+            id="version-reason"
             label={lang === 'hi' ? 'संशोधन का कारण' : 'Reason for new version'}
-            placeholder={
+            options={localizeOptions(REVISION_REASON_OPTIONS, lang)}
+            value={reason}
+            onChange={setReason}
+            selectPlaceholder={lang === 'hi' ? 'कारण चुनें...' : 'Select a reason...'}
+            otherLabel={lang === 'hi' ? 'अन्य (खुद लिखें)' : 'Other (type manually)'}
+            customLabel={lang === 'hi' ? 'कारण लिखें' : 'Specify reason'}
+            customPlaceholder={
               lang === 'hi'
                 ? 'जैसे: अनुमानित खर्च या अतिरिक्त खरोंच अपडेट करना'
                 : 'e.g. Updated repair estimate after internal check'
             }
             required
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
           />
           <TextField
             label={lang === 'hi' ? 'आपका नाम' : 'Requested by'}

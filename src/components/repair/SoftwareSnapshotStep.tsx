@@ -1,11 +1,20 @@
 import { ArrowLeft, ArrowRight, Cpu, Info } from 'lucide-react'
 import { useState } from 'react'
+import {
+  ACCESSIBILITY_OPTIONS,
+  DEVICE_ADMIN_OPTIONS,
+  localizeOptions,
+  NOTIFICATION_ACCESS_OPTIONS,
+  SOFTWARE_OS_OPTIONS,
+  STORAGE_OPTIONS,
+} from '../../constants/formPresets'
 import { useLanguage } from '../../i18n/LanguageContext'
 import type { SoftwareSnapshot } from '../../types/repair'
 import { Badge } from '../ui/Badge'
 import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
-import { TextAreaField, TextField } from '../ui/Input'
+import { TextAreaField } from '../ui/Input'
+import { SelectWithOther } from '../ui/SelectWithOther'
 
 interface SoftwareSnapshotStepProps {
   initialValues: SoftwareSnapshot
@@ -20,7 +29,7 @@ export function SoftwareSnapshotStep({
   onBack,
   onSaveAndNext,
 }: SoftwareSnapshotStepProps) {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
   const [form, setForm] = useState<SoftwareSnapshot>({
     ...initialValues,
     androidVersion: initialValues.androidVersion || fallbackAndroidVersion,
@@ -29,6 +38,10 @@ export function SoftwareSnapshotStep({
   const update = <K extends keyof SoftwareSnapshot>(key: K, value: SoftwareSnapshot[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }))
   }
+
+  const otherLabel = t.wizard.device.otherOption
+  const selectPrompt = lang === 'hi' ? 'विकल्प चुनें...' : 'Select an option...'
+  const specifyLabel = lang === 'hi' ? 'अपना विवरण लिखें' : 'Specify custom value'
 
   return (
     <Card className="space-y-6">
@@ -57,36 +70,61 @@ export function SoftwareSnapshotStep({
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <TextField
+        <SelectWithOther
+          id="sw-os"
           label={t.wizard.software.androidVersion}
-          placeholder="e.g. Android 14"
+          options={localizeOptions(SOFTWARE_OS_OPTIONS, lang)}
           value={form.androidVersion}
-          onChange={(e) => update('androidVersion', e.target.value)}
+          onChange={(v) => update('androidVersion', v)}
+          selectPlaceholder={selectPrompt}
+          otherLabel={otherLabel}
+          customLabel={specifyLabel}
+          customPlaceholder="e.g. Android 14 (Custom UI)"
         />
-        <TextField
+        <SelectWithOther
+          id="sw-storage"
           label={t.wizard.software.storageAvailable}
-          placeholder={t.wizard.software.storagePlaceholder}
+          options={localizeOptions(STORAGE_OPTIONS, lang)}
           value={form.storageAvailable}
-          onChange={(e) => update('storageAvailable', e.target.value)}
+          onChange={(v) => update('storageAvailable', v)}
+          selectPlaceholder={selectPrompt}
+          otherLabel={otherLabel}
+          customLabel={specifyLabel}
+          customPlaceholder={t.wizard.software.storagePlaceholder}
         />
-        <TextField
+        <SelectWithOther
+          id="sw-accessibility"
           label={t.wizard.software.accessibilityServices}
-          placeholder={t.wizard.software.accessibilityPlaceholder}
+          options={localizeOptions(ACCESSIBILITY_OPTIONS, lang)}
           value={form.accessibilityServices}
-          onChange={(e) => update('accessibilityServices', e.target.value)}
+          onChange={(v) => update('accessibilityServices', v)}
+          selectPlaceholder={selectPrompt}
+          otherLabel={otherLabel}
+          customLabel={specifyLabel}
+          customPlaceholder={t.wizard.software.accessibilityPlaceholder}
         />
-        <TextField
+        <SelectWithOther
+          id="sw-admin"
           label={t.wizard.software.deviceAdministrators}
-          placeholder={t.wizard.software.deviceAdminPlaceholder}
+          options={localizeOptions(DEVICE_ADMIN_OPTIONS, lang)}
           value={form.deviceAdministrators}
-          onChange={(e) => update('deviceAdministrators', e.target.value)}
+          onChange={(v) => update('deviceAdministrators', v)}
+          selectPlaceholder={selectPrompt}
+          otherLabel={otherLabel}
+          customLabel={specifyLabel}
+          customPlaceholder={t.wizard.software.deviceAdminPlaceholder}
         />
         <div className="sm:col-span-2">
-          <TextField
+          <SelectWithOther
+            id="sw-notification"
             label={t.wizard.software.notificationAccess}
-            placeholder={t.wizard.software.notificationPlaceholder}
+            options={localizeOptions(NOTIFICATION_ACCESS_OPTIONS, lang)}
             value={form.notificationAccess}
-            onChange={(e) => update('notificationAccess', e.target.value)}
+            onChange={(v) => update('notificationAccess', v)}
+            selectPlaceholder={selectPrompt}
+            otherLabel={otherLabel}
+            customLabel={specifyLabel}
+            customPlaceholder={t.wizard.software.notificationPlaceholder}
           />
         </div>
         <div className="sm:col-span-2">

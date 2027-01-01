@@ -10,6 +10,8 @@ import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { EmptyState } from '../components/ui/EmptyState'
 import { TextAreaField, TextField } from '../components/ui/Input'
+import { SelectWithOther } from '../components/ui/SelectWithOther'
+import { localizeOptions, PROPOSED_REPAIR_OPTIONS } from '../constants/formPresets'
 import { HARDWARE_TESTS } from '../constants/hardwareTests'
 import { useToast } from '../hooks/useToast'
 import { useLanguage } from '../i18n/LanguageContext'
@@ -284,11 +286,16 @@ export function ShopPortalPage() {
                   }
                 />
                 <div className="sm:col-span-2">
-                  <TextAreaField
+                  <SelectWithOther
+                    id="shop-proposed-repair"
                     label={lang === 'hi' ? 'रिपेयर विवरण' : 'Repair description'}
-                    rows={2}
+                    options={localizeOptions(PROPOSED_REPAIR_OPTIONS, lang)}
                     value={form.proposedRepair}
-                    onChange={(e) => setForm((p) => ({ ...p, proposedRepair: e.target.value }))}
+                    onChange={(v) => setForm((p) => ({ ...p, proposedRepair: v }))}
+                    selectPlaceholder={lang === 'hi' ? 'चुनें...' : 'Select repair description...'}
+                    otherLabel={lang === 'hi' ? 'अन्य (खुद लिखें)' : 'Other (type manually)'}
+                    customLabel={lang === 'hi' ? 'विवरण लिखें' : 'Specify repair description'}
+                    customPlaceholder="Describe the repair work..."
                   />
                 </div>
                 <div className="sm:col-span-2">

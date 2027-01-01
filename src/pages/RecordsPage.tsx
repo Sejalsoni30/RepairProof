@@ -31,6 +31,7 @@ export function RecordsPage() {
   const importInputRef = useRef<HTMLInputElement | null>(null)
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<'all' | RecordStatus>('all')
+  const [sortBy, setSortBy] = useState<'updated_desc' | 'created_desc' | 'created_asc' | 'cost_desc' | 'code_asc'>('updated_desc')
   const [deleteTarget, setDeleteTarget] = useState<RepairRecord | null>(null)
   const [downloadingId, setDownloadingId] = useState<string | null>(null)
   const [exporting, setExporting] = useState(false)
@@ -38,7 +39,7 @@ export function RecordsPage() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return records.filter((rec) => {
+    const list = records.filter((rec) => {
       if (statusFilter !== 'all' && rec.status !== statusFilter) return false
       if (!q) return true
       return (
@@ -48,7 +49,16 @@ export function RecordsPage() {
         rec.repair.shopName.toLowerCase().includes(q)
       )
     })
-  }, [records, query, statusFilter])
+    return [...list].sort((a, b) => {
+      if (sortBy === 'created_desc') return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      if (sortBy === 'created_asc') return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+      if (sortBy === 'cost_desc') {
+        return (Number.parseFloat(b.repair.estimatedCost) || 0) - (Number.parseFloat(a.repair.estimatedCost) || 0)
+      }
+      if (sortBy === 'code_asc') return a.recordCode.localeCompare(b.recordCode)
+      return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+    })
+  }, [records, query, statusFilter, sortBy])
 
   const handleDownloadPdf = async (rec: RepairRecord) => {
     setDownloadingId(rec.id)
@@ -181,22 +191,37 @@ export function RecordsPage() {
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            {(['all', 'draft', 'before_signed', 'completed'] as const).map((key) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setStatusFilter(key)}
-                className={cn(
-                  'cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition',
-                  statusFilter === key
-                    ? 'bg-[#101B32] text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80',
-                )}
-              >
-                {key === 'all' ? t.common.all : t.status[key]}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label="Sort records"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+              className="min-h-9 cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-[#101B32]"
+            >
+              <option value="updated_desc">Sort: Recently updated</option>
+              <option value="created_desc">Sort: Newest created</option>
+              <option value="created_asc">Sort: Oldest first</option>
+              <option value="cost_desc">Sort: Highest estimate</option>
+              <option value="code_asc">Sort: Record ID</option>
+            </select>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(['all', 'draft', 'before_signed', 'completed'] as const).map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setStatusFilter(key)}
+                  className={cn(
+                    'cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition',
+                    statusFilter === key
+                      ? 'bg-[#101B32] text-white dark:bg-[#2563EB]'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80',
+                  )}
+                >
+                  {key === 'all' ? t.common.all : t.status[key]}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </Card>
