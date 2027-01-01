@@ -280,13 +280,13 @@ export function EvidenceManager({
           aria-modal="true"
         >
           <div
-            className="relative max-h-[90vh] w-full max-w-3xl overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-elevated)]"
+            className="relative flex max-h-[calc(100dvh-2rem)] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-elevated)]"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setLightbox(null)}
-              className="absolute top-3 right-3 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[var(--surface-secondary)] text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
+              className="absolute top-3 right-3 z-10 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[var(--surface-secondary)] text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
               aria-label="Close preview"
             >
               <X className="h-5 w-5" />
@@ -294,7 +294,7 @@ export function EvidenceManager({
             <img
               src={previews[lightbox.id]}
               alt={lightbox.description || lightbox.fileName}
-              className="max-h-[70vh] w-full rounded-xl bg-[var(--surface-secondary)] object-contain"
+              className="min-h-0 max-h-[calc(100dvh-9rem)] w-full rounded-xl bg-[var(--surface-secondary)] object-contain"
             />
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div>

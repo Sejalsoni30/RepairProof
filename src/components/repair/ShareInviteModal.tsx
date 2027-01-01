@@ -51,7 +51,10 @@ export function ShareInviteModal({
       showToast(lang === 'hi' ? 'आमंत्रण लिंक कॉपी हो गया' : 'Invite link copied', 'success')
       window.setTimeout(() => setCopied(false), 2000)
     } catch {
-      showToast(lang === 'hi' ? 'कृपया लिंक मैनुअली कॉपी करें' : 'Please copy the link manually', 'warning')
+      showToast(
+        lang === 'hi' ? 'कृपया लिंक मैनुअली कॉपी करें' : 'Please copy the link manually',
+        'warning',
+      )
     }
   }
 
@@ -86,13 +89,33 @@ export function ShareInviteModal({
       title={lang === 'hi' ? 'रिपेयर शॉप के साथ साझा करें' : 'Share with Repair Shop'}
       description={
         lang === 'hi'
-          ? 'दुकानदार को कोई ऐप इंस्टॉल करने की ज़रूरत नहीं। वे QR कोड स्कैन या लिंक खोलकर सीधे अपडेट कर सकते हैं।'
-          : 'No app installation needed. Your repair shop can open the invite link or scan the QR code to add inspection notes, estimate, photos, and status updates.'
+          ? 'दुकानदार बिना ऐप इंस्टॉल किए QR स्कैन या लिंक से अपडेट जोड़ सकते हैं।'
+          : 'No app needed. Share this QR code or invite link with your repair shop.'
       }
       maxWidth="max-w-lg"
+      footer={
+        <div className="flex w-full flex-wrap items-center justify-between gap-2">
+          <Button
+            size="sm"
+            variant="ghost"
+            loading={busy}
+            icon={<RefreshCw className="h-3.5 w-3.5" />}
+            onClick={() => void handleRegenerate()}
+          >
+            {lang === 'hi' ? 'नया लिंक बनाएं' : 'Regenerate Link'}
+          </Button>
+          {record.shareEnabled && (
+            <Link to={`/shop/${encodeURIComponent(record.shareToken)}`} onClick={onClose}>
+              <Button size="sm" variant="primary" icon={<ExternalLink className="h-3.5 w-3.5" />}>
+                {lang === 'hi' ? 'Shop Portal खोलें' : 'Open Shop Portal'}
+              </Button>
+            </Link>
+          )}
+        </div>
+      }
     >
-      <div className="space-y-4">
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] px-3.5 py-2.5">
+      <div className="space-y-3.5">
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] px-3.5 py-2">
           <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
             <ShieldCheck className="h-4 w-4 text-[var(--primary)]" />
             <span className="font-mono">{record.recordCode}</span>
@@ -122,23 +145,23 @@ export function ShareInviteModal({
           </button>
         </div>
 
-        {/* QR Code on pure white backing for reliable optical scanning in Dark Mode */}
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] p-5">
+        {/* QR Code */}
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] p-3.5 sm:p-4">
           {record.shareEnabled && qrDataUrl ? (
-            <div className="rounded-xl bg-white p-2 shadow-xs">
+            <div className="rounded-xl bg-white p-1.5 shadow-xs">
               <img
                 src={qrDataUrl}
                 alt="Shop portal QR code"
-                className="h-44 w-44"
+                className="h-36 w-36 sm:h-40 sm:w-40"
               />
             </div>
           ) : (
-            <div className="flex h-44 w-44 flex-col items-center justify-center gap-2 rounded-xl bg-[var(--surface)] text-xs text-[var(--text-muted)]">
-              <QrCode className="h-10 w-10" />
+            <div className="flex h-36 w-36 flex-col items-center justify-center gap-2 rounded-xl bg-[var(--surface)] text-xs text-[var(--text-muted)] sm:h-40 sm:w-40">
+              <QrCode className="h-9 w-9" />
               <span>{lang === 'hi' ? 'लिंक बंद है' : 'Invite link disabled'}</span>
             </div>
           )}
-          <p className="mt-3 text-center text-[11px] font-medium text-[var(--text-secondary)]">
+          <p className="mt-2 text-center text-[11px] font-medium text-[var(--text-secondary)]">
             {lang === 'hi'
               ? 'Repair Shop Portal खोलने के लिए स्कैन करें'
               : 'Scan to open the secure Repair Shop Portal'}
@@ -179,28 +202,9 @@ export function ShareInviteModal({
                 ? 'Supabase कनेक्ट है: दुकानदार किसी भी फोन से यह QR स्कैन करके लाइव अपडेट भेज सकते हैं।'
                 : 'Supabase is connected: any phone scanning this QR code can view this authorized record and submit live updates.'
               : lang === 'hi'
-                ? 'Local-First Mode: अभी यह लिंक इसी ब्राउज़र में डेमो/परीक्षण के लिए काम करेगा। दूसरे डिवाइस से स्कैन करने के लिए Supabase कनेक्ट करें।'
-                : 'Local-First Mode: this invite link works on this same browser right now so you can test the Shop Portal end-to-end. Connect Supabase (.env) for cross-device QR scanning.'}
+                ? 'Local-First Mode: अभी यह लिंक इसी ब्राउज़र में परीक्षण के लिए काम करेगा। दूसरे डिवाइस से स्कैन के लिए Supabase कनेक्ट करें।'
+                : 'Local-First Mode: works on this browser right now for testing the Shop Portal. Connect Supabase (.env) for cross-device QR scanning.'}
           </span>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-3">
-          <Button
-            size="sm"
-            variant="ghost"
-            loading={busy}
-            icon={<RefreshCw className="h-3.5 w-3.5" />}
-            onClick={() => void handleRegenerate()}
-          >
-            {lang === 'hi' ? 'नया लिंक बनाएं' : 'Regenerate Link'}
-          </Button>
-          {record.shareEnabled && (
-            <Link to={`/shop/${encodeURIComponent(record.shareToken)}`} onClick={onClose}>
-              <Button size="sm" variant="primary" icon={<ExternalLink className="h-3.5 w-3.5" />}>
-                {lang === 'hi' ? 'Shop Portal खोलें' : 'Open Shop Portal'}
-              </Button>
-            </Link>
-          )}
         </div>
       </div>
     </Modal>
