@@ -208,7 +208,7 @@ export function NotificationBell() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.97 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 z-50 mt-2 flex max-h-[75dvh] w-80 flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-elevated)] sm:w-96"
+            className="absolute right-0 z-50 mt-2 flex max-h-[75dvh] w-80 max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-elevated)] sm:w-96"
             role="menu"
           >
             <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">

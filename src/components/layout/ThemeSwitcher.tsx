@@ -78,7 +78,7 @@ export function ThemeSwitcher() {
         title={`${active.label}`}
       >
         <ActiveIcon className="h-3.5 w-3.5 text-[var(--primary-ink)]" />
-        <span className="hidden lg:inline">{active.label}</span>
+        <span className="hidden md:inline xl:hidden 2xl:inline">{active.label}</span>
         <ChevronDown
           className={cn(
             'h-3 w-3 text-[var(--text-secondary)] transition-transform duration-150',
@@ -96,7 +96,7 @@ export function ThemeSwitcher() {
             transition={{ duration: 0.15, ease: 'easeOut' }}
             role="menu"
             aria-label={lang === 'hi' ? 'थीम विकल्प' : 'Theme options'}
-            className="absolute right-0 z-50 mt-2 w-60 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-[var(--shadow-elevated)]"
+            className="absolute right-0 z-50 mt-2 w-60 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-[var(--shadow-elevated)]"
           >
             <p className="px-2.5 pt-1.5 pb-1 text-[10px] font-bold tracking-wider text-[var(--text-muted)] uppercase">
               {lang === 'hi' ? 'दिखावट (Theme)' : 'Appearance'}
