@@ -30,6 +30,7 @@ import { Card } from '../ui/Card'
 import { TextAreaField } from '../ui/Input'
 import { Modal } from '../ui/Modal'
 import { SelectWithOther } from '../ui/SelectWithOther'
+import { GuidedDiagnosticsPanel } from './GuidedDiagnosticsPanel'
 
 interface HardwareChecklistStepProps {
   mode: 'before' | 'after'
@@ -281,6 +282,16 @@ export function HardwareChecklistStep({
             </p>
           )}
         </div>
+
+        <GuidedDiagnosticsPanel
+          key={currentTest.id}
+          testId={currentTest.id}
+          onAppendNote={(snippet) =>
+            updateEntry(currentTest.id, {
+              notes: entry.notes ? `${entry.notes} | ${snippet}` : snippet,
+            })
+          }
+        />
 
         {mode === 'after' && referenceBefore && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] px-4 py-2.5 text-sm">
