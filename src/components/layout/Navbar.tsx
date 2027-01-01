@@ -54,16 +54,26 @@ export function Navbar() {
         {/* Right Controls */}
         <div className="flex items-center gap-2">
           <Link
-            to="/dashboard"
+            to={profile?.role === 'shop' ? '/shop-dashboard' : '/dashboard'}
             className={cn(
               'hidden items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition sm:inline-flex',
-              location.pathname === '/dashboard'
+              location.pathname === '/dashboard' || location.pathname === '/shop-dashboard'
                 ? 'border-[var(--primary)] bg-[var(--primary)] text-white hover:border-[var(--primary-hover)] hover:bg-[var(--primary-hover)]'
                 : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary-ink-hover)]',
             )}
           >
-            <LayoutDashboard className="h-3.5 w-3.5" />
-            <span>{t.nav.dashboard}</span>
+            {profile?.role === 'shop' ? (
+              <Store className="h-3.5 w-3.5" />
+            ) : (
+              <LayoutDashboard className="h-3.5 w-3.5" />
+            )}
+            <span>
+              {profile?.role === 'shop'
+                ? lang === 'hi'
+                  ? 'शॉप डैशबोर्ड'
+                  : 'Shop Desk'
+                : t.nav.dashboard}
+            </span>
           </Link>
 
           {/* Cloud / Auth Role pill */}
@@ -199,6 +209,21 @@ export function Navbar() {
               >
                 <LayoutDashboard className="h-4 w-4" />
                 <span>{t.nav.dashboard}</span>
+              </NavLink>
+              <NavLink
+                to="/shop-dashboard"
+                onClick={() => setOpen(false)}
+                className={({ isActive }) =>
+                  cn(
+                    'flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-semibold transition',
+                    isActive
+                      ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
+                      : 'border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:text-[var(--primary-ink-hover)]',
+                  )
+                }
+              >
+                <Store className="h-4 w-4" />
+                <span>{lang === 'hi' ? 'रिपेयर शॉप डैशबोर्ड' : 'Shop Dashboard'}</span>
               </NavLink>
               <NavLink
                 to="/auth"

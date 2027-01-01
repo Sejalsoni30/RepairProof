@@ -19,6 +19,7 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { PrivacyPage } from './pages/PrivacyPage'
 import { RecordDetailPage } from './pages/RecordDetailPage'
 import { RecordsPage } from './pages/RecordsPage'
+import { ShopDashboardPage } from './pages/ShopDashboardPage'
 import { ShopPortalPage } from './pages/ShopPortalPage'
 
 function ScrollToTop() {
@@ -42,6 +43,7 @@ export function App() {
                   <Routes>
                     <Route path="/" element={<LandingPage />} />
                     <Route path="/dashboard" element={<DashboardPage />} />
+                    <Route path="/shop-dashboard" element={<ShopDashboardPage />} />
                     <Route path="/auth" element={<AuthPage />} />
                     <Route path="/shop/:token" element={<ShopPortalPage />} />
                     <Route path="/repair/new" element={<NewRepairPage />} />

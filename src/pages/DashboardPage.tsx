@@ -157,6 +157,11 @@ export function DashboardPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
+          <Link to="/shop-dashboard">
+            <Button size="md" variant="secondary">
+              {lang === 'hi' ? 'शॉप डैशबोर्ड' : 'Shop Dashboard'}
+            </Button>
+          </Link>
           <Link to="/repair/new">
             <Button size="md" variant="primary" icon={<FilePlus2 className="h-4 w-4" />}>
               {t.dashboard.startBeforeBtn}

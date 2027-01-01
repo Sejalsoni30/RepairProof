@@ -200,9 +200,15 @@ export function AuthPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <Link to="/dashboard">
+              <Link to={profile.role === 'shop' ? '/shop-dashboard' : '/dashboard'}>
                 <Button size="sm" variant="primary">
-                  {lang === 'hi' ? 'डैशबोर्ड' : 'Dashboard'}
+                  {profile.role === 'shop'
+                    ? lang === 'hi'
+                      ? 'शॉप डैशबोर्ड'
+                      : 'Shop Dashboard'
+                    : lang === 'hi'
+                      ? 'डैशबोर्ड'
+                      : 'Dashboard'}
                 </Button>
               </Link>
               <Button
