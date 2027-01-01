@@ -1,23 +1,43 @@
 import { ShieldCheck } from 'lucide-react'
 import { useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Card } from '../components/ui/Card'
 import { useRecords } from '../hooks/useRecords'
 import { useLanguage } from '../i18n/LanguageContext'
+import { getDeviceById } from '../lib/db'
 
 export function NewRepairPage() {
   const { t } = useLanguage()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const { createDraft } = useRecords()
   const creatingRef = useRef(false)
 
   useEffect(() => {
     if (creatingRef.current) return
     creatingRef.current = true
-    void createDraft().then((draft) => {
+    const deviceId = searchParams.get('deviceId')
+
+    const startDraft = async () => {
+      if (deviceId) {
+        const saved = await getDeviceById(deviceId)
+        if (saved) {
+          const draft = await createDraft({
+            brand: saved.brand,
+            model: saved.model,
+            androidVersion: saved.androidVersion,
+            ownerName: saved.ownerName,
+          })
+          navigate(`/repair/${draft.id}/before`, { replace: true })
+          return
+        }
+      }
+      const draft = await createDraft()
       navigate(`/repair/${draft.id}/before`, { replace: true })
-    })
-  }, [createDraft, navigate])
+    }
+
+    void startDraft()
+  }, [createDraft, navigate, searchParams])
 
   return (
     <div className="mx-auto max-w-lg px-4 py-20">

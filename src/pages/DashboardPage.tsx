@@ -11,6 +11,7 @@ import {
   HardDrive,
   Info,
   Search,
+  Smartphone,
   Sparkles,
   Wrench,
 } from 'lucide-react'
@@ -157,6 +158,11 @@ export function DashboardPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
+          <Link to="/devices">
+            <Button size="md" variant="secondary" icon={<Smartphone className="h-4 w-4" />}>
+              {lang === 'hi' ? 'मेरे डिवाइस' : 'My Devices'}
+            </Button>
+          </Link>
           <Link to="/shop-dashboard">
             <Button size="md" variant="secondary">
               {lang === 'hi' ? 'शॉप डैशबोर्ड' : 'Shop Dashboard'}

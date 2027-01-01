@@ -11,6 +11,7 @@ import { AfterRepairPage } from './pages/AfterRepairPage'
 import { AuthPage } from './pages/AuthPage'
 import { BeforeRepairWizardPage } from './pages/BeforeRepairWizardPage'
 import { DashboardPage } from './pages/DashboardPage'
+import { DevicesPage } from './pages/DevicesPage'
 import { DualSignaturePage } from './pages/DualSignaturePage'
 import { HowItWorksPage } from './pages/HowItWorksPage'
 import { LandingPage } from './pages/LandingPage'
@@ -43,6 +44,7 @@ export function App() {
                   <Routes>
                     <Route path="/" element={<LandingPage />} />
                     <Route path="/dashboard" element={<DashboardPage />} />
+                    <Route path="/devices" element={<DevicesPage />} />
                     <Route path="/shop-dashboard" element={<ShopDashboardPage />} />
                     <Route path="/auth" element={<AuthPage />} />
                     <Route path="/shop/:token" element={<ShopPortalPage />} />

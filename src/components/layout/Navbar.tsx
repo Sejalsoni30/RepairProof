@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Cloud, CloudOff, Languages, LayoutDashboard, Menu, Store, User, X } from 'lucide-react'
+import { Cloud, CloudOff, Languages, LayoutDashboard, Menu, Smartphone, Store, User, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
@@ -224,6 +224,21 @@ export function Navbar() {
               >
                 <Store className="h-4 w-4" />
                 <span>{lang === 'hi' ? 'रिपेयर शॉप डैशबोर्ड' : 'Shop Dashboard'}</span>
+              </NavLink>
+              <NavLink
+                to="/devices"
+                onClick={() => setOpen(false)}
+                className={({ isActive }) =>
+                  cn(
+                    'flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-semibold transition',
+                    isActive
+                      ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
+                      : 'border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:text-[var(--primary-ink-hover)]',
+                  )
+                }
+              >
+                <Smartphone className="h-4 w-4" />
+                <span>{lang === 'hi' ? 'सहेजे गए डिवाइस' : 'My Devices'}</span>
               </NavLink>
               <NavLink
                 to="/auth"

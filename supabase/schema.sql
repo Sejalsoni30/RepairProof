@@ -66,6 +66,26 @@ create trigger on_auth_user_created
   for each row execute function public.handle_new_user();
 
 -- -----------------------------------------------------------------------------
+-- 1B. CUSTOMER DEVICE PROFILES (saved phones for repeat/transparent service)
+-- -----------------------------------------------------------------------------
+create table if not exists public.device_profiles (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references public.profiles (id) on delete cascade,
+  nickname text not null default '',
+  brand text not null,
+  model text not null,
+  android_version text not null default '',
+  owner_name text not null default '',
+  color text default '',
+  storage_capacity text default '',
+  notes text default '',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_device_profiles_owner on public.device_profiles (owner_id, updated_at desc);
+
+-- -----------------------------------------------------------------------------
 -- 2. SHOPS
 -- -----------------------------------------------------------------------------
 create table if not exists public.shops (
@@ -249,6 +269,10 @@ drop trigger if exists trg_shops_updated on public.shops;
 create trigger trg_shops_updated before update on public.shops
   for each row execute function public.touch_updated_at();
 
+drop trigger if exists trg_device_profiles_updated on public.device_profiles;
+create trigger trg_device_profiles_updated before update on public.device_profiles
+  for each row execute function public.touch_updated_at();
+
 drop trigger if exists trg_repair_records_updated on public.repair_records;
 create trigger trg_repair_records_updated before update on public.repair_records
   for each row execute function public.touch_updated_at();
@@ -257,6 +281,7 @@ create trigger trg_repair_records_updated before update on public.repair_records
 -- ROW LEVEL SECURITY (RLS)
 -- =============================================================================
 alter table public.profiles enable row level security;
+alter table public.device_profiles enable row level security;
 alter table public.shops enable row level security;
 alter table public.repair_records enable row level security;
 alter table public.inspections enable row level security;
@@ -288,6 +313,10 @@ create policy "Users can view own profile" on public.profiles
   for select using (id = auth.uid());
 create policy "Users can update own profile" on public.profiles
   for update using (id = auth.uid()) with check (id = auth.uid());
+
+-- Device profiles
+create policy "Users manage own device profiles" on public.device_profiles
+  for all using (owner_id = auth.uid()) with check (owner_id = auth.uid());
 
 -- Shops
 create policy "Shop owners manage own shops" on public.shops

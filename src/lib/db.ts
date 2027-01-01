@@ -1,5 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
-import type { DamageAttachment, RepairRecord } from '../types/repair'
+import type { DamageAttachment, RepairRecord, SavedDeviceProfile } from '../types/repair'
 import { normalizeAttachment, normalizeRecord } from './lifecycle'
 
 interface RepairProofDB extends DBSchema {
@@ -19,6 +19,13 @@ interface RepairProofDB extends DBSchema {
       'by-record': string
     }
   }
+  devices: {
+    key: string
+    value: SavedDeviceProfile
+    indexes: {
+      'by-updated': string
+    }
+  }
   meta: {
     key: string
     value: { key: string; value: string | boolean }
@@ -26,7 +33,7 @@ interface RepairProofDB extends DBSchema {
 }
 
 const DB_NAME = 'repairproof-db'
-const DB_VERSION = 1
+const DB_VERSION = 2
 
 let dbPromise: Promise<IDBPDatabase<RepairProofDB>> | null = null
 
@@ -43,6 +50,10 @@ export function getDB(): Promise<IDBPDatabase<RepairProofDB>> {
         if (!db.objectStoreNames.contains('attachments')) {
           const attachStore = db.createObjectStore('attachments', { keyPath: 'id' })
           attachStore.createIndex('by-record', 'recordId')
+        }
+        if (!db.objectStoreNames.contains('devices')) {
+          const deviceStore = db.createObjectStore('devices', { keyPath: 'id' })
+          deviceStore.createIndex('by-updated', 'updatedAt')
         }
         if (!db.objectStoreNames.contains('meta')) {
           db.createObjectStore('meta', { keyPath: 'key' })
@@ -127,6 +138,32 @@ export async function deleteAttachment(id: string): Promise<void> {
   await db.delete('attachments', id)
 }
 
+export async function getAllDevices(): Promise<SavedDeviceProfile[]> {
+  const db = await getDB()
+  const devices = await db.getAll('devices')
+  return devices.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
+}
+
+export async function getDeviceById(id: string): Promise<SavedDeviceProfile | undefined> {
+  const db = await getDB()
+  return db.get('devices', id)
+}
+
+export async function saveDevice(device: SavedDeviceProfile): Promise<SavedDeviceProfile> {
+  const db = await getDB()
+  const updated: SavedDeviceProfile = {
+    ...device,
+    updatedAt: new Date().toISOString(),
+  }
+  await db.put('devices', updated)
+  return updated
+}
+
+export async function deleteDevice(id: string): Promise<void> {
+  const db = await getDB()
+  await db.delete('devices', id)
+}
+
 export async function getMeta(key: string): Promise<string | boolean | undefined> {
   const db = await getDB()
   const row = await db.get('meta', key)
@@ -152,9 +189,10 @@ export async function getStorageEstimate(): Promise<{ usage: number; quota: numb
 
 export async function clearAllLocalData(): Promise<void> {
   const db = await getDB()
-  const tx = db.transaction(['records', 'attachments', 'meta'], 'readwrite')
+  const tx = db.transaction(['records', 'attachments', 'devices', 'meta'], 'readwrite')
   await tx.objectStore('records').clear()
   await tx.objectStore('attachments').clear()
+  await tx.objectStore('devices').clear()
   await tx.objectStore('meta').clear()
   await tx.done
 }

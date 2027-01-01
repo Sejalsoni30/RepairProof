@@ -10,7 +10,7 @@ import {
   setMeta,
 } from '../lib/db'
 import { generateRecordCode } from '../lib/format'
-import type { RepairRecord } from '../types/repair'
+import type { DeviceInfo, RepairRecord } from '../types/repair'
 
 async function loadLocalRecordsFromDb(): Promise<RepairRecord[]> {
   const initialized = await getMeta('demoInitialized')
@@ -69,14 +69,26 @@ export function useRecords() {
     }
   }, [])
 
-  const createDraft = useCallback(async (): Promise<RepairRecord> => {
-    const existing = await getAllRecords()
-    const code = generateRecordCode(existing.map((r) => r.recordCode))
-    const draft = createNewDraftRecord(code)
-    await saveRecordPreserveTimestamp(draft)
-    await refresh()
-    return draft
-  }, [refresh])
+  const createDraft = useCallback(
+    async (initialDevice?: Partial<DeviceInfo>): Promise<RepairRecord> => {
+      const existing = await getAllRecords()
+      const code = generateRecordCode(existing.map((r) => r.recordCode))
+      const baseDraft = createNewDraftRecord(code)
+      const draft: RepairRecord = initialDevice
+        ? {
+            ...baseDraft,
+            device: {
+              ...baseDraft.device,
+              ...initialDevice,
+            },
+          }
+        : baseDraft
+      await saveRecordPreserveTimestamp(draft)
+      await refresh()
+      return draft
+    },
+    [refresh],
+  )
 
   const updateRecord = useCallback(async (record: RepairRecord): Promise<RepairRecord> => {
     const saved = await saveRecord(record)

@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowRight, Shield, Smartphone } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import {
   ANDROID_VERSIONS,
@@ -12,8 +12,9 @@ import {
   OTHER_OPTION,
 } from '../../constants/deviceCatalog'
 import { useLanguage } from '../../i18n/LanguageContext'
+import { getAllDevices } from '../../lib/db'
 import { deviceInfoSchema } from '../../schemas/repairSchemas'
-import type { DeviceInfo } from '../../types/repair'
+import type { DeviceInfo, SavedDeviceProfile } from '../../types/repair'
 import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
 import { SelectField, TextField } from '../ui/Input'
@@ -42,7 +43,18 @@ function getInitialAndroidChoice(version: string): string {
 }
 
 export function DeviceInfoStep({ initialValues, onSaveAndNext }: DeviceInfoStepProps) {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
+  const [savedDevices, setSavedDevices] = useState<SavedDeviceProfile[]>([])
+
+  useEffect(() => {
+    let cancelled = false
+    void getAllDevices().then((list) => {
+      if (!cancelled) setSavedDevices(list)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const {
     register,
@@ -117,6 +129,18 @@ export function DeviceInfoStep({ initialValues, onSaveAndNext }: DeviceInfoStepP
     })
   }
 
+  const handleQuickFillDevice = (deviceId: string) => {
+    const picked = savedDevices.find((d) => d.id === deviceId)
+    if (!picked) return
+    setBrandChoice(getInitialBrandChoice(picked.brand))
+    setModelChoice(getInitialModelChoice(picked.brand, picked.model))
+    setAndroidChoice(getInitialAndroidChoice(picked.androidVersion))
+    setValue('brand', picked.brand, { shouldValidate: true })
+    setValue('model', picked.model, { shouldValidate: true })
+    setValue('androidVersion', picked.androidVersion, { shouldValidate: true })
+    setValue('ownerName', picked.ownerName, { shouldValidate: true })
+  }
+
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <Card className="space-y-6">
@@ -133,6 +157,30 @@ export function DeviceInfoStep({ initialValues, onSaveAndNext }: DeviceInfoStepP
             </p>
           </div>
         </div>
+
+        {savedDevices.length > 0 && (
+          <div className="rounded-xl border border-[var(--primary-soft-border)] bg-[var(--primary-soft)] p-3.5">
+            <SelectField
+              id="quick-fill-device"
+              label={
+                lang === 'hi'
+                  ? 'सहेजे गए डिवाइस से विवरण भरें (वैकल्पिक)'
+                  : 'Quick-fill from Saved Device Profile (optional)'
+              }
+              defaultValue=""
+              onChange={(e) => handleQuickFillDevice(e.target.value)}
+            >
+              <option value="">
+                {lang === 'hi' ? 'सहेजा गया फोन चुनें...' : 'Choose a saved smartphone...'}
+              </option>
+              {savedDevices.map((dev) => (
+                <option key={dev.id} value={dev.id}>
+                  {dev.nickname} ({dev.brand} {dev.model} — {dev.ownerName})
+                </option>
+              ))}
+            </SelectField>
+          </div>
+        )}
 
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-2.5">

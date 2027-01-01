@@ -44,6 +44,20 @@ export interface UserProfile {
   createdAt: string
 }
 
+export interface SavedDeviceProfile {
+  id: string
+  nickname: string
+  brand: string
+  model: string
+  androidVersion: string
+  ownerName: string
+  color?: string
+  storageCapacity?: string
+  notes?: string
+  createdAt: string
+  updatedAt: string
+}
+
 export type HardwareTestId =
   | 'screen_touch'
   | 'display_colors'
