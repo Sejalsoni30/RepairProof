@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { cn } from '../../lib/cn'
 import { BrandLogo } from './BrandLogo'
+import { NotificationBell } from './NotificationBell'
 import { ThemeSwitcher } from './ThemeSwitcher'
 
 export function Navbar() {
@@ -114,6 +115,9 @@ export function Navbar() {
                   : 'Local'}
             </span>
           </Link>
+
+          {/* Notifications */}
+          <NotificationBell />
 
           {/* Light / Dark / System Switcher */}
           <ThemeSwitcher />

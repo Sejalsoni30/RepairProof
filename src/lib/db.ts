@@ -85,6 +85,12 @@ export async function getRecordByShareTokenLocal(
   return all.find((r) => r.shareToken === token && isShareLinkActive(r))
 }
 
+function notifyRecordsChanged() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('repairproof-records-changed'))
+  }
+}
+
 export async function saveRecord(record: RepairRecord): Promise<RepairRecord> {
   const db = await getDB()
   const updated = normalizeRecord({
@@ -92,6 +98,7 @@ export async function saveRecord(record: RepairRecord): Promise<RepairRecord> {
     updatedAt: new Date().toISOString(),
   })
   await db.put('records', updated)
+  notifyRecordsChanged()
   return updated
 }
 
@@ -99,6 +106,7 @@ export async function saveRecordPreserveTimestamp(record: RepairRecord): Promise
   const db = await getDB()
   const normalized = normalizeRecord(record)
   await db.put('records', normalized)
+  notifyRecordsChanged()
   return normalized
 }
 
@@ -112,6 +120,7 @@ export async function deleteRecordAndAttachments(id: string): Promise<void> {
   }
   await tx.objectStore('records').delete(id)
   await tx.done
+  notifyRecordsChanged()
 }
 
 export async function getAttachmentsByRecord(recordId: string): Promise<DamageAttachment[]> {
@@ -195,4 +204,5 @@ export async function clearAllLocalData(): Promise<void> {
   await tx.objectStore('devices').clear()
   await tx.objectStore('meta').clear()
   await tx.done
+  notifyRecordsChanged()
 }
