@@ -28,51 +28,60 @@ export function RecordCard({ record, onDelete, onDownloadPdf, downloadingId }: R
       <div className="space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-xs font-bold text-[#101B32]">{record.recordCode}</span>
+            <span className="font-mono text-xs font-bold text-[var(--text-primary)]">
+              {record.recordCode}
+            </span>
             <RecordStatusBadge status={record.status} />
             <Badge tone="slate">v{record.version}</Badge>
             {record.isDemo && <Badge tone="cyan">{t.common.demoBadge}</Badge>}
           </div>
           {record.repair.estimatedCost && (
-            <span className="text-xs font-bold text-slate-700">
+            <span className="text-xs font-bold tabular-nums text-[var(--text-primary)]">
               {formatINR(record.repair.estimatedCost)}
             </span>
           )}
         </div>
 
         <div className="flex items-start gap-3">
-          <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F5F7FB] text-[#2563EB] ring-1 ring-slate-200/80">
+          <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--primary)]">
             <Smartphone className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <h3 className="truncate text-base font-bold text-[#101B32]">{deviceTitle}</h3>
-            <p className="mt-0.5 truncate text-xs text-slate-600">
+            <h3 className="truncate text-base font-bold text-[var(--text-primary)]">
+              {deviceTitle}
+            </h3>
+            <p className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
               {record.repair.shopName || record.device.ownerName || t.common.notRecorded}
             </p>
             {record.repair.reportedIssue && (
-              <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-500">
+              <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--text-muted)]">
                 {record.repair.reportedIssue}
               </p>
             )}
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium text-slate-500">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium text-[var(--text-muted)]">
           <span className="inline-flex items-center gap-1.5">
             <Calendar className="h-3.5 w-3.5" />
             <span>
               {t.common.updatedAt}: {formatDateTime(record.updatedAt, lang)}
             </span>
           </span>
-          <span className="font-semibold text-[#2563EB]">
+          <span className="font-semibold text-[var(--primary)]">
             {getStageLabel(record.lifecycleStage, lang)}
           </span>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+      <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-3">
         <Link to={`/repair/${record.id}`} className="flex-1 sm:flex-initial">
-          <Button size="sm" variant="secondary" iconRight={<ArrowRight className="h-3.5 w-3.5" />} className="w-full sm:w-auto">
+          <Button
+            size="sm"
+            variant="secondary"
+            iconRight={<ArrowRight className="h-3.5 w-3.5" />}
+            className="w-full sm:w-auto"
+          >
             {t.common.view}
           </Button>
         </Link>
@@ -109,7 +118,7 @@ export function RecordCard({ record, onDelete, onDownloadPdf, downloadingId }: R
           <button
             type="button"
             onClick={() => onDelete(record)}
-            className="ml-auto inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+            className="ml-auto inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[var(--text-muted)] transition hover:bg-[var(--danger-bg)] hover:text-[var(--danger)]"
             aria-label={t.common.delete}
             title={t.common.delete}
           >

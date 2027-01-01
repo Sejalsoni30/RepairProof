@@ -56,6 +56,24 @@ export function HardwareChecklistStep({
   const [skipReasonInput, setSkipReasonInput] = useState('')
   const [batteryHint, setBatteryHint] = useState<string | null>(null)
 
+  const currentTest = HARDWARE_TESTS[activeIdx]
+  const currentText = lang === 'hi' ? currentTest.hi : currentTest.en
+  const altText = lang === 'hi' ? currentTest.en : currentTest.hi
+  const entry = values[currentTest.id]
+  const progress = countChecklistProgress(values)
+
+  const updateEntry = (testId: HardwareTestId, patch: Partial<HardwareCheckEntry>) => {
+    const prev = values[testId]
+    onChange({
+      ...values,
+      [testId]: {
+        ...prev,
+        ...patch,
+        checkedAt: new Date().toISOString(),
+      },
+    })
+  }
+
   const tryReadBrowserBattery = async () => {
     const nav = navigator as Navigator & {
       getBattery?: () => Promise<{ level: number; charging: boolean }>
@@ -94,24 +112,6 @@ export function HardwareChecklistStep({
           : 'Could not read battery info. Please enter manually.',
       )
     }
-  }
-
-  const currentTest = HARDWARE_TESTS[activeIdx]
-  const currentText = lang === 'hi' ? currentTest.hi : currentTest.en
-  const altText = lang === 'hi' ? currentTest.en : currentTest.hi
-  const entry = values[currentTest.id]
-  const progress = countChecklistProgress(values)
-
-  const updateEntry = (testId: HardwareTestId, patch: Partial<HardwareCheckEntry>) => {
-    const prev = values[testId]
-    onChange({
-      ...values,
-      [testId]: {
-        ...prev,
-        ...patch,
-        checkedAt: new Date().toISOString(),
-      },
-    })
   }
 
   const handleStatusSelect = (status: Exclude<CheckStatus, null | 'skipped'>) => {
@@ -161,11 +161,11 @@ export function HardwareChecklistStep({
   return (
     <div className="space-y-5">
       {/* Honest Browser Capability Notice */}
-      <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3.5 text-amber-950">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+      <div className="flex items-start gap-3 rounded-2xl border border-[var(--warning-border)] bg-[var(--warning-bg)] px-4 py-3.5 text-[var(--warning)]">
+        <Info className="mt-0.5 h-4 w-4 shrink-0" />
         <div className="text-xs leading-relaxed sm:text-sm">
           <p className="font-bold">{t.wizard.hardware.browserNoticeTitle}</p>
-          <p className="mt-0.5 text-amber-900/90">{t.wizard.hardware.browserNoticeBody}</p>
+          <p className="mt-0.5 text-[var(--text-secondary)]">{t.wizard.hardware.browserNoticeBody}</p>
         </div>
       </div>
 
@@ -173,24 +173,23 @@ export function HardwareChecklistStep({
       <Card className="p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-bold text-[#101B32] sm:text-lg">
+            <h2 className="text-base font-bold text-[var(--text-primary)] sm:text-lg">
               {mode === 'before' ? t.wizard.hardware.title : t.after.title}
             </h2>
-            <p className="text-xs text-slate-500">{t.wizard.hardware.markAllHint}</p>
+            <p className="text-xs text-[var(--text-muted)]">{t.wizard.hardware.markAllHint}</p>
           </div>
           <Badge tone="blue">
             {t.wizard.hardware.progressLabel}: {progress.completed} / {progress.total}
           </Badge>
         </div>
 
-        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--surface-secondary)]">
           <div
-            className="h-full rounded-full bg-[#2563EB] transition-all duration-300"
+            className="h-full rounded-full bg-[var(--primary)] transition-all duration-300"
             style={{ width: `${(progress.completed / progress.total) * 100}%` }}
           />
         </div>
 
-        {/* Interactive test pills */}
         <div
           className="mt-4 flex gap-1.5 overflow-x-auto pb-1"
           role="tablist"
@@ -209,14 +208,14 @@ export function HardwareChecklistStep({
                 className={cn(
                   'inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition',
                   active
-                    ? 'border-[#2563EB] bg-[#2563EB] text-white shadow-xs'
+                    ? 'border-[var(--primary)] bg-[var(--primary)] text-white shadow-xs'
                     : itemStatus === 'working'
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100/70'
+                      ? 'border-[var(--success-border)] bg-[var(--success-bg)] text-[var(--success)]'
                       : itemStatus === 'problem'
-                        ? 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100/70'
+                        ? 'border-[var(--warning-border)] bg-[var(--warning-bg)] text-[var(--warning)]'
                         : itemStatus === 'unable' || itemStatus === 'skipped'
-                          ? 'border-slate-300 bg-slate-100 text-slate-700'
-                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50',
+                          ? 'border-[var(--border-strong)] bg-[var(--surface-secondary)] text-[var(--text-primary)]'
+                          : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)]',
                 )}
               >
                 <span>{idx + 1}.</span>
@@ -229,7 +228,7 @@ export function HardwareChecklistStep({
 
       {/* Active Guided Check Card */}
       <Card className="space-y-6">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border)] pb-4">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="navy">
@@ -237,13 +236,12 @@ export function HardwareChecklistStep({
               </Badge>
               <Badge tone="cyan">{t.common.userReportedBadge}</Badge>
             </div>
-            <h3 className="text-xl font-extrabold text-[#101B32] sm:text-2xl">
+            <h3 className="text-xl font-extrabold text-[var(--text-primary)] sm:text-2xl">
               {currentText.label}
             </h3>
-            <p className="text-xs font-medium text-slate-500">{altText.label}</p>
+            <p className="text-xs font-medium text-[var(--text-muted)]">{altText.label}</p>
           </div>
 
-          {/* Voice Guidance Button */}
           <div className="flex flex-col items-end gap-1.5">
             {speaking ? (
               <Button
@@ -258,43 +256,42 @@ export function HardwareChecklistStep({
               <Button
                 size="sm"
                 variant="secondary"
-                icon={<Volume2 className="h-4 w-4 text-[#2563EB]" />}
+                icon={<Volume2 className="h-4 w-4 text-[var(--primary)]" />}
                 onClick={() => speak(currentText.voiceInstruction)}
                 disabled={!supported}
               >
                 {t.common.replayVoice}
               </Button>
             )}
-            <span className="text-[11px] text-slate-500">{t.common.voiceHint}</span>
+            <span className="text-[11px] text-[var(--text-muted)]">{t.common.voiceHint}</span>
           </div>
         </div>
 
         {/* Bilingual Clear Instructions */}
-        <div className="space-y-2 rounded-2xl border border-blue-100 bg-[#F5F7FB] p-4 sm:p-5">
-          <p className="text-base leading-relaxed font-semibold text-[#101B32]">
+        <div className="space-y-2 rounded-2xl border border-[var(--primary-soft-border)] bg-[var(--surface-secondary)] p-4 sm:p-5">
+          <p className="text-base leading-relaxed font-semibold text-[var(--text-primary)]">
             {currentText.shortInstruction}
           </p>
-          <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
+          <p className="text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
             {altText.shortInstruction}
           </p>
           {voiceWarning && (
-            <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800">
+            <p className="mt-2 rounded-lg border border-[var(--warning-border)] bg-[var(--warning-bg)] px-3 py-1.5 text-xs font-medium text-[var(--warning)]">
               {t.common.voiceUnavailable}
             </p>
           )}
         </div>
 
-        {/* Reference Before Status when in After mode */}
         {mode === 'after' && referenceBefore && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm">
-            <span className="font-semibold text-slate-700">{t.after.beforeRefLabel}</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] px-4 py-2.5 text-sm">
+            <span className="font-semibold text-[var(--text-secondary)]">{t.after.beforeRefLabel}</span>
             <div className="flex flex-wrap items-center gap-2">
               <CheckStatusBadge status={referenceBefore[currentTest.id].status} />
               {referenceBefore[currentTest.id].measuredValue && (
                 <Badge tone="slate">{referenceBefore[currentTest.id].measuredValue}</Badge>
               )}
               {referenceBefore[currentTest.id].notes && (
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-[var(--text-muted)]">
                   ({referenceBefore[currentTest.id].notes})
                 </span>
               )}
@@ -310,14 +307,14 @@ export function HardwareChecklistStep({
             className={cn(
               'flex min-h-16 cursor-pointer items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left transition',
               entry.status === 'working'
-                ? 'border-emerald-600 bg-emerald-50 text-emerald-950 shadow-xs'
-                : 'border-slate-200 bg-white text-[#101B32] hover:border-emerald-300 hover:bg-emerald-50/40',
+                ? 'border-[var(--success)] bg-[var(--success-bg)] text-[var(--text-primary)] shadow-xs'
+                : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:border-[var(--success-border)] hover:bg-[var(--surface-secondary)]',
             )}
           >
             <CheckCircle2
               className={cn(
                 'h-6 w-6 shrink-0',
-                entry.status === 'working' ? 'text-emerald-600' : 'text-slate-400',
+                entry.status === 'working' ? 'text-[var(--success)]' : 'text-[var(--text-muted)]',
               )}
             />
             <span className="text-sm font-bold">{t.checkStatus.working}</span>
@@ -329,14 +326,14 @@ export function HardwareChecklistStep({
             className={cn(
               'flex min-h-16 cursor-pointer items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left transition',
               entry.status === 'problem'
-                ? 'border-amber-600 bg-amber-50 text-amber-950 shadow-xs'
-                : 'border-slate-200 bg-white text-[#101B32] hover:border-amber-300 hover:bg-amber-50/40',
+                ? 'border-[var(--warning)] bg-[var(--warning-bg)] text-[var(--text-primary)] shadow-xs'
+                : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:border-[var(--warning-border)] hover:bg-[var(--surface-secondary)]',
             )}
           >
             <AlertCircle
               className={cn(
                 'h-6 w-6 shrink-0',
-                entry.status === 'problem' ? 'text-amber-600' : 'text-slate-400',
+                entry.status === 'problem' ? 'text-[var(--warning)]' : 'text-[var(--text-muted)]',
               )}
             />
             <span className="text-sm font-bold">{t.checkStatus.problem}</span>
@@ -348,33 +345,31 @@ export function HardwareChecklistStep({
             className={cn(
               'flex min-h-16 cursor-pointer items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left transition',
               entry.status === 'unable'
-                ? 'border-slate-600 bg-slate-100 text-[#101B32] shadow-xs'
-                : 'border-slate-200 bg-white text-[#101B32] hover:border-slate-400 hover:bg-slate-50',
+                ? 'border-[var(--border-strong)] bg-[var(--surface-muted)] text-[var(--text-primary)] shadow-xs'
+                : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-secondary)]',
             )}
           >
             <HelpCircle
               className={cn(
                 'h-6 w-6 shrink-0',
-                entry.status === 'unable' ? 'text-slate-700' : 'text-slate-400',
+                entry.status === 'unable' ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]',
               )}
             />
             <span className="text-sm font-bold">{t.checkStatus.unable}</span>
           </button>
         </div>
 
-        {/* If skipped, show reason badge */}
         {entry.status === 'skipped' && (
-          <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-700">
-            <MinusCircle className="h-4 w-4 text-slate-500" />
+          <div className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] px-3.5 py-2 text-xs text-[var(--text-secondary)]">
+            <MinusCircle className="h-4 w-4 text-[var(--text-muted)]" />
             <span>
               <strong>{t.checkStatus.skipped}:</strong> {entry.skipReason}
             </span>
           </div>
         )}
 
-        {/* Optional measured value (Battery level / temperature) */}
         {currentTest.hasValueField && currentText.valueLabel && (
-          <div className="space-y-2.5 max-w-md">
+          <div className="max-w-md space-y-2.5">
             <SelectWithOther
               key={currentTest.id}
               id={`hw-val-${currentTest.id}`}
@@ -406,14 +401,15 @@ export function HardwareChecklistStep({
                     : 'Read browser battery hint (if accessible)'}
                 </Button>
                 {batteryHint && (
-                  <p className="text-[11px] leading-relaxed text-slate-600">{batteryHint}</p>
+                  <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                    {batteryHint}
+                  </p>
                 )}
               </div>
             )}
           </div>
         )}
 
-        {/* Notes */}
         <TextAreaField
           label={t.wizard.hardware.notesLabel}
           placeholder={t.wizard.hardware.notesPlaceholder}
@@ -422,8 +418,7 @@ export function HardwareChecklistStep({
           onChange={(e) => updateEntry(currentTest.id, { notes: e.target.value })}
         />
 
-        {/* Navigation Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-5">
           <div className="flex items-center gap-2">
             <Button
               variant="secondary"
@@ -456,7 +451,6 @@ export function HardwareChecklistStep({
         </div>
       </Card>
 
-      {/* Skip Reason Modal */}
       <Modal
         open={skipModalOpen}
         title={t.wizard.hardware.skipDialogTitle}

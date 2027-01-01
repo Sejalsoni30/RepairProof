@@ -63,13 +63,17 @@ export function RepairDetailsStep({
   return (
     <form onSubmit={handleSubmit(onSaveAndNext)} noValidate>
       <Card className="space-y-6">
-        <div className="flex items-start gap-3 border-b border-slate-100 pb-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB]">
+        <div className="flex items-start gap-3 border-b border-[var(--border)] pb-4">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
             <Wrench className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-[#101B32] sm:text-xl">{t.wizard.shop.title}</h2>
-            <p className="mt-0.5 text-sm text-slate-600">{t.wizard.shop.subtitle}</p>
+            <h2 className="text-lg font-bold text-[var(--text-primary)] sm:text-xl">
+              {t.wizard.shop.title}
+            </h2>
+            <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
+              {t.wizard.shop.subtitle}
+            </p>
           </div>
         </div>
 
@@ -169,7 +173,7 @@ export function RepairDetailsStep({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-5">
           <Button variant="secondary" icon={<ArrowLeft className="h-4 w-4" />} onClick={onBack}>
             {t.common.back}
           </Button>

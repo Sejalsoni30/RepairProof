@@ -7,7 +7,7 @@ export function Footer() {
   const { t } = useLanguage()
 
   return (
-    <footer className="no-print mt-auto border-t border-slate-200 bg-[#101B32] text-slate-300">
+    <footer className="no-print mt-auto border-t border-[var(--border)] bg-[var(--surface-footer)] text-slate-300">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-12">
           <div className="space-y-4 md:col-span-5">
@@ -82,7 +82,7 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col items-start justify-between gap-2 border-t border-white/10 pt-6 text-xs text-slate-400 sm:flex-row sm:items-center">
           <p>{t.footer.copyright}</p>
-          <p>React • TypeScript • IndexedDB • jsPDF</p>
+          <p>React • TypeScript • Supabase • IndexedDB • jsPDF</p>
         </div>
       </div>
     </footer>

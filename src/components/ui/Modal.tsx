@@ -45,7 +45,7 @@ export function Modal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-[#101B32]/45 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-[#070D19]/60 backdrop-blur-[2px]"
           />
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: 8 }}
@@ -53,31 +53,33 @@ export function Modal({
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.18 }}
             className={cn(
-              'relative z-10 w-full rounded-2xl border border-slate-200 bg-white shadow-elevated',
+              'relative z-10 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-elevated)]',
               maxWidth,
             )}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-4">
+            <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] px-6 py-4">
               <div>
-                <h3 id="modal-title" className="text-lg font-bold text-[#101B32]">
+                <h3 id="modal-title" className="text-lg font-bold text-[var(--text-primary)]">
                   {title}
                 </h3>
                 {description && (
-                  <p className="mt-1 text-sm leading-relaxed text-slate-600">{description}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    {description}
+                  </p>
                 )}
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                className="cursor-pointer rounded-lg p-1.5 text-[var(--text-muted)] transition hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)]"
                 aria-label="Close modal"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="px-6 py-5">{children}</div>
+            <div className="px-6 py-5 text-[var(--text-primary)]">{children}</div>
             {footer && (
-              <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-100 bg-slate-50/70 px-6 py-3.5 rounded-b-2xl">
+              <div className="flex flex-wrap items-center justify-end gap-2.5 rounded-b-2xl border-t border-[var(--border)] bg-[var(--surface-secondary)] px-6 py-3.5">
                 {footer}
               </div>
             )}

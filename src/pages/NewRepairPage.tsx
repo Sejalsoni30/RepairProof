@@ -22,10 +22,10 @@ export function NewRepairPage() {
   return (
     <div className="mx-auto max-w-lg px-4 py-20">
       <Card className="flex flex-col items-center gap-3 py-12 text-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-[#2563EB]">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)]">
           <ShieldCheck className="h-6 w-6 animate-pulse" />
         </div>
-        <p className="text-sm font-semibold text-[#101B32]">{t.common.loading}</p>
+        <p className="text-sm font-semibold text-[var(--text-primary)]">{t.common.loading}</p>
       </Card>
     </div>
   )

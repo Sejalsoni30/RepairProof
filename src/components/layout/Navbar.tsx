@@ -24,7 +24,7 @@ export function Navbar() {
   ]
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+    <header className="no-print sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface-nav)] backdrop-blur-md transition-colors duration-200">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link to="/" className="shrink-0" aria-label="RepairProof Home">
           <BrandLogo />
@@ -41,8 +41,8 @@ export function Navbar() {
                 cn(
                   'rounded-lg px-3 py-2 text-[13.5px] font-semibold transition-colors whitespace-nowrap',
                   isActive
-                    ? 'bg-blue-50 text-[#2563EB]'
-                    : 'text-slate-600 hover:bg-slate-100/80 hover:text-[#101B32]',
+                    ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)]',
                 )
               }
             >
@@ -58,8 +58,8 @@ export function Navbar() {
             className={cn(
               'hidden items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition sm:inline-flex',
               location.pathname === '/dashboard'
-                ? 'border-[#101B32] bg-[#101B32] text-white dark:border-[#38BDF8] dark:bg-[#2563EB]'
-                : 'border-slate-200 bg-white text-[#101B32] hover:bg-slate-50',
+                ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
+                : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--surface-secondary)]',
             )}
           >
             <LayoutDashboard className="h-3.5 w-3.5" />
@@ -77,34 +77,34 @@ export function Navbar() {
                 : 'Local-First Mode — Click to configure Supabase'
             }
             className={cn(
-              'hidden h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-bold transition md:inline-flex',
+              'hidden h-8.5 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-bold transition md:inline-flex',
               isConfigured && user
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                : 'border-slate-200 bg-slate-100/80 text-slate-600 hover:bg-slate-200/80',
+                ? 'border-[var(--success-border)] bg-[var(--success-bg)] text-[var(--success)]'
+                : 'border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
             )}
           >
             {isConfigured ? <Cloud className="h-3.5 w-3.5" /> : <CloudOff className="h-3.5 w-3.5" />}
             <span>{isConfigured ? (user ? 'Synced' : 'Sign In') : 'Local'}</span>
           </Link>
 
-          {/* Creative Appearance Theme Switcher */}
+          {/* Light / Dark / System Switcher */}
           <ThemeSwitcher />
 
           {/* Language Toggle */}
           <div
-            className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100/80 p-0.5"
+            className="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] p-0.5"
             role="group"
             aria-label="Language selector"
           >
-            <Languages className="ml-1.5 hidden h-3.5 w-3.5 text-slate-500 sm:block" />
+            <Languages className="ml-1.5 hidden h-3.5 w-3.5 text-[var(--text-muted)] sm:block" />
             <button
               type="button"
               onClick={() => setLang('en')}
               className={cn(
                 'cursor-pointer rounded-md px-2.5 py-1 text-xs font-bold transition',
                 lang === 'en'
-                  ? 'bg-white text-[#101B32] shadow-xs'
-                  : 'text-slate-500 hover:text-[#101B32]',
+                  ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-xs'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
               )}
               aria-pressed={lang === 'en'}
             >
@@ -116,8 +116,8 @@ export function Navbar() {
               className={cn(
                 'cursor-pointer rounded-md px-2.5 py-1 text-xs font-bold transition',
                 lang === 'hi'
-                  ? 'bg-white text-[#101B32] shadow-xs'
-                  : 'text-slate-500 hover:text-[#101B32]',
+                  ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-xs'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
               )}
               aria-pressed={lang === 'hi'}
             >
@@ -128,7 +128,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
-            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-[#101B32] transition hover:bg-slate-50 xl:hidden"
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] transition hover:bg-[var(--surface-secondary)] xl:hidden"
             aria-label={open ? t.nav.menuClose : t.nav.menuOpen}
             aria-expanded={open}
           >
@@ -145,7 +145,7 @@ export function Navbar() {
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="overflow-hidden border-t border-slate-200/80 bg-white xl:hidden"
+            className="overflow-hidden border-t border-[var(--border)] bg-[var(--surface)] xl:hidden"
             aria-label="Mobile navigation"
           >
             <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-3 sm:px-6">
@@ -159,8 +159,8 @@ export function Navbar() {
                     cn(
                       'flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold transition',
                       isActive
-                        ? 'bg-blue-50 text-[#2563EB]'
-                        : 'text-slate-700 hover:bg-slate-100',
+                        ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
+                        : 'text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)]',
                     )
                   }
                 >
@@ -174,13 +174,21 @@ export function Navbar() {
                   cn(
                     'mt-1 flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-semibold transition',
                     isActive
-                      ? 'border-[#101B32] bg-[#101B32] text-white'
-                      : 'border-slate-200 bg-slate-50 text-[#101B32] hover:bg-slate-100',
+                      ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
+                      : 'border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--text-primary)]',
                   )
                 }
               >
                 <LayoutDashboard className="h-4 w-4" />
                 <span>{t.nav.dashboard}</span>
+              </NavLink>
+              <NavLink
+                to="/auth"
+                onClick={() => setOpen(false)}
+                className="flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)]"
+              >
+                {isConfigured ? <Cloud className="h-4 w-4" /> : <CloudOff className="h-4 w-4" />}
+                <span>{isConfigured ? (user ? user.email : 'Sign In') : 'Local Mode / Supabase Setup'}</span>
               </NavLink>
             </div>
           </motion.nav>

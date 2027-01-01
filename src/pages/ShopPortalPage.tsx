@@ -106,8 +106,7 @@ export function ShopPortalPage() {
 
       const res = await submitShopPortalUpdate(token, {
         repair: form,
-        nextStage:
-          nextStage !== record.lifecycleStage ? nextStage : undefined,
+        nextStage: nextStage !== record.lifecycleStage ? nextStage : undefined,
         stageNote:
           nextStage === 'shop_confirmed' && nextStage !== record.lifecycleStage
             ? `Shop confirmed inspection & estimate${form.estimatedCost ? ` (INR ${form.estimatedCost})` : ''}`
@@ -132,7 +131,9 @@ export function ShopPortalPage() {
         )
       } else {
         showToast(
-          lang === 'hi' ? 'अपडेट सहेजा नहीं जा सका।' : 'Could not save update. Link may be disabled.',
+          lang === 'hi'
+            ? 'अपडेट सहेजा नहीं जा सका।'
+            : 'Could not save update. Link may be disabled.',
           'error',
         )
       }
@@ -158,7 +159,7 @@ export function ShopPortalPage() {
   if (loading) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-16">
-        <Card className="py-12 text-center text-sm text-slate-500">
+        <Card className="py-12 text-center text-sm text-[var(--text-muted)]">
           {lang === 'hi' ? 'शॉप पोर्टल लोड हो रहा है...' : 'Loading Repair Shop Portal...'}
         </Card>
       </div>
@@ -178,7 +179,9 @@ export function ShopPortalPage() {
           }
           action={
             <Link to="/dashboard">
-              <Button variant="primary">{lang === 'hi' ? 'डैशबोर्ड पर जाएं' : 'Go to Dashboard'}</Button>
+              <Button variant="primary">
+                {lang === 'hi' ? 'डैशबोर्ड पर जाएं' : 'Go to Dashboard'}
+              </Button>
             </Link>
           }
         />
@@ -188,8 +191,7 @@ export function ShopPortalPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10 lg:px-8">
-      {/* Banner */}
-      <Card className="mb-6 border-[#2563EB]/25 bg-[#101B32] text-white">
+      <Card className="mb-6 border-[var(--border-strong)] bg-[#17233C] text-white dark:bg-[#101A2B]">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#38BDF8]">
@@ -198,7 +200,9 @@ export function ShopPortalPage() {
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-bold tracking-wider text-[#38BDF8] uppercase">
-                  {lang === 'hi' ? 'Repair Shop Portal (बिना ऐप)' : 'Repair Shop Portal • No App Required'}
+                  {lang === 'hi'
+                    ? 'Repair Shop Portal (बिना ऐप)'
+                    : 'Repair Shop Portal • No App Required'}
                 </span>
                 <Badge tone="cyan">{record.recordCode}</Badge>
                 <Badge tone="navy">v{record.version}</Badge>
@@ -219,8 +223,8 @@ export function ShopPortalPage() {
         </div>
       </Card>
 
-      <div className="mb-6 flex items-start gap-2.5 rounded-2xl border border-blue-200 bg-blue-50/70 px-4 py-3 text-xs leading-relaxed text-[#101B32]">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#2563EB]" />
+      <div className="mb-6 flex items-start gap-2.5 rounded-2xl border border-[var(--primary-soft-border)] bg-[var(--primary-soft)] px-4 py-3 text-xs leading-relaxed text-[var(--text-primary)]">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]" />
         <span>
           {lang === 'hi'
             ? 'यह पोर्टल केवल इस एक रिकॉर्ड तक सीमित है। ग्राहक की निजी जानकारी या अन्य रिकॉर्ड यहां उपलब्ध नहीं हैं।'
@@ -229,14 +233,15 @@ export function ShopPortalPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* Left: Shop Form + Evidence */}
         <div className="space-y-6 lg:col-span-7">
           <form onSubmit={handleSaveShopDetails}>
             <Card className="space-y-5">
-              <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-                <ShieldCheck className="h-5 w-5 text-[#2563EB]" />
-                <h2 className="text-lg font-bold text-[#101B32]">
-                  {lang === 'hi' ? 'शॉप विवरण, निरीक्षण और अनुमान' : 'Shop Details, Inspection & Estimate'}
+              <div className="flex items-center gap-2 border-b border-[var(--border)] pb-3">
+                <ShieldCheck className="h-5 w-5 text-[var(--primary)]" />
+                <h2 className="text-lg font-bold text-[var(--text-primary)]">
+                  {lang === 'hi'
+                    ? 'शॉप विवरण, निरीक्षण और अनुमान'
+                    : 'Shop Details, Inspection & Estimate'}
                 </h2>
               </div>
 
@@ -324,24 +329,23 @@ export function ShopPortalPage() {
                 </div>
               </div>
 
-              {/* Shop Digital Acknowledgement */}
-              <div className="space-y-3 border-t border-slate-100 pt-4">
+              <div className="space-y-3 border-t border-[var(--border)] pt-4">
                 <SignaturePad
                   label={
                     lang === 'hi'
                       ? 'रिपेयर शॉप पुष्टि हस्ताक्षर (वैकल्पिक)'
                       : 'Repair Shop Acknowledgement Signature'
                   }
-                  strokeColor="#2563EB"
+                  strokeColor="#2457D6"
                   value={shopSigDataUrl}
                   onChange={setShopSigDataUrl}
                 />
-                <label className="flex cursor-pointer items-start gap-2.5 rounded-xl bg-[#F5F7FB] p-3 text-xs text-slate-700">
+                <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] p-3 text-xs text-[var(--text-secondary)]">
                   <input
                     type="checkbox"
                     checked={shopAckConfirmed}
                     onChange={(e) => setShopAckConfirmed(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 accent-[#2563EB]"
+                    className="mt-0.5 h-4 w-4 accent-[var(--primary)]"
                   />
                   <span>
                     {lang === 'hi'
@@ -351,7 +355,7 @@ export function ShopPortalPage() {
                 </label>
               </div>
 
-              <div className="flex justify-end border-t border-slate-100 pt-4">
+              <div className="flex justify-end border-t border-[var(--border)] pt-4">
                 <Button
                   type="submit"
                   size="lg"
@@ -367,9 +371,8 @@ export function ShopPortalPage() {
             </Card>
           </form>
 
-          {/* Evidence Uploads by Shop */}
           <Card className="space-y-4">
-            <h2 className="text-base font-bold text-[#101B32]">
+            <h2 className="text-base font-bold text-[var(--text-primary)]">
               {lang === 'hi' ? 'शॉप साक्ष्य फोटो अपलोड' : 'Evidence Photo Uploads'}
             </h2>
             <EvidenceManager
@@ -379,7 +382,7 @@ export function ShopPortalPage() {
               items={attachments}
               onChange={setAttachments}
             />
-            <div className="border-t border-slate-100 pt-4">
+            <div className="border-t border-[var(--border)] pt-4">
               <EvidenceManager
                 recordId={record.id}
                 phase="after"
@@ -391,7 +394,6 @@ export function ShopPortalPage() {
           </Card>
         </div>
 
-        {/* Right: Live Timeline + Read-only Customer Checklist */}
         <div className="space-y-6 lg:col-span-5">
           <RepairTimeline
             currentStage={record.lifecycleStage}
@@ -403,17 +405,17 @@ export function ShopPortalPage() {
           />
 
           <Card className="space-y-3">
-            <h2 className="text-base font-bold text-[#101B32]">
+            <h2 className="text-base font-bold text-[var(--text-primary)]">
               {lang === 'hi'
                 ? 'ग्राहक द्वारा दर्ज पहले की स्थिति'
                 : 'Customer Before-Repair Condition'}
             </h2>
-            <ul className="divide-y divide-slate-100 text-xs">
+            <ul className="divide-y divide-[var(--border)] text-xs">
               {HARDWARE_TESTS.map((test) => {
                 const entry = record.beforeHardware[test.id]
                 return (
                   <li key={test.id} className="flex items-center justify-between gap-2 py-2">
-                    <span className="font-semibold text-[#101B32]">
+                    <span className="font-semibold text-[var(--text-primary)]">
                       {lang === 'hi' ? test.hi.label : test.en.label}
                     </span>
                     <CheckStatusBadge status={entry?.status ?? null} />
@@ -422,7 +424,10 @@ export function ShopPortalPage() {
               })}
             </ul>
             <div className="pt-2">
-              <Link to={`/repair/${record.id}`} className="text-xs font-bold text-[#2563EB] hover:underline">
+              <Link
+                to={`/repair/${record.id}`}
+                className="text-xs font-bold text-[var(--primary)] hover:underline"
+              >
                 {lang === 'hi' ? 'पूर्ण रिकॉर्ड और PDF देखें →' : 'Open Full Record & PDF →'}
               </Link>
             </div>

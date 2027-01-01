@@ -118,10 +118,10 @@ export function RecordsPage() {
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#101B32] sm:text-3xl">
+          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
             {t.records.title}
           </h1>
-          <p className="mt-1.5 max-w-2xl text-sm text-slate-600 sm:text-base">
+          <p className="mt-1.5 max-w-2xl text-sm text-[var(--text-secondary)] sm:text-base">
             {t.records.subtitle}
           </p>
         </div>
@@ -134,19 +134,21 @@ export function RecordsPage() {
       </div>
 
       {/* Browser storage loss notice + backup controls */}
-      <Card className="mt-6 border-amber-200 bg-amber-50/60">
+      <Card className="mt-6 border-[var(--warning-border)] bg-[var(--warning-bg)]">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div className="flex items-start gap-3">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[var(--warning)]" />
             <div>
-              <h2 className="text-sm font-bold text-amber-950">{t.records.storageWarningTitle}</h2>
-              <p className="mt-0.5 max-w-2xl text-xs leading-relaxed text-amber-900/90 sm:text-sm">
+              <h2 className="text-sm font-bold text-[var(--warning)]">
+                {t.records.storageWarningTitle}
+              </h2>
+              <p className="mt-0.5 max-w-2xl text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
                 {t.records.storageWarningBody}
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
             <Button
               size="sm"
               variant="secondary"
@@ -177,17 +179,17 @@ export function RecordsPage() {
         </div>
       </Card>
 
-      {/* Search & Filter */}
+      {/* Search, Sort & Filter */}
       <Card className="mt-6 p-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="relative flex-1 md:max-w-md">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t.records.searchPlaceholder}
-              className="min-h-10 w-full rounded-xl border border-slate-200 bg-[#F5F7FB]/70 py-2 pr-3 pl-10 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#2563EB] focus:bg-white"
+              className="min-h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-input)] py-2 pr-3 pl-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--primary)]"
             />
           </div>
 
@@ -196,7 +198,7 @@ export function RecordsPage() {
               aria-label="Sort records"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-              className="min-h-9 cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-[#101B32]"
+              className="min-h-9 cursor-pointer rounded-lg border border-[var(--border)] bg-[var(--surface-input)] px-3 text-xs font-semibold text-[var(--text-primary)]"
             >
               <option value="updated_desc">Sort: Recently updated</option>
               <option value="created_desc">Sort: Newest created</option>
@@ -214,8 +216,8 @@ export function RecordsPage() {
                   className={cn(
                     'cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition',
                     statusFilter === key
-                      ? 'bg-[#101B32] text-white dark:bg-[#2563EB]'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80',
+                      ? 'bg-[var(--primary)] text-white'
+                      : 'bg-[var(--surface-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
                   )}
                 >
                   {key === 'all' ? t.common.all : t.status[key]}
@@ -226,7 +228,7 @@ export function RecordsPage() {
         </div>
       </Card>
 
-      <div className="mt-4 flex items-center justify-between text-xs font-semibold text-slate-500">
+      <div className="mt-4 flex items-center justify-between text-xs font-semibold text-[var(--text-muted)]">
         <span>
           {filtered.length} {t.records.recordCountLabel}
         </span>
@@ -236,7 +238,7 @@ export function RecordsPage() {
             await loadDemoSamples()
             showToast(t.common.saved, 'success')
           }}
-          className="inline-flex cursor-pointer items-center gap-1 text-[#2563EB] hover:underline"
+          className="inline-flex cursor-pointer items-center gap-1 text-[var(--primary)] hover:underline"
         >
           <Sparkles className="h-3.5 w-3.5" />
           {t.records.loadDemoBtn}
@@ -246,7 +248,9 @@ export function RecordsPage() {
       {/* Results Grid */}
       <div className="mt-4">
         {loading ? (
-          <Card className="py-12 text-center text-sm text-slate-500">{t.common.loading}</Card>
+          <Card className="py-12 text-center text-sm text-[var(--text-muted)]">
+            {t.common.loading}
+          </Card>
         ) : filtered.length === 0 ? (
           <EmptyState
             icon={<FolderOpen className="h-7 w-7" />}
@@ -304,9 +308,11 @@ export function RecordsPage() {
         }
       >
         {deleteTarget && (
-          <div className="rounded-xl border border-slate-200 bg-[#F5F7FB] p-3 text-sm">
-            <p className="font-mono font-bold text-[#101B32]">{deleteTarget.recordCode}</p>
-            <p className="text-slate-600">
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] p-3 text-sm">
+            <p className="font-mono font-bold text-[var(--text-primary)]">
+              {deleteTarget.recordCode}
+            </p>
+            <p className="text-[var(--text-secondary)]">
               {deleteTarget.device.brand} {deleteTarget.device.model}
             </p>
           </div>

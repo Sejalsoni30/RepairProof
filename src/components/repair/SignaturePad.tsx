@@ -13,7 +13,7 @@ interface SignaturePadProps {
 
 export function SignaturePad({
   label,
-  strokeColor = '#101B32',
+  strokeColor = '#17233C',
   value,
   onChange,
   onClear,
@@ -130,14 +130,14 @@ export function SignaturePad({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-600">
-          <PenTool className="h-3.5 w-3.5 text-[#2563EB]" />
+        <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
+          <PenTool className="h-3.5 w-3.5 text-[var(--primary)]" />
           {label}
         </span>
         <button
           type="button"
           onClick={handleClear}
-          className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-rose-600"
+          className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--danger-bg)] hover:text-[var(--danger)]"
         >
           <Eraser className="h-3.5 w-3.5" />
           {t.sign.clearSig}
@@ -147,7 +147,7 @@ export function SignaturePad({
       <div
         className={cn(
           'relative overflow-hidden rounded-2xl border-2 border-dashed bg-white transition',
-          isEmpty ? 'border-slate-300' : 'border-[#2563EB]/40',
+          isEmpty ? 'border-[var(--border-strong)]' : 'border-[var(--primary)]/50',
         )}
       >
         <canvas
@@ -163,7 +163,7 @@ export function SignaturePad({
         />
         {isEmpty && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <span className="rounded-full bg-slate-100/90 px-3 py-1 text-xs font-medium text-slate-500">
+            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
               {t.sign.drawHint}
             </span>
           </div>

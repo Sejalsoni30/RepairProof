@@ -78,12 +78,12 @@ export function RepairTimeline({
 
   return (
     <Card className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
         <div>
-          <h2 className="text-base font-bold text-[#101B32] sm:text-lg">
+          <h2 className="text-base font-bold text-[var(--text-primary)] sm:text-lg">
             {lang === 'hi' ? 'लाइव रिपेयर ट्रैकिंग टाइमलाइन' : 'Live Repair Tracking Timeline'}
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-[var(--text-secondary)]">
             {lang === 'hi'
               ? 'हर चरण समय (timestamp) और उपयोगकर्ता के साथ दर्ज होता है।'
               : 'Every stage update is recorded dynamically with timestamps.'}
@@ -95,7 +95,7 @@ export function RepairTimeline({
         </Badge>
       </div>
 
-      {/* 7-Stage Vertical/Responsive Stepper */}
+      {/* 7-Stage Vertical Stepper */}
       <ol className="relative space-y-3">
         {LIFECYCLE_STAGES.map((stage, idx) => {
           const meta = STAGE_META[stage]
@@ -106,13 +106,12 @@ export function RepairTimeline({
 
           return (
             <li key={stage} className="relative flex items-start gap-3.5">
-              {/* Connector line */}
               {idx < LIFECYCLE_STAGES.length - 1 && (
                 <span
                   aria-hidden="true"
                   className={cn(
                     'absolute top-9 left-4 h-[calc(100%-0.5rem)] w-0.5',
-                    idx < activeIdx ? 'bg-[#2563EB]' : 'bg-slate-200 dark:bg-slate-700',
+                    idx < activeIdx ? 'bg-[var(--primary)]' : 'bg-[var(--border)]',
                   )}
                 />
               )}
@@ -120,10 +119,12 @@ export function RepairTimeline({
               <div
                 className={cn(
                   'relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 transition-all',
-                  done && 'border-[#2563EB] bg-[#2563EB] text-white',
+                  done && 'border-[var(--primary)] bg-[var(--primary)] text-white',
                   active &&
-                    'border-[#2563EB] bg-blue-50 text-[#2563EB] ring-4 ring-blue-100 dark:ring-blue-900/40',
-                  !done && !active && 'border-slate-200 bg-slate-50 text-slate-400',
+                    'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)] ring-4 ring-[var(--primary-soft)]',
+                  !done &&
+                    !active &&
+                    'border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--text-muted)]',
                 )}
               >
                 <Icon className="h-4 w-4" />
@@ -134,24 +135,26 @@ export function RepairTimeline({
                   <p
                     className={cn(
                       'text-sm font-bold',
-                      done || active ? 'text-[#101B32]' : 'text-slate-500',
+                      done || active
+                        ? 'text-[var(--text-primary)]'
+                        : 'text-[var(--text-muted)]',
                     )}
                   >
                     {lang === 'hi' ? meta.hi : meta.en}
                   </p>
                   {log && (
-                    <span className="text-[11px] font-medium text-slate-500">
+                    <span className="text-[11px] font-medium text-[var(--text-muted)]">
                       {formatDateTime(log.createdAt, lang)}
                     </span>
                   )}
                 </div>
                 {log ? (
-                  <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
+                  <p className="mt-0.5 text-xs leading-relaxed text-[var(--text-secondary)]">
                     {log.note && <span>{log.note} · </span>}
-                    <span className="font-semibold text-[#2563EB]">{log.actorName}</span>
+                    <span className="font-semibold text-[var(--primary)]">{log.actorName}</span>
                   </p>
                 ) : (
-                  <p className="mt-0.5 text-[11px] text-slate-400">
+                  <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
                     {lang === 'hi' ? 'प्रतीक्षित' : 'Pending'}
                   </p>
                 )}
@@ -165,16 +168,16 @@ export function RepairTimeline({
       {canUpdate && onUpdateStage && (
         <form
           onSubmit={handleSubmit}
-          className="space-y-3 rounded-2xl border border-slate-200 bg-[#F5F7FB] p-4"
+          className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] p-4"
         >
-          <p className="text-xs font-bold tracking-wide text-slate-600 uppercase">
+          <p className="text-xs font-bold tracking-wide text-[var(--text-secondary)] uppercase">
             {lang === 'hi' ? 'स्टेटस अपडेट जोड़ें' : 'Post Status Update'}
           </p>
           <div className="grid gap-3 sm:grid-cols-12">
             <select
               value={selectedStage}
               onChange={(e) => setSelectedStage(e.target.value as LifecycleStage)}
-              className="min-h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-[#0F172A] sm:col-span-5"
+              className="min-h-10 rounded-xl border border-[var(--border)] bg-[var(--surface-input)] px-3 text-sm font-medium text-[var(--text-primary)] sm:col-span-5"
             >
               {allowedStages.map((s) => (
                 <option key={s} value={s}>
@@ -191,7 +194,7 @@ export function RepairTimeline({
                   ? 'छोटा अपडेट नोट (जैसे: डिस्प्ले फिट हो गया)...'
                   : 'Short update note (e.g. Display replaced, testing)...'
               }
-              className="min-h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-[#0F172A] placeholder:text-slate-400 sm:col-span-5"
+              className="min-h-10 rounded-xl border border-[var(--border)] bg-[var(--surface-input)] px-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] sm:col-span-5"
             />
             <Button
               type="submit"

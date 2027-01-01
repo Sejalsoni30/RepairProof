@@ -13,24 +13,26 @@ export function ProgressStepper({ steps, currentStep, onStepClick }: ProgressSte
   return (
     <div className="w-full">
       {/* Mobile compact bar */}
-      <div className="mb-3 flex items-center justify-between text-xs font-semibold text-slate-600 sm:hidden">
+      <div className="mb-3 flex items-center justify-between text-xs font-semibold text-[var(--text-secondary)] sm:hidden">
         <span>
           {currentStep} / {steps.length} — {steps[currentStep - 1]}
         </span>
-        <span className="text-[#2563EB]">{Math.round((currentStep / steps.length) * 100)}%</span>
+        <span className="text-[var(--primary)]">
+          {Math.round((currentStep / steps.length) * 100)}%
+        </span>
       </div>
-      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200/80 sm:hidden">
+      <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-secondary)] sm:hidden">
         <div
-          className="h-full rounded-full bg-[#2563EB] transition-all duration-300"
+          className="h-full rounded-full bg-[var(--primary)] transition-all duration-300"
           style={{ width: `${(currentStep / steps.length) * 100}%` }}
         />
       </div>
 
       {/* Desktop horizontal stepper */}
       <div className="relative hidden sm:block">
-        <div className="absolute top-4 right-8 left-8 h-0.5 bg-slate-200">
+        <div className="absolute top-4 right-8 left-8 h-0.5 bg-[var(--border)]">
           <div
-            className="h-full bg-[#2563EB] transition-all duration-300"
+            className="h-full bg-[var(--primary)] transition-all duration-300"
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -48,10 +50,12 @@ export function ProgressStepper({ steps, currentStep, onStepClick }: ProgressSte
                   onClick={() => onStepClick?.(num)}
                   className={cn(
                     'flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-bold transition-all',
-                    done && 'border-[#2563EB] bg-[#2563EB] text-white',
+                    done && 'border-[var(--primary)] bg-[var(--primary)] text-white',
                     active &&
-                      'border-[#2563EB] bg-white text-[#2563EB] shadow-sm ring-4 ring-blue-100',
-                    !done && !active && 'border-slate-300 bg-white text-slate-500',
+                      'border-[var(--primary)] bg-[var(--surface)] text-[var(--primary)] shadow-sm ring-4 ring-[var(--primary-soft)]',
+                    !done &&
+                      !active &&
+                      'border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text-muted)]',
                     clickable && 'cursor-pointer hover:scale-105',
                   )}
                 >
@@ -60,7 +64,11 @@ export function ProgressStepper({ steps, currentStep, onStepClick }: ProgressSte
                 <span
                   className={cn(
                     'mt-2 max-w-[96px] text-xs font-semibold leading-tight',
-                    active ? 'text-[#101B32]' : done ? 'text-[#2563EB]' : 'text-slate-500',
+                    active
+                      ? 'text-[var(--text-primary)]'
+                      : done
+                        ? 'text-[var(--primary)]'
+                        : 'text-[var(--text-muted)]',
                   )}
                 >
                   {label}

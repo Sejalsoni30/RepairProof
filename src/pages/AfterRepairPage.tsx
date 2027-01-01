@@ -127,7 +127,9 @@ export function AfterRepairPage() {
   if (loading) {
     return (
       <div className="mx-auto max-w-5xl px-4 py-16">
-        <Card className="py-12 text-center text-sm text-slate-500">{t.common.loading}</Card>
+        <Card className="py-12 text-center text-sm text-[var(--text-muted)]">
+          {t.common.loading}
+        </Card>
       </div>
     )
   }
@@ -173,26 +175,26 @@ export function AfterRepairPage() {
       <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-extrabold tracking-tight text-[#101B32] sm:text-3xl">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
               {t.after.title}
             </h1>
             <Badge tone="navy">{record.recordCode}</Badge>
             <Badge tone="slate">v{record.version}</Badge>
             {record.isDemo && <Badge tone="cyan">{t.common.demoBadge}</Badge>}
           </div>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
             {record.device.brand} {record.device.model} — {t.after.subtitle}
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-xs">
+        <div className="inline-flex rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1 shadow-xs">
           <button
             type="button"
             onClick={() => setViewMode('checklist')}
             className={`cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
               viewMode === 'checklist'
-                ? 'bg-[#101B32] text-white dark:bg-[#2563EB]'
-                : 'text-slate-600 hover:text-[#101B32]'
+                ? 'bg-[var(--primary)] text-white'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             1. {t.wizard.stepLabels[1]}
@@ -202,8 +204,8 @@ export function AfterRepairPage() {
             onClick={() => setViewMode('compare')}
             className={`cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
               viewMode === 'compare'
-                ? 'bg-[#101B32] text-white dark:bg-[#2563EB]'
-                : 'text-slate-600 hover:text-[#101B32]'
+                ? 'bg-[var(--primary)] text-white'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             2. {t.after.colDiff}
@@ -212,8 +214,8 @@ export function AfterRepairPage() {
       </div>
 
       {/* Neutrality Banner */}
-      <div className="mb-6 flex items-start gap-2.5 rounded-2xl border border-blue-200 bg-blue-50/70 px-4 py-3 text-xs leading-relaxed text-[#101B32] sm:text-sm">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#2563EB]" />
+      <div className="mb-6 flex items-start gap-2.5 rounded-2xl border border-[var(--primary-soft-border)] bg-[var(--primary-soft)] px-4 py-3 text-xs leading-relaxed text-[var(--text-primary)] sm:text-sm">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]" />
         <span>{t.comparison.neutralBanner}</span>
       </div>
 
@@ -231,52 +233,54 @@ export function AfterRepairPage() {
         />
       ) : (
         <div className="space-y-6">
-          {/* Exact 4 Comparison Summary Counters */}
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <Card className="border-emerald-200/80 bg-emerald-50/60 p-4 sm:p-5">
-              <p className="text-2xl font-extrabold text-emerald-800 sm:text-3xl">
+            <Card className="border-[var(--success-border)] bg-[var(--success-bg)] p-4 sm:p-5">
+              <p className="text-2xl font-extrabold tabular-nums text-[var(--success)] sm:text-3xl">
                 {summary.noChange}
               </p>
-              <p className="mt-1 text-xs font-bold text-emerald-900 sm:text-sm">
+              <p className="mt-1 text-xs font-bold text-[var(--text-primary)] sm:text-sm">
                 {t.comparison.no_change}
               </p>
             </Card>
-            <Card className="border-blue-200/80 bg-blue-50/60 p-4 sm:p-5">
-              <p className="text-2xl font-extrabold text-blue-800 sm:text-3xl">
+            <Card className="border-[var(--primary-soft-border)] bg-[var(--primary-soft)] p-4 sm:p-5">
+              <p className="text-2xl font-extrabold tabular-nums text-[var(--primary)] sm:text-3xl">
                 {summary.issueResolved}
               </p>
-              <p className="mt-1 text-xs font-bold text-blue-900 sm:text-sm">
+              <p className="mt-1 text-xs font-bold text-[var(--text-primary)] sm:text-sm">
                 {t.comparison.issue_resolved}
               </p>
             </Card>
-            <Card className="border-orange-200/80 bg-orange-50/70 p-4 sm:p-5">
-              <p className="text-2xl font-extrabold text-orange-800 sm:text-3xl">
+            <Card className="border-[var(--orange-border)] bg-[var(--orange-bg)] p-4 sm:p-5">
+              <p className="text-2xl font-extrabold tabular-nums text-[var(--orange)] sm:text-3xl">
                 {summary.newIssueDetected}
               </p>
-              <p className="mt-1 text-xs font-bold text-orange-900 sm:text-sm">
+              <p className="mt-1 text-xs font-bold text-[var(--text-primary)] sm:text-sm">
                 {t.comparison.new_issue_detected}
               </p>
             </Card>
-            <Card className="border-slate-200 bg-slate-100/80 p-4 sm:p-5">
-              <p className="text-2xl font-extrabold text-slate-800 sm:text-3xl">
+            <Card className="border-[var(--border)] bg-[var(--surface-secondary)] p-4 sm:p-5">
+              <p className="text-2xl font-extrabold tabular-nums text-[var(--text-primary)] sm:text-3xl">
                 {summary.unableToTest}
               </p>
-              <p className="mt-1 text-xs font-bold text-slate-700 sm:text-sm">
+              <p className="mt-1 text-xs font-bold text-[var(--text-secondary)] sm:text-sm">
                 {t.comparison.unable_to_test}
               </p>
             </Card>
           </div>
 
-          {/* Side-by-side table with visual highlight on changed rows */}
           <Card className="overflow-hidden p-0">
-            <div className="border-b border-slate-100 px-5 py-4 sm:px-6">
-              <h2 className="text-lg font-bold text-[#101B32]">{t.after.compareTableTitle}</h2>
-              <p className="text-xs text-slate-500 sm:text-sm">{t.after.summarySubtitle}</p>
+            <div className="border-b border-[var(--border)] px-5 py-4 sm:px-6">
+              <h2 className="text-lg font-bold text-[var(--text-primary)]">
+                {t.after.compareTableTitle}
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)] sm:text-sm">
+                {t.after.summarySubtitle}
+              </p>
             </div>
 
             <div className="overflow-x-auto">
               <table className="w-full min-w-[680px] text-left text-sm">
-                <thead className="bg-[#F5F7FB] text-xs font-bold text-slate-600 uppercase">
+                <thead className="bg-[var(--surface-secondary)] text-xs font-bold text-[var(--text-secondary)] uppercase">
                   <tr>
                     <th className="px-5 py-3">{t.after.colCheck}</th>
                     <th className="px-4 py-3">{t.after.colBefore}</th>
@@ -285,7 +289,7 @@ export function AfterRepairPage() {
                     <th className="px-4 py-3">{t.after.colNotes}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[var(--border)]">
                   {HARDWARE_TESTS.map((test, idx) => {
                     const row = summary.rows[idx]
                     return (
@@ -294,23 +298,23 @@ export function AfterRepairPage() {
                         className={cn(
                           'align-top transition',
                           row.result === 'new_issue_detected' &&
-                            'border-l-4 border-l-orange-500 bg-orange-50/40',
+                            'border-l-4 border-l-[var(--orange)] bg-[var(--orange-bg)]',
                           row.result === 'issue_resolved' &&
-                            'border-l-4 border-l-blue-500 bg-blue-50/35',
+                            'border-l-4 border-l-[var(--primary)] bg-[var(--primary-soft)]',
                         )}
                       >
                         <td className="px-5 py-3.5">
-                          <p className="font-bold text-[#101B32]">
+                          <p className="font-bold text-[var(--text-primary)]">
                             {lang === 'hi' ? test.hi.label : test.en.label}
                           </p>
-                          <p className="text-[11px] text-slate-500">
+                          <p className="text-[11px] text-[var(--text-muted)]">
                             {lang === 'hi' ? test.en.label : test.hi.label}
                           </p>
                         </td>
                         <td className="px-4 py-3.5">
                           <CheckStatusBadge status={row.before.status} />
                           {row.before.measuredValue && (
-                            <p className="mt-1 text-xs font-medium text-slate-600">
+                            <p className="mt-1 text-xs font-medium text-[var(--text-secondary)]">
                               {row.before.measuredValue}
                             </p>
                           )}
@@ -318,7 +322,7 @@ export function AfterRepairPage() {
                         <td className="px-4 py-3.5">
                           <CheckStatusBadge status={row.after.status} />
                           {row.after.measuredValue && (
-                            <p className="mt-1 text-xs font-medium text-slate-600">
+                            <p className="mt-1 text-xs font-medium text-[var(--text-secondary)]">
                               {row.after.measuredValue}
                             </p>
                           )}
@@ -326,7 +330,7 @@ export function AfterRepairPage() {
                         <td className="px-4 py-3.5">
                           <ComparisonStatusBadge result={row.result} />
                         </td>
-                        <td className="px-4 py-3.5 text-xs leading-relaxed text-slate-600">
+                        <td className="px-4 py-3.5 text-xs leading-relaxed text-[var(--text-secondary)]">
                           {row.after.status === 'skipped'
                             ? row.after.skipReason || '—'
                             : row.after.notes || row.before.notes || '—'}
@@ -339,9 +343,8 @@ export function AfterRepairPage() {
             </div>
           </Card>
 
-          {/* After-Repair Evidence Uploads */}
           <Card className="space-y-3">
-            <h2 className="text-base font-bold text-[#101B32]">
+            <h2 className="text-base font-bold text-[var(--text-primary)]">
               {lang === 'hi' ? 'रिपेयर के बाद के साक्ष्य फोटो' : 'After-Repair Evidence Photos'}
             </h2>
             <EvidenceManager
@@ -353,7 +356,6 @@ export function AfterRepairPage() {
             />
           </Card>
 
-          {/* Overall after notes */}
           <Card className="space-y-4">
             <TextAreaField
               label={t.after.overallNotesLabel}
@@ -362,7 +364,7 @@ export function AfterRepairPage() {
               value={afterNotes}
               onChange={(e) => setAfterNotes(e.target.value)}
             />
-            <p className="rounded-xl bg-[#F5F7FB] px-3.5 py-2.5 text-xs leading-relaxed text-slate-600">
+            <p className="rounded-xl bg-[var(--surface-secondary)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
               {t.after.neutralFooterNote}
             </p>
           </Card>

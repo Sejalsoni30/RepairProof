@@ -92,10 +92,10 @@ export function ShareInviteModal({
       maxWidth="max-w-lg"
     >
       <div className="space-y-4">
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-[#F5F7FB] px-3.5 py-2.5">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#101B32]">
-            <ShieldCheck className="h-4 w-4 text-[#2563EB]" />
-            <span>{record.recordCode}</span>
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] px-3.5 py-2.5">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
+            <ShieldCheck className="h-4 w-4 text-[var(--primary)]" />
+            <span className="font-mono">{record.recordCode}</span>
             <Badge tone={record.shareEnabled ? 'emerald' : 'slate'}>
               {record.shareEnabled
                 ? lang === 'hi'
@@ -110,7 +110,7 @@ export function ShareInviteModal({
             type="button"
             disabled={busy}
             onClick={() => void handleToggleEnabled()}
-            className="cursor-pointer text-xs font-bold text-[#2563EB] hover:underline"
+            className="cursor-pointer text-xs font-bold text-[var(--primary)] hover:underline"
           >
             {record.shareEnabled
               ? lang === 'hi'
@@ -122,21 +122,23 @@ export function ShareInviteModal({
           </button>
         </div>
 
-        {/* QR Code */}
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-5">
+        {/* QR Code on pure white backing for reliable optical scanning in Dark Mode */}
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] p-5">
           {record.shareEnabled && qrDataUrl ? (
-            <img
-              src={qrDataUrl}
-              alt="Shop portal QR code"
-              className="h-44 w-44 rounded-lg border border-slate-100 bg-white p-1"
-            />
+            <div className="rounded-xl bg-white p-2 shadow-xs">
+              <img
+                src={qrDataUrl}
+                alt="Shop portal QR code"
+                className="h-44 w-44"
+              />
+            </div>
           ) : (
-            <div className="flex h-44 w-44 flex-col items-center justify-center gap-2 rounded-lg bg-slate-100 text-xs text-slate-500">
-              <QrCode className="h-10 w-10 text-slate-400" />
+            <div className="flex h-44 w-44 flex-col items-center justify-center gap-2 rounded-xl bg-[var(--surface)] text-xs text-[var(--text-muted)]">
+              <QrCode className="h-10 w-10" />
               <span>{lang === 'hi' ? 'लिंक बंद है' : 'Invite link disabled'}</span>
             </div>
           )}
-          <p className="mt-2.5 text-center text-[11px] font-medium text-slate-500">
+          <p className="mt-3 text-center text-[11px] font-medium text-[var(--text-secondary)]">
             {lang === 'hi'
               ? 'Repair Shop Portal खोलने के लिए स्कैन करें'
               : 'Scan to open the secure Repair Shop Portal'}
@@ -149,13 +151,19 @@ export function ShareInviteModal({
             type="text"
             readOnly
             value={inviteUrl}
-            className="min-h-10 flex-1 rounded-xl border border-slate-200 bg-[#F5F7FB] px-3 font-mono text-xs text-[#0F172A]"
+            className="min-h-10 flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface-input)] px-3 font-mono text-xs text-[var(--text-primary)]"
           />
           <Button
             size="sm"
             variant="secondary"
             disabled={!record.shareEnabled}
-            icon={copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+            icon={
+              copied ? (
+                <Check className="h-4 w-4 text-[var(--success)]" />
+              ) : (
+                <Copy className="h-4 w-4" />
+              )
+            }
             onClick={() => void handleCopy()}
           >
             {copied ? (lang === 'hi' ? 'कॉपी' : 'Copied') : lang === 'hi' ? 'कॉपी' : 'Copy'}
@@ -163,8 +171,8 @@ export function ShareInviteModal({
         </div>
 
         {/* Honest local vs cloud sharing note */}
-        <div className="flex items-start gap-2 rounded-xl border border-blue-200 bg-blue-50/70 px-3.5 py-2.5 text-[11px] leading-relaxed text-[#101B32]">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
+        <div className="flex items-start gap-2 rounded-xl border border-[var(--primary-soft-border)] bg-[var(--primary-soft)] px-3.5 py-2.5 text-[11px] leading-relaxed text-[var(--text-primary)]">
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--primary)]" />
           <span>
             {isSupabaseConfigured
               ? lang === 'hi'
@@ -176,7 +184,7 @@ export function ShareInviteModal({
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-3">
           <Button
             size="sm"
             variant="ghost"

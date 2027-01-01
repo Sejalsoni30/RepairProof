@@ -70,9 +70,8 @@ export function DeviceInfoStep({ initialValues, onSaveAndNext }: DeviceInfoStepP
   const modelValue = useWatch({ control, name: 'model' })
   const androidValue = useWatch({ control, name: 'androidVersion' })
 
-  const availableModels = brandChoice && brandChoice !== OTHER_OPTION
-    ? getModelsForBrand(brandChoice)
-    : []
+  const availableModels =
+    brandChoice && brandChoice !== OTHER_OPTION ? getModelsForBrand(brandChoice) : []
 
   const getError = (key?: string): string | undefined => {
     if (!key) return undefined
@@ -121,18 +120,21 @@ export function DeviceInfoStep({ initialValues, onSaveAndNext }: DeviceInfoStepP
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <Card className="space-y-6">
-        <div className="flex items-start gap-3 border-b border-slate-100 pb-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB]">
+        <div className="flex items-start gap-3 border-b border-[var(--border)] pb-4">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
             <Smartphone className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-[#101B32] sm:text-xl">{t.wizard.device.title}</h2>
-            <p className="mt-0.5 text-sm text-slate-600">{t.wizard.device.subtitle}</p>
+            <h2 className="text-lg font-bold text-[var(--text-primary)] sm:text-xl">
+              {t.wizard.device.title}
+            </h2>
+            <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
+              {t.wizard.device.subtitle}
+            </p>
           </div>
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          {/* Brand Dropdown + Other Input */}
           <div className="space-y-2.5">
             <SelectField
               id="device-brand-select"
@@ -166,7 +168,6 @@ export function DeviceInfoStep({ initialValues, onSaveAndNext }: DeviceInfoStepP
             )}
           </div>
 
-          {/* Model Dropdown (filtered by Brand) + Other Input */}
           <div className="space-y-2.5">
             {brandChoice === OTHER_OPTION ? (
               <TextField
@@ -228,7 +229,6 @@ export function DeviceInfoStep({ initialValues, onSaveAndNext }: DeviceInfoStepP
             )}
           </div>
 
-          {/* Android / OS Version Dropdown + Other Input */}
           <div className="space-y-2.5">
             <SelectField
               id="device-android-select"
@@ -269,7 +269,6 @@ export function DeviceInfoStep({ initialValues, onSaveAndNext }: DeviceInfoStepP
             )}
           </div>
 
-          {/* Owner Name */}
           <TextField
             label={t.wizard.device.ownerName}
             placeholder={t.wizard.device.ownerPlaceholder}
@@ -280,19 +279,19 @@ export function DeviceInfoStep({ initialValues, onSaveAndNext }: DeviceInfoStepP
         </div>
 
         {/* Optional IMEI section — disabled by default */}
-        <div className="rounded-2xl border border-slate-200 bg-[#F5F7FB]/80 p-4 space-y-3">
+        <div className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] p-4">
           <label className="flex cursor-pointer items-start gap-3">
             <input
               type="checkbox"
-              className="mt-1 h-4 w-4 rounded border-slate-300 text-[#2563EB] accent-[#2563EB]"
+              className="mt-1 h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--primary)]"
               {...register('imeiEnabled')}
             />
             <div>
-              <span className="flex items-center gap-1.5 text-sm font-semibold text-[#101B32]">
-                <Shield className="h-4 w-4 text-[#2563EB]" />
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-[var(--text-primary)]">
+                <Shield className="h-4 w-4 text-[var(--primary)]" />
                 {t.wizard.device.imeiToggle}
               </span>
-              <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
+              <p className="mt-0.5 text-xs leading-relaxed text-[var(--text-secondary)]">
                 {t.wizard.device.imeiHelper}
               </p>
             </div>
@@ -309,13 +308,13 @@ export function DeviceInfoStep({ initialValues, onSaveAndNext }: DeviceInfoStepP
               />
             </div>
           ) : (
-            <p className="pl-7 text-xs font-medium text-slate-500">
+            <p className="pl-7 text-xs font-medium text-[var(--text-muted)]">
               {t.wizard.device.imeiDisabledNote}
             </p>
           )}
         </div>
 
-        <div className="flex items-center justify-end border-t border-slate-100 pt-5">
+        <div className="flex items-center justify-end border-t border-[var(--border)] pt-5">
           <Button
             type="submit"
             size="lg"

@@ -2,41 +2,163 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-navy: #101B32;
-  --color-navy-light: #18294A;
-  --color-navy-muted: #22365E;
-  --color-electric: #2563EB;
-  --color-electric-hover: #1D4ED8;
+  --color-navy: #17233C;
+  --color-navy-light: #1E2E4E;
+  --color-electric: #2457D6;
   --color-cyan-soft: #38BDF8;
-  --color-surface-bg: #F5F7FB;
-  --color-card: #FFFFFF;
-  --color-ink: #0F172A;
-  --color-ink-secondary: #334155;
-  --color-ink-muted: #64748B;
-  --color-border-subtle: #E2E8F0;
   --font-sans: "Inter", "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* ============================================================================
+   DESIGN SYSTEM TOKENS — PROFESSIONAL LIGHT MODE (Default)
+   ============================================================================ */
+:root {
+  --background: #F7F9FC;
+  --surface: #FFFFFF;
+  --surface-nav: rgba(255, 255, 255, 0.94);
+  --surface-secondary: #EFF3F9;
+  --surface-muted: #E6ECF5;
+  --surface-input: #FFFFFF;
+  --surface-footer: #17233C;
+
+  --text-primary: #17233C;
+  --text-secondary: #526077;
+  --text-muted: #6C7A91;
+
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+
+  --primary: #2457D6;
+  --primary-hover: #1E49B8;
+  --primary-active: #183B96;
+  --primary-soft: rgba(36, 87, 214, 0.08);
+  --primary-soft-border: rgba(36, 87, 214, 0.22);
+
+  --accent: #0891B2;
+  --accent-soft: rgba(8, 145, 178, 0.09);
+  --accent-border: rgba(8, 145, 178, 0.24);
+
+  --navy-btn: #17233C;
+  --navy-btn-hover: #213254;
+
+  --success: #059669;
+  --success-bg: #ECFDF5;
+  --success-border: #A7F3D0;
+
+  --warning: #B45309;
+  --warning-bg: #FFFBEB;
+  --warning-border: #FDE68A;
+
+  --orange: #C2410C;
+  --orange-bg: #FFF7ED;
+  --orange-border: #FED7AA;
+
+  --danger: #DC2626;
+  --danger-bg: #FEF2F2;
+  --danger-border: #FECACA;
+
+  --shadow-card: 0 1px 2px rgba(23, 35, 60, 0.04), 0 6px 20px -10px rgba(23, 35, 60, 0.08);
+  --shadow-card-hover: 0 4px 12px -2px rgba(23, 35, 60, 0.06), 0 16px 34px -14px rgba(23, 35, 60, 0.12);
+  --shadow-elevated: 0 8px 24px -4px rgba(23, 35, 60, 0.08), 0 24px 48px -16px rgba(23, 35, 60, 0.14);
+
+  --grid-line: rgba(23, 35, 60, 0.038);
+  --scrollbar-track: #EEF2F7;
+  --scrollbar-thumb: #CBD5E1;
+  --scrollbar-thumb-hover: #94A3B8;
+
+  color-scheme: light;
+}
+
+/* ============================================================================
+   DESIGN SYSTEM TOKENS — PROFESSIONAL DARK MODE
+   Midnight navy depth (#0B1220 -> #101A2B -> #162235), restrained cyan, no neon.
+   ============================================================================ */
+html.dark {
+  --background: #0B1220;
+  --surface: #162235;
+  --surface-nav: rgba(16, 26, 43, 0.94);
+  --surface-secondary: #101A2B;
+  --surface-muted: #1E2D45;
+  --surface-input: #0F192A;
+  --surface-footer: #0A111E;
+
+  --text-primary: #F1F5F9;
+  --text-secondary: #A0AEC0;
+  --text-muted: #8292A8;
+
+  --border: #25354E;
+  --border-strong: #34496A;
+
+  --primary: #4C83FF;
+  --primary-hover: #3B73F2;
+  --primary-active: #2E64E0;
+  --primary-soft: rgba(76, 131, 255, 0.16);
+  --primary-soft-border: rgba(76, 131, 255, 0.34);
+
+  --accent: #38BDF8;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --accent-border: rgba(56, 189, 248, 0.28);
+
+  --navy-btn: #21324F;
+  --navy-btn-hover: #2A3F62;
+
+  --success: #34D399;
+  --success-bg: rgba(16, 185, 129, 0.14);
+  --success-border: rgba(52, 211, 153, 0.28);
+
+  --warning: #FBBF24;
+  --warning-bg: rgba(245, 158, 11, 0.14);
+  --warning-border: rgba(251, 191, 36, 0.28);
+
+  --orange: #FB923C;
+  --orange-bg: rgba(249, 115, 22, 0.15);
+  --orange-border: rgba(251, 146, 60, 0.3);
+
+  --danger: #F87171;
+  --danger-bg: rgba(239, 68, 68, 0.15);
+  --danger-border: rgba(248, 113, 113, 0.3);
+
+  --shadow-card: 0 1px 3px rgba(3, 7, 16, 0.35), 0 10px 26px -14px rgba(3, 7, 16, 0.58);
+  --shadow-card-hover: 0 4px 14px -2px rgba(3, 7, 16, 0.45), 0 18px 38px -14px rgba(3, 7, 16, 0.7);
+  --shadow-elevated: 0 12px 28px -4px rgba(3, 7, 16, 0.55), 0 24px 48px -16px rgba(3, 7, 16, 0.75);
+
+  --grid-line: rgba(148, 163, 184, 0.055);
+  --scrollbar-track: #0B1220;
+  --scrollbar-thumb: #273752;
+  --scrollbar-thumb-hover: #3B5278;
+
+  color-scheme: dark;
 }
 
 /* Smooth theme cross-fade via View Transitions API */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.28s;
+  animation-duration: 0.24s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.01s;
+  }
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: var(--color-surface-bg);
-    color: var(--color-ink);
+    background-color: var(--background);
+    color: var(--text-primary);
     scroll-behavior: smooth;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   body {
     min-height: 100vh;
-    background-color: var(--color-surface-bg);
+    background-color: var(--background);
+    color: var(--text-primary);
     overflow-x: clip;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   .tabular-nums,
@@ -50,360 +172,55 @@
   select,
   textarea {
     &:focus-visible {
-      outline: 2px solid #2563EB;
+      outline: 2px solid var(--primary);
       outline-offset: 2px;
     }
   }
 }
 
-/* ============================================================================
-   LIGHT MODE — STUDIO PAPER
-   ============================================================================ */
+/* Subtle architectural diagnostic grid */
 .bg-diagnostic-grid {
+  background-color: var(--surface);
   background-image:
-    linear-gradient(to right, rgba(16, 27, 50, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(16, 27, 50, 0.035) 1px, transparent 1px);
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
+html.dark .bg-diagnostic-grid {
+  background-color: var(--surface-secondary);
+}
+
 .shadow-soft {
-  box-shadow: 0 1px 2px rgba(16, 27, 50, 0.04), 0 8px 24px -12px rgba(16, 27, 50, 0.08);
+  box-shadow: var(--shadow-card);
 }
 
 .shadow-elevated {
-  box-shadow: 0 4px 12px -2px rgba(16, 27, 50, 0.06), 0 20px 44px -16px rgba(16, 27, 50, 0.14);
+  box-shadow: var(--shadow-elevated);
 }
 
-/* ============================================================================
-   THEME 2 — DIAGNOSTIC BLUEPRINT (Creative Hardware-Lab Obsidian Dark)
-   Precision translucent glass, top-edge specular highlights, faint dot/blueprint
-   matrix, and subtle ambient sky-cyan horizon light — calm, crisp, unmistakable.
-   ============================================================================ */
-html[data-theme="blueprint"] {
-  --dp-canvas: #050B18;
-  --dp-surface: rgba(13, 24, 46, 0.78);
-  --dp-surface-solid: #0C172D;
-  --dp-surface-recessed: rgba(6, 13, 27, 0.82);
-  --dp-surface-raised: rgba(20, 36, 66, 0.78);
-  --dp-border: rgba(125, 211, 252, 0.13);
-  --dp-border-hover: rgba(56, 189, 248, 0.42);
-  --dp-border-strong: rgba(56, 189, 248, 0.22);
-  --dp-highlight: rgba(255, 255, 255, 0.07);
-  --dp-header: rgba(6, 12, 26, 0.76);
-  --dp-accent: #38BDF8;
-  --dp-accent-soft: rgba(56, 189, 248, 0.14);
-  --dp-shadow-card: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 18px 40px -22px rgba(0, 0, 0, 0.85);
-  --dp-shadow-elevated: 0 1px 0 rgba(125, 211, 252, 0.12) inset, 0 24px 60px -20px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(56, 189, 248, 0.08);
-  --dp-glow-dot: rgba(56, 189, 248, 0.08);
-  color-scheme: dark;
-  background-color: var(--dp-canvas);
-  color: #F1F5F9;
-}
-
-/* ============================================================================
-   THEME 3 — CARBON LAB (Ultra-Minimal Matte Graphite Dark)
-   Inspired by Linear & Raycast — neutral architectural charcoal with sharp
-   specular edges and whisper-soft electric blue focus states.
-   ============================================================================ */
-html[data-theme="carbon"] {
-  --dp-canvas: #090B0F;
-  --dp-surface: rgba(18, 21, 28, 0.86);
-  --dp-surface-solid: #12151C;
-  --dp-surface-recessed: rgba(10, 12, 16, 0.9);
-  --dp-surface-raised: rgba(28, 32, 42, 0.85);
-  --dp-border: rgba(255, 255, 255, 0.085);
-  --dp-border-hover: rgba(96, 165, 250, 0.42);
-  --dp-border-strong: rgba(255, 255, 255, 0.14);
-  --dp-highlight: rgba(255, 255, 255, 0.065);
-  --dp-header: rgba(10, 12, 16, 0.8);
-  --dp-accent: #60A5FA;
-  --dp-accent-soft: rgba(96, 165, 250, 0.14);
-  --dp-shadow-card: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 16px 36px -20px rgba(0, 0, 0, 0.9);
-  --dp-shadow-elevated: 0 1px 0 rgba(255, 255, 255, 0.09) inset, 0 28px 64px -24px rgba(0, 0, 0, 0.95);
-  --dp-glow-dot: rgba(148, 163, 184, 0.05);
-  color-scheme: dark;
-  background-color: var(--dp-canvas);
-  color: #F3F4F6;
-}
-
-/* Shared Precision Dark Architecture (applied to both Blueprint & Carbon) */
-html.dark body {
-  background-color: var(--dp-canvas);
-  color: #F1F5F9;
-  background-image:
-    radial-gradient(ellipse 90% 42% at 50% -12%, var(--dp-accent-soft), transparent 68%),
-    radial-gradient(circle at 1px 1px, var(--dp-glow-dot) 1px, transparent 0);
-  background-size: 100% 100%, 28px 28px;
-  background-attachment: fixed;
-}
-
-html.dark main > div,
-html.dark .bg-\[\#F5F7FB\] {
-  background-color: transparent;
-}
-
-/* Hero diagnostic grid gets an authentic blueprint reticle look in dark themes */
-html.dark .bg-diagnostic-grid {
-  background-color: transparent !important;
-  background-image:
-    radial-gradient(ellipse 70% 60% at 72% 20%, rgba(56, 189, 248, 0.12), transparent 65%),
-    radial-gradient(ellipse 50% 40% at 15% 80%, rgba(37, 99, 235, 0.10), transparent 65%),
-    linear-gradient(to right, rgba(125, 211, 252, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(125, 211, 252, 0.055) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
-}
-
-html[data-theme="carbon"] .bg-diagnostic-grid {
-  background-image:
-    radial-gradient(ellipse 65% 55% at 72% 20%, rgba(96, 165, 250, 0.08), transparent 65%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 100% 100%, 36px 36px, 36px 36px;
-}
-
-/* Frosted glass header with luminous bottom hairline */
-html.dark header {
-  background-color: var(--dp-header) !important;
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  border-bottom-color: var(--dp-border) !important;
-  box-shadow: 0 1px 0 rgba(56, 189, 248, 0.08), 0 8px 30px -18px rgba(0, 0, 0, 0.85);
-}
-
-/* Glass-obsidian layered cards with 1px specular top edge */
-html.dark .shadow-soft {
-  background-color: var(--dp-surface) !important;
-  border-color: var(--dp-border) !important;
-  box-shadow: var(--dp-shadow-card);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-
-html.dark .shadow-soft:hover {
-  border-color: var(--dp-border-hover);
-}
-
-html.dark .shadow-elevated,
-html.dark .theme-popover {
-  background-color: var(--dp-surface-solid) !important;
-  border-color: var(--dp-border-strong) !important;
-  box-shadow: var(--dp-shadow-elevated);
-}
-
-/* Surface utility mapping */
-html.dark .bg-white {
-  background-color: var(--dp-surface);
-}
-html.dark .bg-white\/90 {
-  background-color: var(--dp-header);
-}
-html.dark .bg-\[\#F5F7FB\]\/80,
-html.dark .bg-\[\#F5F7FB\]\/70,
-html.dark .bg-\[\#F5F7FB\]\/60,
-html.dark .bg-\[\#F5F7FB\]\/50 {
-  background-color: var(--dp-surface-recessed);
-}
-html.dark .bg-slate-50,
-html.dark .bg-slate-50\/70 {
-  background-color: var(--dp-surface-recessed);
-}
-html.dark .bg-slate-100,
-html.dark .bg-slate-100\/80,
-html.dark .bg-slate-100\/90 {
-  background-color: var(--dp-surface-raised);
-}
-
-/* Recessed precision form inputs & dropdowns */
-html.dark input:not([type="checkbox"]):not([type="radio"]),
-html.dark select,
-html.dark textarea {
-  background-color: var(--dp-surface-recessed) !important;
-  border-color: var(--dp-border) !important;
-  color: #F1F5F9 !important;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
-}
-html.dark input:not([type="checkbox"]):not([type="radio"]):focus,
-html.dark select:focus,
-html.dark textarea:focus {
-  border-color: var(--dp-accent) !important;
-  box-shadow: 0 0 0 3px var(--dp-accent-soft), inset 0 1px 2px rgba(0, 0, 0, 0.25);
-}
-html.dark input::placeholder,
-html.dark textarea::placeholder {
-  color: #64748B !important;
-}
-
-/* Borders & Hairlines */
-html.dark .border-slate-100,
-html.dark .border-slate-200,
-html.dark .border-slate-200\/80,
-html.dark .border-slate-200\/70,
-html.dark .border-slate-300 {
-  border-color: var(--dp-border);
-}
-html.dark .divide-slate-100 > :not(:last-child) {
-  border-color: var(--dp-border);
-}
-
-/* Crisp typography hierarchy */
-html.dark .text-\[\#101B32\],
-html.dark .text-\[\#0F172A\] {
-  color: #F8FAFC;
-}
-html.dark .text-slate-700,
-html.dark .text-slate-600 {
-  color: #CBD5E1;
-}
-html.dark .text-slate-500 {
-  color: #94A3B8;
-}
-html.dark .text-\[\#2563EB\] {
-  color: var(--dp-accent);
-}
-
-/* Subtle top sheen on primary action buttons */
-html.dark button.bg-\[\#2563EB\],
-html.dark a > button.bg-\[\#2563EB\] {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    0 8px 24px -10px rgba(37, 99, 235, 0.65);
-}
-
-/* Architectural dark hover states */
-html.dark .hover\:bg-slate-50:hover,
-html.dark .hover\:bg-slate-100:hover,
-html.dark .hover\:bg-slate-100\/80:hover,
-html.dark .hover\:bg-slate-200\/80:hover {
-  background-color: rgba(255, 255, 255, 0.07);
-}
-
-/* Refined semantic tinted surfaces */
-html.dark .bg-blue-50,
-html.dark .bg-blue-50\/70,
-html.dark .bg-blue-50\/60,
-html.dark .bg-blue-50\/50,
-html.dark .bg-blue-50\/90 {
-  background-color: rgba(56, 189, 248, 0.11);
-}
-html.dark .border-blue-100,
-html.dark .border-blue-200,
-html.dark .border-blue-200\/80 {
-  border-color: rgba(56, 189, 248, 0.26);
-}
-html.dark .bg-emerald-50,
-html.dark .bg-emerald-50\/70,
-html.dark .bg-emerald-50\/60 {
-  background-color: rgba(16, 185, 129, 0.12);
-}
-html.dark .border-emerald-200,
-html.dark .border-emerald-200\/80 {
-  border-color: rgba(52, 211, 153, 0.28);
-}
-html.dark .text-emerald-950,
-html.dark .text-emerald-900,
-html.dark .text-emerald-800,
-html.dark .text-emerald-700 {
-  color: #6EE7B7;
-}
-html.dark .bg-amber-50,
-html.dark .bg-amber-50\/80,
-html.dark .bg-amber-50\/60,
-html.dark .bg-amber-50\/40 {
-  background-color: rgba(245, 158, 11, 0.11);
-}
-html.dark .border-amber-200,
-html.dark .border-amber-200\/80,
-html.dark .border-amber-200\/90 {
-  border-color: rgba(251, 191, 36, 0.28);
-}
-html.dark .text-amber-950,
-html.dark .text-amber-900,
-html.dark .text-amber-900\/90,
-html.dark .text-amber-800 {
-  color: #FCD34D;
-}
-html.dark .bg-orange-50,
-html.dark .bg-orange-50\/70,
-html.dark .bg-orange-50\/40 {
-  background-color: rgba(249, 115, 22, 0.13);
-}
-html.dark .border-orange-200,
-html.dark .border-orange-200\/80 {
-  border-color: rgba(251, 146, 60, 0.3);
-}
-html.dark .text-orange-900,
-html.dark .text-orange-800 {
-  color: #FDBA74;
-}
-html.dark .bg-sky-50 {
-  background-color: rgba(56, 189, 248, 0.12);
-}
-html.dark .border-sky-200,
-html.dark .border-sky-200\/80 {
-  border-color: rgba(56, 189, 248, 0.28);
-}
-html.dark .text-sky-900,
-html.dark .text-sky-700 {
-  color: #7DD3FC;
-}
-html.dark .text-blue-900,
-html.dark .text-blue-800,
-html.dark .text-blue-700 {
-  color: #93C5FD;
-}
-html.dark .bg-rose-50 {
-  background-color: rgba(244, 63, 94, 0.14);
-}
-html.dark .text-rose-900,
-html.dark .text-rose-800 {
-  color: #FDA4AF;
-}
-
-/* Footer precision hairline & surface */
-html.dark footer {
-  background-color: #040914;
-  border-top: 1px solid transparent;
-  background-image: linear-gradient(to right, transparent, rgba(56, 189, 248, 0.35), transparent);
-  background-size: 100% 1px;
-  background-repeat: no-repeat;
-  background-position: top;
-}
-html[data-theme="carbon"] footer {
-  background-color: #06070A;
-  background-image: linear-gradient(to right, transparent, rgba(148, 163, 184, 0.28), transparent);
-}
-
-/* Keep signature canvas pure white for crisp strokes & clean PDF exports */
-html.dark canvas.signature-canvas {
+/* Keep signature canvas pure white across all themes for clean ink & PDF embedding */
+canvas.signature-canvas {
   background-color: #FFFFFF !important;
 }
 
-/* Subtle custom scrollbar */
+/* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #EEF2F7;
-}
-html.dark ::-webkit-scrollbar-track {
-  background: #060B16;
+  background: var(--scrollbar-track);
 }
 ::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
+  background: var(--scrollbar-thumb);
   border-radius: 9999px;
 }
-html.dark ::-webkit-scrollbar-thumb {
-  background: #243554;
-}
 ::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
-}
-html.dark ::-webkit-scrollbar-thumb:hover {
-  background: #38BDF8;
+  background: var(--scrollbar-thumb-hover);
 }
 
-/* Print Styles for native bilingual Hindi + English reports */
+/* Print Styles — always crisp paper white & dark ink */
 @media print {
   @page {
     size: A4 portrait;

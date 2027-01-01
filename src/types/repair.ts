@@ -1,6 +1,8 @@
 export type Language = 'hi' | 'en'
 
-export type ThemeMode = 'light' | 'blueprint' | 'carbon'
+export type ThemeMode = 'light' | 'dark' | 'system'
+
+export type ResolvedTheme = 'light' | 'dark'
 
 export type RecordStatus = 'draft' | 'before_signed' | 'completed'
 

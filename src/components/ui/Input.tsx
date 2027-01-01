@@ -15,6 +15,9 @@ interface BaseFieldProps {
   id?: string
 }
 
+const inputBaseClasses =
+  'w-full rounded-xl border bg-[var(--surface-input)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors disabled:cursor-not-allowed disabled:bg-[var(--surface-secondary)] disabled:text-[var(--text-muted)]'
+
 export const TextField = forwardRef<
   HTMLInputElement,
   InputHTMLAttributes<HTMLInputElement> & BaseFieldProps
@@ -23,26 +26,26 @@ export const TextField = forwardRef<
   return (
     <div className="space-y-1.5">
       {label && (
-        <label htmlFor={fieldId} className="block text-sm font-semibold text-[#101B32]">
+        <label htmlFor={fieldId} className="block text-sm font-semibold text-[var(--text-primary)]">
           {label}
-          {required && <span className="ml-1 text-[#2563EB]">*</span>}
+          {required && <span className="ml-1 text-[var(--primary)]">*</span>}
         </label>
       )}
       <input
         ref={ref}
         id={fieldId}
         className={cn(
-          'min-h-11 w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 transition',
-          'disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500',
+          'min-h-11 px-3.5 py-2.5',
+          inputBaseClasses,
           error
-            ? 'border-rose-400 focus:border-rose-500'
-            : 'border-slate-200 hover:border-slate-300 focus:border-[#2563EB]',
+            ? 'border-[var(--danger)] focus:border-[var(--danger)]'
+            : 'border-[var(--border)] hover:border-[var(--border-strong)] focus:border-[var(--primary)]',
           className,
         )}
         {...props}
       />
-      {helper && !error && <p className="text-xs leading-relaxed text-slate-500">{helper}</p>}
-      {error && <p className="text-xs font-medium text-rose-600">{error}</p>}
+      {helper && !error && <p className="text-xs leading-relaxed text-[var(--text-muted)]">{helper}</p>}
+      {error && <p className="text-xs font-medium text-[var(--danger)]">{error}</p>}
     </div>
   )
 })
@@ -55,9 +58,9 @@ export const TextAreaField = forwardRef<
   return (
     <div className="space-y-1.5">
       {label && (
-        <label htmlFor={fieldId} className="block text-sm font-semibold text-[#101B32]">
+        <label htmlFor={fieldId} className="block text-sm font-semibold text-[var(--text-primary)]">
           {label}
-          {required && <span className="ml-1 text-[#2563EB]">*</span>}
+          {required && <span className="ml-1 text-[var(--primary)]">*</span>}
         </label>
       )}
       <textarea
@@ -65,17 +68,17 @@ export const TextAreaField = forwardRef<
         id={fieldId}
         rows={rows}
         className={cn(
-          'w-full resize-y rounded-xl border bg-white px-3.5 py-2.5 text-sm leading-relaxed text-[#0F172A] placeholder:text-slate-400 transition',
-          'disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500',
+          'resize-y px-3.5 py-2.5 leading-relaxed',
+          inputBaseClasses,
           error
-            ? 'border-rose-400 focus:border-rose-500'
-            : 'border-slate-200 hover:border-slate-300 focus:border-[#2563EB]',
+            ? 'border-[var(--danger)] focus:border-[var(--danger)]'
+            : 'border-[var(--border)] hover:border-[var(--border-strong)] focus:border-[var(--primary)]',
           className,
         )}
         {...props}
       />
-      {helper && !error && <p className="text-xs leading-relaxed text-slate-500">{helper}</p>}
-      {error && <p className="text-xs font-medium text-rose-600">{error}</p>}
+      {helper && !error && <p className="text-xs leading-relaxed text-[var(--text-muted)]">{helper}</p>}
+      {error && <p className="text-xs font-medium text-[var(--danger)]">{error}</p>}
     </div>
   )
 })
@@ -88,9 +91,9 @@ export const SelectField = forwardRef<
   return (
     <div className="space-y-1.5">
       {label && (
-        <label htmlFor={fieldId} className="block text-sm font-semibold text-[#101B32]">
+        <label htmlFor={fieldId} className="block text-sm font-semibold text-[var(--text-primary)]">
           {label}
-          {required && <span className="ml-1 text-[#2563EB]">*</span>}
+          {required && <span className="ml-1 text-[var(--primary)]">*</span>}
         </label>
       )}
       <div className="relative">
@@ -98,21 +101,21 @@ export const SelectField = forwardRef<
           ref={ref}
           id={fieldId}
           className={cn(
-            'min-h-11 w-full cursor-pointer appearance-none rounded-xl border bg-white py-2.5 pr-10 pl-3.5 text-sm text-[#0F172A] transition',
-            'disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500',
+            'min-h-11 cursor-pointer appearance-none py-2.5 pr-10 pl-3.5',
+            inputBaseClasses,
             error
-              ? 'border-rose-400 focus:border-rose-500'
-              : 'border-slate-200 hover:border-slate-300 focus:border-[#2563EB]',
+              ? 'border-[var(--danger)] focus:border-[var(--danger)]'
+              : 'border-[var(--border)] hover:border-[var(--border-strong)] focus:border-[var(--primary)]',
             className,
           )}
           {...props}
         >
           {children}
         </select>
-        <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
       </div>
-      {helper && !error && <p className="text-xs leading-relaxed text-slate-500">{helper}</p>}
-      {error && <p className="text-xs font-medium text-rose-600">{error}</p>}
+      {helper && !error && <p className="text-xs leading-relaxed text-[var(--text-muted)]">{helper}</p>}
+      {error && <p className="text-xs font-medium text-[var(--danger)]">{error}</p>}
     </div>
   )
 })

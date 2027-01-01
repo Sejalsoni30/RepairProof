@@ -166,7 +166,9 @@ export function RecordDetailPage() {
   if (loading) {
     return (
       <div className="mx-auto max-w-5xl px-4 py-16">
-        <Card className="py-12 text-center text-sm text-slate-500">{t.common.loading}</Card>
+        <Card className="py-12 text-center text-sm text-[var(--text-muted)]">
+          {t.common.loading}
+        </Card>
       </div>
     )
   }
@@ -195,7 +197,7 @@ export function RecordDetailPage() {
       <div className="no-print mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10 lg:px-8">
         <Link
           to="/records"
-          className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 transition hover:text-[#101B32]"
+          className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]"
         >
           <ArrowLeft className="h-4 w-4" />
           {t.detail.backToRecords}
@@ -206,18 +208,18 @@ export function RecordDetailPage() {
           <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-sm font-extrabold text-[#101B32]">
+                <span className="font-mono text-sm font-extrabold text-[var(--text-primary)]">
                   {record.recordCode}
                 </span>
                 <RecordStatusBadge status={record.status} />
                 <Badge tone="navy">v{record.version}</Badge>
                 {record.isDemo && <Badge tone="cyan">{t.common.demoBadge}</Badge>}
               </div>
-              <h1 className="text-2xl font-extrabold text-[#101B32] sm:text-3xl">
+              <h1 className="text-2xl font-extrabold text-[var(--text-primary)] sm:text-3xl">
                 {[record.device.brand, record.device.model].filter(Boolean).join(' ') ||
                   t.detail.title}
               </h1>
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-[var(--text-secondary)]">
                 {record.repair.shopName || t.common.notRecorded}
                 {record.device.ownerName ? ` · ${record.device.ownerName}` : ''}
                 {record.repair.expectedCompletionDate
@@ -272,7 +274,7 @@ export function RecordDetailPage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
             <div className="flex flex-wrap items-center gap-2">
               {!locked && (
                 <>
@@ -315,7 +317,7 @@ export function RecordDetailPage() {
             <Button
               size="sm"
               variant="ghost"
-              className="text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+              className="text-[var(--danger)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger)]"
               icon={<Trash2 className="h-4 w-4" />}
               onClick={() => setDeleteOpen(true)}
             >
@@ -325,8 +327,8 @@ export function RecordDetailPage() {
         </Card>
 
         {record.isDemo && (
-          <div className="mb-6 flex items-start gap-2.5 rounded-2xl border border-sky-200 bg-sky-5 px-4 py-3 text-xs font-medium text-sky-900 sm:text-sm">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-700" />
+          <div className="mb-6 flex items-start gap-2.5 rounded-2xl border border-[var(--accent-border)] bg-[var(--accent-soft)] px-4 py-3 text-xs font-medium text-[var(--text-primary)] sm:text-sm">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
             <span>{t.common.demoRecordNotice}</span>
           </div>
         )}
@@ -345,29 +347,39 @@ export function RecordDetailPage() {
 
           <div className="space-y-5 lg:col-span-7">
             <Card className="space-y-3">
-              <h2 className="text-base font-bold text-[#101B32]">{t.wizard.review.deviceSummary}</h2>
+              <h2 className="text-base font-bold text-[var(--text-primary)]">
+                {t.wizard.review.deviceSummary}
+              </h2>
               <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
                 <div>
-                  <dt className="text-xs text-slate-500">{t.wizard.device.brand}</dt>
-                  <dd className="font-semibold text-[#101B32]">{record.device.brand || '—'}</dd>
+                  <dt className="text-xs text-[var(--text-muted)]">{t.wizard.device.brand}</dt>
+                  <dd className="font-semibold text-[var(--text-primary)]">
+                    {record.device.brand || '—'}
+                  </dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-slate-500">{t.wizard.device.model}</dt>
-                  <dd className="font-semibold text-[#101B32]">{record.device.model || '—'}</dd>
+                  <dt className="text-xs text-[var(--text-muted)]">{t.wizard.device.model}</dt>
+                  <dd className="font-semibold text-[var(--text-primary)]">
+                    {record.device.model || '—'}
+                  </dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-slate-500">{t.wizard.device.androidVersion}</dt>
-                  <dd className="font-semibold text-[#101B32]">
+                  <dt className="text-xs text-[var(--text-muted)]">
+                    {t.wizard.device.androidVersion}
+                  </dt>
+                  <dd className="font-semibold text-[var(--text-primary)]">
                     {record.device.androidVersion || '—'}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-slate-500">{t.wizard.device.ownerName}</dt>
-                  <dd className="font-semibold text-[#101B32]">{record.device.ownerName || '—'}</dd>
+                  <dt className="text-xs text-[var(--text-muted)]">{t.wizard.device.ownerName}</dt>
+                  <dd className="font-semibold text-[var(--text-primary)]">
+                    {record.device.ownerName || '—'}
+                  </dd>
                 </div>
                 <div className="col-span-2">
-                  <dt className="text-xs text-slate-500">IMEI</dt>
-                  <dd className="font-semibold text-[#101B32]">
+                  <dt className="text-xs text-[var(--text-muted)]">IMEI</dt>
+                  <dd className="font-semibold text-[var(--text-primary)]">
                     {record.device.imeiEnabled && record.device.imei
                       ? maskImei(record.device.imei)
                       : t.common.noneReported}
@@ -377,64 +389,80 @@ export function RecordDetailPage() {
             </Card>
 
             <Card className="space-y-3">
-              <h2 className="text-base font-bold text-[#101B32]">{t.detail.repairSectionTitle}</h2>
+              <h2 className="text-base font-bold text-[var(--text-primary)]">
+                {t.detail.repairSectionTitle}
+              </h2>
               <dl className="grid gap-3 text-sm sm:grid-cols-2">
                 <div>
-                  <dt className="text-xs text-slate-500">{t.wizard.shop.shopName}</dt>
-                  <dd className="font-semibold text-[#101B32]">{record.repair.shopName || '—'}</dd>
+                  <dt className="text-xs text-[var(--text-muted)]">{t.wizard.shop.shopName}</dt>
+                  <dd className="font-semibold text-[var(--text-primary)]">
+                    {record.repair.shopName || '—'}
+                  </dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-slate-500">{t.wizard.shop.technicianName}</dt>
-                  <dd className="font-medium text-slate-700">
+                  <dt className="text-xs text-[var(--text-muted)]">
+                    {t.wizard.shop.technicianName}
+                  </dt>
+                  <dd className="font-medium text-[var(--text-secondary)]">
                     {record.repair.technicianName || '—'}
                   </dd>
                 </div>
                 {record.repair.shopPhone && (
                   <div>
-                    <dt className="text-xs text-slate-500">Phone</dt>
-                    <dd className="font-medium text-slate-700">{record.repair.shopPhone}</dd>
+                    <dt className="text-xs text-[var(--text-muted)]">Phone</dt>
+                    <dd className="font-medium text-[var(--text-secondary)]">
+                      {record.repair.shopPhone}
+                    </dd>
                   </div>
                 )}
                 {record.repair.expectedCompletionDate && (
                   <div>
-                    <dt className="text-xs text-slate-500">Expected Completion</dt>
-                    <dd className="font-medium text-slate-700">
+                    <dt className="text-xs text-[var(--text-muted)]">Expected Completion</dt>
+                    <dd className="font-medium text-[var(--text-secondary)]">
                       {record.repair.expectedCompletionDate}
                     </dd>
                   </div>
                 )}
                 <div>
-                  <dt className="text-xs text-slate-500">{t.wizard.shop.estimatedCost}</dt>
-                  <dd className="font-extrabold text-[#101B32]">
+                  <dt className="text-xs text-[var(--text-muted)]">
+                    {t.wizard.shop.estimatedCost}
+                  </dt>
+                  <dd className="font-extrabold tabular-nums text-[var(--text-primary)]">
                     {formatINR(record.repair.estimatedCost)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-slate-500">{t.wizard.shop.reportedIssue}</dt>
-                  <dd className="font-medium text-slate-700">
+                  <dt className="text-xs text-[var(--text-muted)]">
+                    {t.wizard.shop.reportedIssue}
+                  </dt>
+                  <dd className="font-medium text-[var(--text-secondary)]">
                     {record.repair.reportedIssue || '—'}
                   </dd>
                 </div>
                 <div className="sm:col-span-2">
-                  <dt className="text-xs text-slate-500">{t.wizard.shop.proposedRepair}</dt>
-                  <dd className="font-medium text-slate-700">
+                  <dt className="text-xs text-[var(--text-muted)]">
+                    {t.wizard.shop.proposedRepair}
+                  </dt>
+                  <dd className="font-medium text-[var(--text-secondary)]">
                     {record.repair.proposedRepair || '—'}
                   </dd>
                 </div>
                 {record.repair.initialInspectionNotes && (
-                  <div className="sm:col-span-2 rounded-xl bg-[#F5F7FB] p-3">
-                    <dt className="text-xs font-bold text-slate-600">Shop Inspection Notes</dt>
-                    <dd className="mt-0.5 text-xs text-slate-700">
+                  <div className="rounded-xl bg-[var(--surface-secondary)] p-3 sm:col-span-2">
+                    <dt className="text-xs font-bold text-[var(--text-secondary)]">
+                      Shop Inspection Notes
+                    </dt>
+                    <dd className="mt-0.5 text-xs text-[var(--text-primary)]">
                       {record.repair.initialInspectionNotes}
                     </dd>
                   </div>
                 )}
                 {record.repair.shopDamageObservations && (
-                  <div className="sm:col-span-2 rounded-xl bg-[#F5F7FB] p-3">
-                    <dt className="text-xs font-bold text-slate-600">
+                  <div className="rounded-xl bg-[var(--surface-secondary)] p-3 sm:col-span-2">
+                    <dt className="text-xs font-bold text-[var(--text-secondary)]">
                       Shop Damage Observations
                     </dt>
-                    <dd className="mt-0.5 text-xs text-slate-700">
+                    <dd className="mt-0.5 text-xs text-[var(--text-primary)]">
                       {record.repair.shopDamageObservations}
                     </dd>
                   </div>
@@ -447,38 +475,52 @@ export function RecordDetailPage() {
         {/* Comparison Summary Cards */}
         {hasAfter && (
           <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <Card className="border-emerald-200 bg-emerald-50/70 p-4">
-              <p className="text-2xl font-extrabold text-emerald-800">{comparison.noChange}</p>
-              <p className="text-xs font-bold text-emerald-900">{t.comparison.no_change}</p>
+            <Card className="border-[var(--success-border)] bg-[var(--success-bg)] p-4">
+              <p className="text-2xl font-extrabold tabular-nums text-[var(--success)]">
+                {comparison.noChange}
+              </p>
+              <p className="text-xs font-bold text-[var(--text-primary)]">
+                {t.comparison.no_change}
+              </p>
             </Card>
-            <Card className="border-blue-200 bg-blue-50/70 p-4">
-              <p className="text-2xl font-extrabold text-blue-800">{comparison.issueResolved}</p>
-              <p className="text-xs font-bold text-blue-900">{t.comparison.issue_resolved}</p>
+            <Card className="border-[var(--primary-soft-border)] bg-[var(--primary-soft)] p-4">
+              <p className="text-2xl font-extrabold tabular-nums text-[var(--primary)]">
+                {comparison.issueResolved}
+              </p>
+              <p className="text-xs font-bold text-[var(--text-primary)]">
+                {t.comparison.issue_resolved}
+              </p>
             </Card>
-            <Card className="border-orange-200 bg-orange-50/70 p-4">
-              <p className="text-2xl font-extrabold text-orange-800">
+            <Card className="border-[var(--orange-border)] bg-[var(--orange-bg)] p-4">
+              <p className="text-2xl font-extrabold tabular-nums text-[var(--orange)]">
                 {comparison.newIssueDetected}
               </p>
-              <p className="text-xs font-bold text-orange-900">{t.comparison.new_issue_detected}</p>
+              <p className="text-xs font-bold text-[var(--text-primary)]">
+                {t.comparison.new_issue_detected}
+              </p>
             </Card>
-            <Card className="border-slate-200 bg-slate-100 p-4">
-              <p className="text-2xl font-extrabold text-slate-800">{comparison.unableToTest}</p>
-              <p className="text-xs font-bold text-slate-700">{t.comparison.unable_to_test}</p>
+            <Card className="border-[var(--border)] bg-[var(--surface-secondary)] p-4">
+              <p className="text-2xl font-extrabold tabular-nums text-[var(--text-primary)]">
+                {comparison.unableToTest}
+              </p>
+              <p className="text-xs font-bold text-[var(--text-secondary)]">
+                {t.comparison.unable_to_test}
+              </p>
             </Card>
           </div>
         )}
 
         {/* Hardware Checklist & Comparison Table */}
         <Card className="mb-6 overflow-hidden p-0">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4 sm:px-6">
-            <h2 className="text-base font-bold text-[#101B32] sm:text-lg">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-5 py-4 sm:px-6">
+            <h2 className="text-base font-bold text-[var(--text-primary)] sm:text-lg">
               {hasAfter ? t.detail.comparisonSectionTitle : t.detail.beforeSectionTitle}
             </h2>
             <Badge tone="cyan">{t.common.userReportedBadge}</Badge>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">
-              <thead className="bg-[#F5F7FB] text-xs font-bold text-slate-600 uppercase">
+              <thead className="bg-[var(--surface-secondary)] text-xs font-bold text-[var(--text-secondary)] uppercase">
                 <tr>
                   <th className="px-5 py-3">{t.after.colCheck}</th>
                   <th className="px-4 py-3">{t.after.colBefore}</th>
@@ -487,36 +529,40 @@ export function RecordDetailPage() {
                   <th className="px-4 py-3">{t.after.colNotes}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[var(--border)]">
                 {HARDWARE_TESTS.map((test, idx) => {
                   const row = comparison.rows[idx]
                   return (
                     <tr
                       key={test.id}
                       className={cn(
-                        'align-top',
+                        'align-top transition-colors hover:bg-[var(--surface-secondary)]/60',
                         hasAfter &&
                           row.result === 'new_issue_detected' &&
-                          'border-l-4 border-l-orange-500 bg-orange-50/40',
+                          'border-l-4 border-l-[var(--orange)] bg-[var(--orange-bg)]',
                         hasAfter &&
                           row.result === 'issue_resolved' &&
-                          'border-l-4 border-l-blue-500 bg-blue-50/35',
+                          'border-l-4 border-l-[var(--primary)] bg-[var(--primary-soft)]',
                       )}
                     >
-                      <td className="px-5 py-3 font-bold text-[#101B32]">
+                      <td className="px-5 py-3 font-bold text-[var(--text-primary)]">
                         {lang === 'hi' ? test.hi.label : test.en.label}
                       </td>
                       <td className="px-4 py-3">
                         <CheckStatusBadge status={row.before.status} />
                         {row.before.measuredValue && (
-                          <p className="mt-1 text-xs text-slate-600">{row.before.measuredValue}</p>
+                          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                            {row.before.measuredValue}
+                          </p>
                         )}
                       </td>
                       {hasAfter && (
                         <td className="px-4 py-3">
                           <CheckStatusBadge status={row.after.status} />
                           {row.after.measuredValue && (
-                            <p className="mt-1 text-xs text-slate-600">{row.after.measuredValue}</p>
+                            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                              {row.after.measuredValue}
+                            </p>
                           )}
                         </td>
                       )}
@@ -525,7 +571,7 @@ export function RecordDetailPage() {
                           <ComparisonStatusBadge result={row.result} />
                         </td>
                       )}
-                      <td className="px-4 py-3 text-xs text-slate-600">
+                      <td className="px-4 py-3 text-xs text-[var(--text-secondary)]">
                         {[
                           row.before.status === 'skipped'
                             ? row.before.skipReason
@@ -542,16 +588,19 @@ export function RecordDetailPage() {
             </table>
           </div>
           {record.afterNotes && (
-            <div className="border-t border-slate-100 bg-[#F5F7FB] px-5 py-3.5 text-xs text-slate-700 sm:px-6 sm:text-sm">
-              <strong>{t.after.overallNotesLabel}:</strong> {record.afterNotes}
+            <div className="border-t border-[var(--border)] bg-[var(--surface-secondary)] px-5 py-3.5 text-xs text-[var(--text-secondary)] sm:px-6 sm:text-sm">
+              <strong className="text-[var(--text-primary)]">{t.after.overallNotesLabel}:</strong>{' '}
+              {record.afterNotes}
             </div>
           )}
         </Card>
 
         {/* Separated Before & After Evidence Management */}
         <Card className="mb-6 space-y-5">
-          <h2 className="text-base font-bold text-[#101B32]">
-            {lang === 'hi' ? 'साक्ष्य प्रबंधन (पहले और बाद अलग)' : 'Evidence Management (Before & After)'}
+          <h2 className="text-base font-bold text-[var(--text-primary)]">
+            {lang === 'hi'
+              ? 'साक्ष्य प्रबंधन (पहले और बाद अलग)'
+              : 'Evidence Management (Before & After)'}
           </h2>
           <EvidenceManager
             recordId={record.id}
@@ -561,7 +610,7 @@ export function RecordDetailPage() {
             readOnly={locked}
             onChange={setAttachments}
           />
-          <div className="border-t border-slate-100 pt-4">
+          <div className="border-t border-[var(--border)] pt-4">
             <EvidenceManager
               recordId={record.id}
               phase="after"
@@ -574,7 +623,9 @@ export function RecordDetailPage() {
 
         {/* Dual Signatures */}
         <Card className="mb-6 space-y-4">
-          <h2 className="text-base font-bold text-[#101B32]">{t.detail.signaturesTitle}</h2>
+          <h2 className="text-base font-bold text-[var(--text-primary)]">
+            {t.detail.signaturesTitle}
+          </h2>
           <div className="grid gap-4 sm:grid-cols-2">
             {[
               { title: t.sign.ownerSection, sig: record.signatures.owner },
@@ -582,25 +633,31 @@ export function RecordDetailPage() {
             ].map((item) => (
               <div
                 key={item.title}
-                className="rounded-2xl border border-slate-200 bg-[#F5F7FB]/70 p-4"
+                className="rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] p-4"
               >
-                <p className="text-xs font-bold text-slate-600 uppercase">{item.title}</p>
+                <p className="text-xs font-bold text-[var(--text-secondary)] uppercase">
+                  {item.title}
+                </p>
                 {item.sig ? (
                   <>
-                    <div className="mt-2 rounded-xl border border-slate-200 bg-white p-2">
+                    <div className="mt-2 rounded-xl border border-[var(--border)] bg-white p-2">
                       <img
                         src={item.sig.dataUrl}
                         alt={item.title}
                         className="h-24 w-full object-contain"
                       />
                     </div>
-                    <p className="mt-2 text-sm font-bold text-[#101B32]">{item.sig.name}</p>
-                    <p className="text-xs text-slate-500">
+                    <p className="mt-2 text-sm font-bold text-[var(--text-primary)]">
+                      {item.sig.name}
+                    </p>
+                    <p className="text-xs text-[var(--text-muted)]">
                       {t.sign.timestampLabel}: {formatDateTime(item.sig.signedAt, lang)}
                     </p>
                   </>
                 ) : (
-                  <p className="py-8 text-center text-xs text-slate-400">{t.sign.unsignedStatus}</p>
+                  <p className="py-8 text-center text-xs text-[var(--text-muted)]">
+                    {t.sign.unsignedStatus}
+                  </p>
                 )}
               </div>
             ))}
@@ -609,13 +666,10 @@ export function RecordDetailPage() {
 
         {/* Immutable Version History */}
         <div className="mb-6">
-          <VersionHistoryPanel
-            record={record}
-            onCreateNewVersion={handleCreateNewVersion}
-          />
+          <VersionHistoryPanel record={record} onCreateNewVersion={handleCreateNewVersion} />
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs leading-relaxed text-slate-600">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]">
           {t.common.neutralNotice}
         </div>
       </div>
@@ -643,7 +697,9 @@ export function RecordDetailPage() {
           </>
         }
       >
-        <p className="font-mono text-sm font-bold text-[#101B32]">{record.recordCode}</p>
+        <p className="font-mono text-sm font-bold text-[var(--text-primary)]">
+          {record.recordCode}
+        </p>
       </Modal>
     </>
   )

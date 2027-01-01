@@ -45,27 +45,29 @@ export function SoftwareSnapshotStep({
 
   return (
     <Card className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border)] pb-4">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
             <Cpu className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-[#101B32] sm:text-xl">
+            <h2 className="text-lg font-bold text-[var(--text-primary)] sm:text-xl">
               {t.wizard.software.title}
             </h2>
-            <p className="mt-0.5 text-sm text-slate-600">{t.wizard.software.subtitle}</p>
+            <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
+              {t.wizard.software.subtitle}
+            </p>
           </div>
         </div>
         <Badge tone="cyan">{t.common.userReportedBadge}</Badge>
       </div>
 
       {/* Explicit Honest Browser Limitation Callout */}
-      <div className="flex items-start gap-3 rounded-2xl border border-blue-200/80 bg-blue-50/70 px-4 py-3.5 text-[#101B32]">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#2563EB]" />
+      <div className="flex items-start gap-3 rounded-2xl border border-[var(--primary-soft-border)] bg-[var(--primary-soft)] px-4 py-3.5 text-[var(--text-primary)]">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]" />
         <div className="text-xs leading-relaxed sm:text-sm">
           <p className="font-bold">{t.wizard.software.browserNoticeTitle}</p>
-          <p className="mt-0.5 text-slate-700">{t.wizard.software.browserNoticeBody}</p>
+          <p className="mt-0.5 text-[var(--text-secondary)]">{t.wizard.software.browserNoticeBody}</p>
         </div>
       </div>
 
@@ -138,19 +140,19 @@ export function SoftwareSnapshotStep({
         </div>
       </div>
 
-      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-[#F5F7FB] p-4">
+      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] p-4">
         <input
           type="checkbox"
           checked={form.selfReportedConfirmed}
           onChange={(e) => update('selfReportedConfirmed', e.target.checked)}
-          className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#2563EB] accent-[#2563EB]"
+          className="mt-0.5 h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--primary)]"
         />
-        <span className="text-xs leading-relaxed font-medium text-slate-700 sm:text-sm">
+        <span className="text-xs leading-relaxed font-medium text-[var(--text-secondary)] sm:text-sm">
           {t.wizard.software.confirmLabel}
         </span>
       </label>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-5">
         <Button variant="secondary" icon={<ArrowLeft className="h-4 w-4" />} onClick={onBack}>
           {t.common.back}
         </Button>

@@ -37,14 +37,14 @@ export function VersionHistoryPanel({ record, onCreateNewVersion }: VersionHisto
 
   return (
     <Card className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border)] pb-3">
         <div className="flex items-start gap-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[#101B32]">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-secondary)] text-[var(--primary)]">
             <History className="h-4.5 w-4.5" />
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-bold text-[#101B32]">
+              <h2 className="text-base font-bold text-[var(--text-primary)]">
                 {lang === 'hi' ? 'संस्करण इतिहास (Version History)' : 'Version History'}
               </h2>
               <Badge tone="navy">v{record.version}</Badge>
@@ -55,7 +55,7 @@ export function VersionHistoryPanel({ record, onCreateNewVersion }: VersionHisto
                 </Badge>
               )}
             </div>
-            <p className="mt-0.5 text-xs text-slate-600">
+            <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
               {lang === 'hi'
                 ? 'हस्ताक्षरित रिपोर्ट कभी भी चुपचाप बदली नहीं जाती। बदलाव के लिए नया वर्ज़न बनता है।'
                 : 'Acknowledged reports are never silently edited. Corrections archive the current snapshot and create a new version.'}
@@ -69,12 +69,14 @@ export function VersionHistoryPanel({ record, onCreateNewVersion }: VersionHisto
           icon={<GitBranch className="h-3.5 w-3.5" />}
           onClick={() => setModalOpen(true)}
         >
-          {lang === 'hi' ? `नया वर्ज़न बनाएं (v${record.version + 1})` : `Create New Version (v${record.version + 1})`}
+          {lang === 'hi'
+            ? `नया वर्ज़न बनाएं (v${record.version + 1})`
+            : `Create New Version (v${record.version + 1})`}
         </Button>
       </div>
 
       {record.versions.length === 0 ? (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-[var(--text-muted)]">
           {lang === 'hi'
             ? `अभी केवल मूल संस्करण v${record.version} मौजूद है।`
             : `Only current version v${record.version} exists — no archived revisions yet.`}
@@ -84,19 +86,21 @@ export function VersionHistoryPanel({ record, onCreateNewVersion }: VersionHisto
           {[...record.versions].reverse().map((ver) => (
             <li
               key={ver.version}
-              className="rounded-xl border border-slate-200 bg-[#F5F7FB] p-3 text-xs"
+              className="rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] p-3 text-xs"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-bold text-[#101B32]">
+                <span className="font-bold text-[var(--text-primary)]">
                   v{ver.version} ({lang === 'hi' ? 'संग्रहीत स्नैपशॉट' : 'Archived snapshot'})
                 </span>
-                <span className="text-slate-500">{formatDateTime(ver.archivedAt, lang)}</span>
+                <span className="text-[var(--text-muted)]">
+                  {formatDateTime(ver.archivedAt, lang)}
+                </span>
               </div>
-              <p className="mt-1 text-slate-600">
+              <p className="mt-1 text-[var(--text-secondary)]">
                 <strong>{lang === 'hi' ? 'कारण' : 'Reason'}:</strong> {ver.reason} ·{' '}
                 <span>{ver.actorName}</span>
               </p>
-              <p className="mt-0.5 text-[11px] text-slate-500">
+              <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
                 {ver.snapshot.device.brand} {ver.snapshot.device.model} · Estimate:{' '}
                 {ver.snapshot.repair.estimatedCost || '—'} · Stage: {ver.snapshot.lifecycleStage}
               </p>

@@ -61,13 +61,13 @@ export function AuthPage() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
       <div className="mb-6 text-center">
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#101B32] text-[#38BDF8]">
+        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#17233C] text-[#38BDF8] dark:bg-[var(--surface)]">
           {isConfigured ? <Cloud className="h-6 w-6" /> : <Database className="h-6 w-6" />}
         </div>
-        <h1 className="text-2xl font-extrabold text-[#101B32] sm:text-3xl">
+        <h1 className="text-2xl font-extrabold text-[var(--text-primary)] sm:text-3xl">
           {lang === 'hi' ? 'RepairProof खाता और क्लाउड सिंक' : 'RepairProof Account & Cloud Sync'}
         </h1>
-        <p className="mt-1.5 text-sm text-slate-600">
+        <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
           {lang === 'hi'
             ? 'Supabase Auth, PostgreSQL, Storage और Realtime के लिए तैयार।'
             : 'Powered by Supabase Auth, PostgreSQL, Storage, and Realtime.'}
@@ -76,15 +76,15 @@ export function AuthPage() {
 
       {!isConfigured ? (
         <Card className="space-y-5">
-          <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 p-4 text-sm text-amber-950">
-            <CloudOff className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+          <div className="flex items-start gap-3 rounded-2xl border border-[var(--warning-border)] bg-[var(--warning-bg)] p-4 text-sm text-[var(--warning)]">
+            <CloudOff className="mt-0.5 h-5 w-5 shrink-0" />
             <div>
               <p className="font-bold">
                 {lang === 'hi'
                   ? 'अभी Local-First Mode (IndexedDB) सक्रिय है'
                   : 'Currently running in Local-First Mode (IndexedDB)'}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-amber-900/90 sm:text-sm">
+              <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
                 {lang === 'hi'
                   ? 'Supabase अभी कनेक्ट नहीं है, इसलिए सभी रिकॉर्ड और फोटो सुरक्षित रूप से आपके ब्राउज़र में काम कर रहे हैं। क्लाउड लॉगिन और क्रॉस-डिवाइस शॉप पोर्टल चालू करने के लिए ये चरण पूरे करें:'
                   : 'Supabase environment variables are not configured yet, so every feature currently runs cleanly inside your browser’s IndexedDB. To enable cloud authentication, PostgreSQL persistence, private photo storage, and cross-device realtime updates:'}
@@ -92,7 +92,7 @@ export function AuthPage() {
             </div>
           </div>
 
-          <ol className="list-decimal space-y-2.5 pl-5 text-sm text-slate-700">
+          <ol className="list-decimal space-y-2.5 pl-5 text-sm text-[var(--text-secondary)]">
             <li>
               {lang === 'hi'
                 ? 'एक नया Supabase प्रोजेक्ट बनाएं।'
@@ -102,7 +102,7 @@ export function AuthPage() {
               {lang === 'hi'
                 ? 'Supabase SQL Editor में इस रिपो की फाइल '
                 : 'Run the SQL migration file '}
-              <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold">
+              <code className="rounded bg-[var(--surface-secondary)] px-1.5 py-0.5 text-xs font-semibold text-[var(--text-primary)]">
                 supabase/schema.sql
               </code>
               {lang === 'hi'
@@ -113,7 +113,7 @@ export function AuthPage() {
               {lang === 'hi'
                 ? 'प्रोजेक्ट रूट में .env फाइल बनाएं और भरें:'
                 : 'Copy .env.example to .env and set:'}
-              <pre className="mt-2 overflow-x-auto rounded-xl bg-[#101B32] p-3 text-xs text-[#38BDF8]">
+              <pre className="mt-2 overflow-x-auto rounded-xl border border-[var(--border)] bg-[#0F192A] p-3 text-xs text-[#38BDF8]">
                 {`VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co\nVITE_SUPABASE_ANON_KEY=YOUR_ANON_KEY`}
               </pre>
             </li>
@@ -122,7 +122,7 @@ export function AuthPage() {
             </li>
           </ol>
 
-          <div className="flex flex-wrap justify-between gap-3 border-t border-slate-100 pt-4">
+          <div className="flex flex-wrap justify-between gap-3 border-t border-[var(--border)] pt-4">
             <Link to="/dashboard">
               <Button variant="primary">
                 {lang === 'hi' ? 'डैशबोर्ड पर जारी रखें' : 'Continue to Dashboard'}
@@ -143,8 +143,8 @@ export function AuthPage() {
                 <Cloud className="h-3.5 w-3.5" />
                 Supabase Connected
               </Badge>
-              <h2 className="mt-2 text-lg font-bold text-[#101B32]">{user.email}</h2>
-              <p className="text-xs text-slate-500">User ID: {user.id}</p>
+              <h2 className="mt-2 text-lg font-bold text-[var(--text-primary)]">{user.email}</h2>
+              <p className="text-xs text-[var(--text-muted)]">User ID: {user.id}</p>
             </div>
             <Button
               variant="secondary"
@@ -162,7 +162,7 @@ export function AuthPage() {
         </Card>
       ) : (
         <Card className="space-y-5">
-          <div className="flex rounded-xl border border-slate-200 bg-slate-100 p-1">
+          <div className="flex rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] p-1">
             <button
               type="button"
               onClick={() => {
@@ -171,8 +171,8 @@ export function AuthPage() {
               }}
               className={`flex-1 cursor-pointer rounded-lg py-2 text-sm font-bold transition ${
                 mode === 'signin'
-                  ? 'bg-white text-[#101B32] shadow-xs'
-                  : 'text-slate-600 hover:text-[#101B32]'
+                  ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-xs'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
               {lang === 'hi' ? 'साइन इन' : 'Sign In'}
@@ -185,8 +185,8 @@ export function AuthPage() {
               }}
               className={`flex-1 cursor-pointer rounded-lg py-2 text-sm font-bold transition ${
                 mode === 'signup'
-                  ? 'bg-white text-[#101B32] shadow-xs'
-                  : 'text-slate-600 hover:text-[#101B32]'
+                  ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-xs'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
               {lang === 'hi' ? 'नया खाता बनाएं' : 'Create Account'}
@@ -221,7 +221,7 @@ export function AuthPage() {
             />
 
             {error && (
-              <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
+              <p className="rounded-xl border border-[var(--danger-border)] bg-[var(--danger-bg)] px-3 py-2 text-xs font-medium text-[var(--danger)]">
                 {error}
               </p>
             )}

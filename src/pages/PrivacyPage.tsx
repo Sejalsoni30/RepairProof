@@ -70,36 +70,36 @@ export function PrivacyPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
       <div className="mx-auto max-w-3xl text-center">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#101B32] text-[#38BDF8]">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#17233C] text-[#38BDF8] dark:bg-[var(--surface)]">
           <ShieldCheck className="h-7 w-7" />
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-[#101B32] sm:text-4xl">
+        <h1 className="text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
           {t.privacyPage.title}
         </h1>
-        <p className="mt-3 text-base leading-relaxed text-slate-600">
+        <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
           {t.privacyPage.subtitle}
         </p>
       </div>
 
-      {/* 7 Privacy Commitments */}
-      <h2 className="mt-12 text-xl font-bold text-[#101B32]">{t.privacyPage.promisesTitle}</h2>
+      <h2 className="mt-12 text-xl font-bold text-[var(--text-primary)]">
+        {t.privacyPage.promisesTitle}
+      </h2>
       <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {t.privacyPage.promises.map((item, idx) => {
           const Icon = promiseIcons[idx % promiseIcons.length]
           return (
             <Card key={item.title} className="space-y-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
                 <Icon className="h-5 w-5" />
               </div>
-              <h3 className="text-base font-bold text-[#101B32]">{item.title}</h3>
-              <p className="text-sm leading-relaxed text-slate-600">{item.desc}</p>
+              <h3 className="text-base font-bold text-[var(--text-primary)]">{item.title}</h3>
+              <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{item.desc}</p>
             </Card>
           )
         })}
       </div>
 
-      {/* Zero external servers */}
-      <Card className="mt-8 border-[#101B32]/10 bg-[#101B32] text-white">
+      <Card className="mt-8 border-[var(--border)] bg-[#17233C] text-white dark:bg-[var(--surface-secondary)]">
         <div className="flex items-start gap-3">
           <WifiOff className="mt-1 h-5 w-5 shrink-0 text-[#38BDF8]" />
           <div>
@@ -111,26 +111,31 @@ export function PrivacyPage() {
         </div>
       </Card>
 
-      {/* Local Storage Usage & Controls */}
       <Card className="mt-8 space-y-5">
         <div>
-          <h2 className="text-lg font-bold text-[#101B32]">{t.privacyPage.localStorageTitle}</h2>
-          <p className="mt-1 text-sm text-slate-600">{t.privacyPage.localStorageBody}</p>
+          <h2 className="text-lg font-bold text-[var(--text-primary)]">
+            {t.privacyPage.localStorageTitle}
+          </h2>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            {t.privacyPage.localStorageBody}
+          </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-[#F5F7FB] p-4">
-          <p className="text-xs font-semibold text-slate-500 uppercase">
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] p-4">
+          <p className="text-xs font-semibold text-[var(--text-muted)] uppercase">
             {t.privacyPage.estimatedUsageLabel}
           </p>
           {estimate === 'loading' ? (
-            <p className="mt-1 text-sm text-slate-500">{t.common.loading}</p>
+            <p className="mt-1 text-sm text-[var(--text-muted)]">{t.common.loading}</p>
           ) : estimate === null ? (
-            <p className="mt-1 text-sm text-slate-600">{t.privacyPage.storageNotSupported}</p>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+              {t.privacyPage.storageNotSupported}
+            </p>
           ) : (
-            <p className="mt-1 text-xl font-extrabold text-[#101B32]">
+            <p className="mt-1 text-xl font-extrabold tabular-nums text-[var(--text-primary)]">
               {formatBytes(estimate.usage)}
               {estimate.quota > 0 && (
-                <span className="ml-2 text-xs font-medium text-slate-500">
+                <span className="ml-2 text-xs font-medium text-[var(--text-muted)]">
                   / {formatBytes(estimate.quota)}
                 </span>
               )}
@@ -173,7 +178,7 @@ export function PrivacyPage() {
           </>
         }
       >
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-[var(--text-secondary)]">
           {records.length} {t.records.recordCountLabel}
         </p>
       </Modal>

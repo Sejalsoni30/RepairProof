@@ -9,7 +9,7 @@ export function BrandLogo({ inverted = false, className }: { inverted?: boolean;
           'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-xs ring-1',
           inverted
             ? 'bg-white/10 text-[#38BDF8] ring-white/15'
-            : 'bg-[#101B32] text-[#38BDF8] ring-[#101B32]/10 dark:bg-[#1E3258] dark:ring-[#38BDF8]/20',
+            : 'bg-[#17233C] text-[#38BDF8] ring-[#17233C]/10 dark:bg-[#1E2F4C] dark:ring-white/10',
         )}
       >
         <ShieldCheck className="h-5 w-5 stroke-[2.2]" />
@@ -18,10 +18,10 @@ export function BrandLogo({ inverted = false, className }: { inverted?: boolean;
         <span
           className={cn(
             'text-[17px] font-bold tracking-tight',
-            inverted ? 'text-white' : 'text-[#101B32]',
+            inverted ? 'text-white' : 'text-[var(--text-primary)]',
           )}
         >
-          Repair<span className="text-[#2563EB]">Proof</span>
+          Repair<span className="text-[var(--primary)]">Proof</span>
         </span>
       </span>
     </span>

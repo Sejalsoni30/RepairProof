@@ -4,13 +4,13 @@ import { cn } from '../../lib/cn'
 export type BadgeTone = 'navy' | 'blue' | 'cyan' | 'emerald' | 'amber' | 'orange' | 'slate'
 
 const toneMap: Record<BadgeTone, string> = {
-  navy: 'bg-[#101B32] text-white border-[#101B32]',
-  blue: 'bg-blue-50 text-blue-700 border-blue-200/80',
-  cyan: 'bg-sky-50 text-sky-700 border-sky-200/80',
-  emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
-  amber: 'bg-amber-50 text-amber-800 border-amber-200/80',
-  orange: 'bg-orange-50 text-orange-800 border-orange-200/80',
-  slate: 'bg-slate-100 text-slate-700 border-slate-200/90',
+  navy: 'bg-[var(--navy-btn)] text-white border-[var(--border-strong)]',
+  blue: 'bg-[var(--primary-soft)] text-[var(--primary)] border-[var(--primary-soft-border)]',
+  cyan: 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent-border)]',
+  emerald: 'bg-[var(--success-bg)] text-[var(--success)] border-[var(--success-border)]',
+  amber: 'bg-[var(--warning-bg)] text-[var(--warning)] border-[var(--warning-border)]',
+  orange: 'bg-[var(--orange-bg)] text-[var(--orange)] border-[var(--orange-border)]',
+  slate: 'bg-[var(--surface-secondary)] text-[var(--text-secondary)] border-[var(--border)]',
 }
 
 export function Badge({

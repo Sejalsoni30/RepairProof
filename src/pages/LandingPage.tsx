@@ -41,7 +41,7 @@ export function LandingPage() {
   return (
     <div>
       {/* ===== HERO ===== */}
-      <section className="relative overflow-hidden border-b border-slate-200/70 bg-white bg-diagnostic-grid">
+      <section className="relative overflow-hidden border-b border-[var(--border)] bg-diagnostic-grid">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
           <div className="grid items-center gap-12 lg:grid-cols-12">
             <motion.div
@@ -50,16 +50,16 @@ export function LandingPage() {
               transition={{ duration: 0.45 }}
               className="lg:col-span-7"
             >
-              <span className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-blue-50/90 px-3.5 py-1 text-xs font-bold text-[#2563EB]">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--primary-soft-border)] bg-[var(--primary-soft)] px-3.5 py-1 text-xs font-bold text-[var(--primary)]">
                 <ShieldCheck className="h-3.5 w-3.5" />
                 {t.landing.heroEyebrow}
               </span>
 
-              <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-[#101B32] sm:text-5xl lg:text-[54px] lg:leading-[1.12]">
+              <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-[54px] lg:leading-[1.12]">
                 {t.landing.heroHeadline}
               </h1>
 
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
                 {t.landing.heroSubtitle}
               </p>
 
@@ -81,9 +81,9 @@ export function LandingPage() {
                 </Link>
               </div>
 
-              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-slate-500">
+              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-[var(--text-muted)]">
                 <span className="inline-flex items-center gap-1.5">
-                  <HardDrive className="h-3.5 w-3.5 text-[#2563EB]" />
+                  <HardDrive className="h-3.5 w-3.5 text-[var(--primary)]" />
                   {t.landing.heroNote}
                 </span>
               </div>
@@ -99,13 +99,13 @@ export function LandingPage() {
       {/* ===== PROBLEM SECTION ===== */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-bold tracking-wider text-[#2563EB] uppercase">
+          <p className="text-xs font-bold tracking-wider text-[var(--primary)] uppercase">
             {t.landing.problemEyebrow}
           </p>
-          <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[#101B32] sm:text-4xl">
+          <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
             {t.landing.problemTitle}
           </h2>
-          <p className="mt-3 text-base leading-relaxed text-slate-600">
+          <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
             {t.landing.problemSubtitle}
           </p>
         </div>
@@ -122,11 +122,13 @@ export function LandingPage() {
                 transition={{ delay: idx * 0.06, duration: 0.35 }}
               >
                 <Card className="h-full" interactive>
-                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB]">
+                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
                     <Icon className="h-5 w-5" />
                   </div>
-                  <h3 className="text-base font-bold text-[#101B32]">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{item.desc}</p>
+                  <h3 className="text-base font-bold text-[var(--text-primary)]">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    {item.desc}
+                  </p>
                 </Card>
               </motion.div>
             )
@@ -137,17 +139,17 @@ export function LandingPage() {
       {/* ===== HOW IT WORKS (5 STEPS) ===== */}
       <section
         id="how-it-works"
-        className="border-y border-slate-200/80 bg-white py-16 lg:py-20"
+        className="border-y border-[var(--border)] bg-[var(--surface)] py-16 lg:py-20"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-bold tracking-wider text-[#2563EB] uppercase">
+            <p className="text-xs font-bold tracking-wider text-[var(--primary)] uppercase">
               {t.landing.howEyebrow}
             </p>
-            <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[#101B32] sm:text-4xl">
+            <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
               {t.landing.howTitle}
             </h2>
-            <p className="mt-3 text-base leading-relaxed text-slate-600">
+            <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
               {t.landing.howSubtitle}
             </p>
           </div>
@@ -162,18 +164,20 @@ export function LandingPage() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.25 }}
                   transition={{ delay: idx * 0.06, duration: 0.35 }}
-                  className="relative flex flex-col rounded-2xl border border-slate-200/80 bg-[#F5F7FB]/70 p-5"
+                  className="relative flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] p-5"
                 >
                   <div className="mb-4 flex items-center justify-between">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#101B32] text-[#38BDF8]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#17233C] text-[#38BDF8] dark:bg-[var(--surface-muted)]">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <span className="text-xs font-extrabold tracking-wider text-[#2563EB]">
+                    <span className="text-xs font-extrabold tracking-wider text-[var(--primary)]">
                       {step.step}
                     </span>
                   </div>
-                  <h3 className="text-sm font-bold text-[#101B32] sm:text-[15px]">{step.title}</h3>
-                  <p className="mt-2 text-xs leading-relaxed text-slate-600 sm:text-sm">
+                  <h3 className="text-sm font-bold text-[var(--text-primary)] sm:text-[15px]">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
                     {step.desc}
                   </p>
                 </motion.div>
@@ -186,13 +190,13 @@ export function LandingPage() {
       {/* ===== FEATURES (8 ITEMS) ===== */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-bold tracking-wider text-[#2563EB] uppercase">
+          <p className="text-xs font-bold tracking-wider text-[var(--primary)] uppercase">
             {t.landing.featuresEyebrow}
           </p>
-          <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[#101B32] sm:text-4xl">
+          <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
             {t.landing.featuresTitle}
           </h2>
-          <p className="mt-3 text-base leading-relaxed text-slate-600">
+          <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
             {t.landing.featuresSubtitle}
           </p>
         </div>
@@ -202,11 +206,13 @@ export function LandingPage() {
             const Icon = featureIcons[idx % featureIcons.length]
             return (
               <Card key={feat.title} className="h-full" interactive>
-                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#101B32]/5 text-[#101B32] ring-1 ring-slate-200/80">
-                  <Icon className="h-5 w-5 text-[#2563EB]" />
+                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--primary)]">
+                  <Icon className="h-5 w-5" />
                 </div>
-                <h3 className="text-[15px] font-bold text-[#101B32]">{feat.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">{feat.desc}</p>
+                <h3 className="text-[15px] font-bold text-[var(--text-primary)]">{feat.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                  {feat.desc}
+                </p>
               </Card>
             )
           })}
@@ -214,7 +220,7 @@ export function LandingPage() {
       </section>
 
       {/* ===== TRUST & PRIVACY ===== */}
-      <section className="border-t border-slate-200/80 bg-[#101B32] py-16 text-white lg:py-20">
+      <section className="border-t border-[var(--border)] bg-[#17233C] py-16 text-white dark:bg-[#0F192B] lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-4">
@@ -245,7 +251,7 @@ export function LandingPage() {
                     key={point.title}
                     className="rounded-2xl border border-white/10 bg-white/5 p-5 transition hover:border-white/20 hover:bg-white/[0.08]"
                   >
-                    <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-[#2563EB]/25 text-[#38BDF8]">
+                    <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-[#2457D6]/30 text-[#38BDF8]">
                       <Icon className="h-4.5 w-4.5" />
                     </div>
                     <h3 className="text-sm font-bold text-white sm:text-[15px]">{point.title}</h3>
@@ -262,14 +268,14 @@ export function LandingPage() {
 
       {/* ===== FINAL CTA ===== */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-        <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-elevated sm:p-12">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-[#2563EB]">
+        <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center shadow-[var(--shadow-elevated)] sm:p-12">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)]">
             <ShieldCheck className="h-6 w-6" />
           </div>
-          <h2 className="text-2xl font-extrabold tracking-tight text-[#101B32] sm:text-4xl">
+          <h2 className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
             {t.landing.finalCtaTitle}
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-slate-600">
+          <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-[var(--text-secondary)]">
             {t.landing.finalCtaSubtitle}
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">

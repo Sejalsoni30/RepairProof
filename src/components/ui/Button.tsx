@@ -14,15 +14,15 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-[#2563EB] text-white hover:bg-[#1D4ED8] active:bg-[#1E40AF] shadow-sm shadow-blue-600/15 border border-transparent',
+    'bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] active:bg-[var(--primary-active)] shadow-xs border border-transparent',
   navy:
-    'bg-[#101B32] text-white hover:bg-[#18294A] active:bg-[#0B1426] shadow-sm border border-transparent',
+    'bg-[var(--navy-btn)] text-white hover:bg-[var(--navy-btn-hover)] shadow-xs border border-transparent dark:border-[var(--border-strong)]',
   secondary:
-    'bg-white text-[#101B32] hover:bg-slate-50 active:bg-slate-100 border border-slate-200 shadow-xs',
+    'bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] border border-[var(--border)] shadow-xs',
   outline:
-    'bg-transparent text-[#2563EB] hover:bg-blue-50 active:bg-blue-100/70 border border-[#2563EB]/30',
+    'bg-transparent text-[var(--primary)] hover:bg-[var(--primary-soft)] border border-[var(--primary-soft-border)]',
   ghost:
-    'bg-transparent text-slate-700 hover:bg-slate-100 active:bg-slate-200/70 border border-transparent',
+    'bg-transparent text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)] border border-transparent',
   danger:
     'bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 border border-transparent shadow-xs',
 }
@@ -50,7 +50,7 @@ export function Button({
       type={type}
       disabled={disabled || loading}
       className={cn(
-        'inline-flex cursor-pointer items-center justify-center font-semibold transition-all duration-150 select-none disabled:cursor-not-allowed disabled:opacity-55',
+        'inline-flex cursor-pointer items-center justify-center font-semibold transition-all duration-150 select-none active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-55',
         variantClasses[variant],
         sizeClasses[size],
         className,

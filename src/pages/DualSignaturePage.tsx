@@ -105,7 +105,10 @@ export function DualSignaturePage() {
           },
         },
       }
-      if (updated.lifecycleStage === 'repair_created' || updated.lifecycleStage === 'before_completed') {
+      if (
+        updated.lifecycleStage === 'repair_created' ||
+        updated.lifecycleStage === 'before_completed'
+      ) {
         updated = appendStatusEvent(
           updated,
           'before_completed',
@@ -146,7 +149,9 @@ export function DualSignaturePage() {
   if (loading) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-16">
-        <Card className="py-12 text-center text-sm text-slate-500">{t.common.loading}</Card>
+        <Card className="py-12 text-center text-sm text-[var(--text-muted)]">
+          {t.common.loading}
+        </Card>
       </div>
     )
   }
@@ -173,12 +178,12 @@ export function DualSignaturePage() {
       <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-extrabold tracking-tight text-[#101B32] sm:text-3xl">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
               {t.sign.title}
             </h1>
             <Badge tone="navy">{record.recordCode}</Badge>
           </div>
-          <p className="mt-1 text-sm text-slate-600">{t.sign.subtitle}</p>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">{t.sign.subtitle}</p>
         </div>
 
         <Link to={`/repair/${record.id}/before`}>
@@ -189,20 +194,22 @@ export function DualSignaturePage() {
       </div>
 
       {/* Shared device note */}
-      <div className="mb-6 flex items-start gap-2.5 rounded-2xl border border-blue-200 bg-blue-50/70 px-4 py-3 text-xs leading-relaxed text-[#101B32] sm:text-sm">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#2563EB]" />
+      <div className="mb-6 flex items-start gap-2.5 rounded-2xl border border-[var(--primary-soft-border)] bg-[var(--primary-soft)] px-4 py-3 text-xs leading-relaxed text-[var(--text-primary)] sm:text-sm">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]" />
         <span>{t.sign.sharedDeviceNote}</span>
       </div>
 
       {/* Success panel after saving */}
       {justSigned && (
-        <Card className="mb-6 border-emerald-200 bg-emerald-50/70">
+        <Card className="mb-6 border-[var(--success-border)] bg-[var(--success-bg)]">
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             <div className="flex items-start gap-3">
-              <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600" />
+              <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-[var(--success)]" />
               <div>
-                <h2 className="text-base font-bold text-emerald-950">{t.sign.signedSuccessToast}</h2>
-                <p className="mt-0.5 text-xs text-emerald-900/90 sm:text-sm">
+                <h2 className="text-base font-bold text-[var(--text-primary)]">
+                  {t.sign.signedSuccessToast}
+                </h2>
+                <p className="mt-0.5 text-xs text-[var(--text-secondary)] sm:text-sm">
                   {t.sign.timestampLabel}: {formatDateTime(record.beforeSignedAt, lang)}
                 </p>
               </div>
@@ -233,33 +240,38 @@ export function DualSignaturePage() {
       )}
 
       {/* Compact record summary */}
-      <Card className="mb-6 flex flex-wrap items-center justify-between gap-4 bg-white p-4 sm:p-5">
+      <Card className="mb-6 flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
         <div className="text-sm">
-          <span className="text-xs font-semibold text-slate-500 uppercase">Device: </span>
-          <span className="font-bold text-[#101B32]">
+          <span className="text-xs font-semibold text-[var(--text-muted)] uppercase">Device: </span>
+          <span className="font-bold text-[var(--text-primary)]">
             {record.device.brand} {record.device.model}
           </span>
         </div>
         <div className="text-sm">
-          <span className="text-xs font-semibold text-slate-500 uppercase">Shop: </span>
-          <span className="font-bold text-[#101B32]">{record.repair.shopName || '—'}</span>
+          <span className="text-xs font-semibold text-[var(--text-muted)] uppercase">Shop: </span>
+          <span className="font-bold text-[var(--text-primary)]">
+            {record.repair.shopName || '—'}
+          </span>
         </div>
         <div className="text-sm">
-          <span className="text-xs font-semibold text-slate-500 uppercase">Issue: </span>
-          <span className="font-medium text-slate-700">{record.repair.reportedIssue || '—'}</span>
+          <span className="text-xs font-semibold text-[var(--text-muted)] uppercase">Issue: </span>
+          <span className="font-medium text-[var(--text-secondary)]">
+            {record.repair.reportedIssue || '—'}
+          </span>
         </div>
       </Card>
 
       {/* Two signature cards */}
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Owner Signature */}
         <Card className="space-y-4">
-          <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+          <div className="flex items-start justify-between gap-2 border-b border-[var(--border)] pb-3">
             <div>
-              <h2 className="text-base font-bold text-[#101B32] sm:text-lg">
+              <h2 className="text-base font-bold text-[var(--text-primary)] sm:text-lg">
                 {t.sign.ownerSection}
               </h2>
-              <p className="mt-0.5 text-xs text-slate-600">{t.sign.ownerSubtitle}</p>
+              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                {t.sign.ownerSubtitle}
+              </p>
             </div>
             <Badge tone={ownerSig ? 'emerald' : 'slate'}>
               {ownerSig ? t.sign.signedStatus : t.sign.unsignedStatus}
@@ -276,22 +288,24 @@ export function DualSignaturePage() {
 
           <SignaturePad
             label={t.sign.ownerSection}
-            strokeColor="#101B32"
+            strokeColor="#17233C"
             value={ownerSig}
             onChange={setOwnerSig}
           />
 
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-[#F5F7FB] p-3">
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] p-3">
             <input
               type="checkbox"
               checked={ownerConfirmed}
               onChange={(e) => setOwnerConfirmed(e.target.checked)}
-              className="mt-0.5 h-4 w-4 accent-[#2563EB]"
+              className="mt-0.5 h-4 w-4 accent-[var(--primary)]"
             />
-            <span className="text-xs leading-relaxed text-slate-700">{t.sign.confirmOwner}</span>
+            <span className="text-xs leading-relaxed text-[var(--text-secondary)]">
+              {t.sign.confirmOwner}
+            </span>
           </label>
 
-          <p className="text-[11px] font-medium text-slate-500">
+          <p className="text-[11px] font-medium text-[var(--text-muted)]">
             {t.sign.timestampLabel}:{' '}
             {record.signatures.owner?.signedAt
               ? formatDateTime(record.signatures.owner.signedAt, lang)
@@ -299,14 +313,15 @@ export function DualSignaturePage() {
           </p>
         </Card>
 
-        {/* Shop Signature */}
         <Card className="space-y-4">
-          <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+          <div className="flex items-start justify-between gap-2 border-b border-[var(--border)] pb-3">
             <div>
-              <h2 className="text-base font-bold text-[#101B32] sm:text-lg">
+              <h2 className="text-base font-bold text-[var(--text-primary)] sm:text-lg">
                 {t.sign.shopSection}
               </h2>
-              <p className="mt-0.5 text-xs text-slate-600">{t.sign.shopSubtitle}</p>
+              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                {t.sign.shopSubtitle}
+              </p>
             </div>
             <Badge tone={shopSig ? 'emerald' : 'slate'}>
               {shopSig ? t.sign.signedStatus : t.sign.unsignedStatus}
@@ -323,22 +338,24 @@ export function DualSignaturePage() {
 
           <SignaturePad
             label={t.sign.shopSection}
-            strokeColor="#2563EB"
+            strokeColor="#2457D6"
             value={shopSig}
             onChange={setShopSig}
           />
 
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-[#F5F7FB] p-3">
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] p-3">
             <input
               type="checkbox"
               checked={shopConfirmed}
               onChange={(e) => setShopConfirmed(e.target.checked)}
-              className="mt-0.5 h-4 w-4 accent-[#2563EB]"
+              className="mt-0.5 h-4 w-4 accent-[var(--primary)]"
             />
-            <span className="text-xs leading-relaxed text-slate-700">{t.sign.confirmShop}</span>
+            <span className="text-xs leading-relaxed text-[var(--text-secondary)]">
+              {t.sign.confirmShop}
+            </span>
           </label>
 
-          <p className="text-[11px] font-medium text-slate-500">
+          <p className="text-[11px] font-medium text-[var(--text-muted)]">
             {t.sign.timestampLabel}:{' '}
             {record.signatures.shop?.signedAt
               ? formatDateTime(record.signatures.shop.signedAt, lang)
@@ -348,7 +365,7 @@ export function DualSignaturePage() {
       </div>
 
       {validationError && (
-        <div className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800">
+        <div className="mt-5 rounded-xl border border-[var(--danger-border)] bg-[var(--danger-bg)] px-4 py-3 text-sm font-medium text-[var(--danger)]">
           {validationError}
         </div>
       )}

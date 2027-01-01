@@ -131,14 +131,15 @@ export function EvidenceManager({
                 ? 'बाद के साक्ष्य'
                 : 'After Evidence'}
           </Badge>
-          <span className="text-xs font-semibold text-slate-500">
-            {filtered.length} {lang === 'hi' ? 'फोटो' : filtered.length === 1 ? 'photo' : 'photos'}
+          <span className="text-xs font-semibold text-[var(--text-muted)]">
+            {filtered.length}{' '}
+            {lang === 'hi' ? 'फोटो' : filtered.length === 1 ? 'photo' : 'photos'}
           </span>
         </div>
       </div>
 
       {!readOnly && (
-        <div className="grid gap-3 rounded-2xl border border-dashed border-slate-300 bg-[#F5F7FB]/80 p-4 sm:grid-cols-12 sm:items-end">
+        <div className="grid gap-3 rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-secondary)] p-4 sm:grid-cols-12 sm:items-end">
           <div className="sm:col-span-4">
             <SelectField
               label={lang === 'hi' ? 'श्रेणी' : 'Category'}
@@ -152,8 +153,8 @@ export function EvidenceManager({
               ))}
             </SelectField>
           </div>
-          <div className="space-y-1 sm:col-span-5">
-            <label className="block text-xs font-semibold text-slate-600">
+          <div className="space-y-1.5 sm:col-span-5">
+            <label className="block text-sm font-semibold text-[var(--text-primary)]">
               {lang === 'hi' ? 'फोटो विवरण (वैकल्पिक)' : 'Description (optional)'}
             </label>
             <input
@@ -161,9 +162,11 @@ export function EvidenceManager({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder={
-                lang === 'hi' ? 'जैसे: नीचे दाएं कोने पर खरोंच' : 'e.g. Scuff near bottom-right corner'
+                lang === 'hi'
+                  ? 'जैसे: नीचे दाएं कोने पर खरोंच'
+                  : 'e.g. Scuff near bottom-right corner'
               }
-              className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-[#0F172A] placeholder:text-slate-400"
+              className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-input)] px-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
             />
           </div>
           <div className="sm:col-span-3">
@@ -177,7 +180,7 @@ export function EvidenceManager({
             />
             <Button
               type="button"
-              size="sm"
+              size="md"
               variant="primary"
               loading={uploading}
               icon={<ImagePlus className="h-4 w-4" />}
@@ -187,22 +190,26 @@ export function EvidenceManager({
               {lang === 'hi' ? 'फोटो जोड़ें' : 'Add Photos'}
             </Button>
           </div>
-          <p className="text-[11px] text-slate-500 sm:col-span-12">{t.wizard.damage.uploadHint}</p>
+          <p className="text-[11px] text-[var(--text-muted)] sm:col-span-12">
+            {t.wizard.damage.uploadHint}
+          </p>
         </div>
       )}
 
       {filtered.length === 0 ? (
-        <p className="rounded-xl border border-slate-200/80 bg-white px-4 py-5 text-center text-xs text-slate-500">
-          {lang === 'hi' ? 'इस चरण के लिए अभी कोई फोटो नहीं जुड़ी है।' : 'No evidence photos uploaded for this phase yet.'}
+        <p className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-5 text-center text-xs text-[var(--text-muted)]">
+          {lang === 'hi'
+            ? 'इस चरण के लिए अभी कोई फोटो नहीं जुड़ी है।'
+            : 'No evidence photos uploaded for this phase yet.'}
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((att) => (
             <div
               key={att.id}
-              className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs"
+              className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xs"
             >
-              <div className="group relative aspect-[4/3] w-full bg-slate-100">
+              <div className="group relative aspect-[4/3] w-full bg-[var(--surface-secondary)]">
                 {previews[att.id] && (
                   <img
                     src={previews[att.id]}
@@ -213,7 +220,7 @@ export function EvidenceManager({
                 <button
                   type="button"
                   onClick={() => setLightbox(att)}
-                  className="absolute right-2 bottom-2 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-[#101B32]/80 text-white opacity-90 transition hover:bg-[#101B32]"
+                  className="absolute right-2 bottom-2 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-[#17233C]/85 text-white transition hover:bg-[#17233C]"
                   aria-label="Preview image"
                 >
                   <Eye className="h-4 w-4" />
@@ -222,7 +229,7 @@ export function EvidenceManager({
               <div className="space-y-2 p-3">
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <Badge tone="slate">{getCategoryLabel(att.category)}</Badge>
-                  <span className="text-[10px] font-semibold text-slate-500 uppercase">
+                  <span className="text-[10px] font-semibold text-[var(--text-muted)] uppercase">
                     {att.uploadedBy} · {formatBytes(att.size)}
                   </span>
                 </div>
@@ -236,20 +243,22 @@ export function EvidenceManager({
                       }
                     }}
                     placeholder={lang === 'hi' ? 'विवरण जोड़ें...' : 'Add description...'}
-                    className="w-full rounded-lg border border-slate-200 bg-[#F5F7FB] px-2.5 py-1.5 text-xs text-[#0F172A] focus:border-[#2563EB] focus:bg-white"
+                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--primary)] focus:bg-[var(--surface-input)]"
                   />
                 ) : (
                   att.description && (
-                    <p className="text-xs leading-snug text-slate-600">{att.description}</p>
+                    <p className="text-xs leading-snug text-[var(--text-secondary)]">
+                      {att.description}
+                    </p>
                   )
                 )}
                 <div className="flex items-center justify-between gap-2 pt-0.5">
-                  <span className="truncate text-[11px] text-slate-500">{att.fileName}</span>
+                  <span className="truncate text-[11px] text-[var(--text-muted)]">{att.fileName}</span>
                   {!readOnly && (
                     <button
                       type="button"
                       onClick={() => void handleRemove(att)}
-                      className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                      className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[var(--text-muted)] transition hover:bg-[var(--danger-bg)] hover:text-[var(--danger)]"
                       aria-label={t.wizard.damage.removePhoto}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -265,19 +274,19 @@ export function EvidenceManager({
       {/* Lightbox Modal */}
       {lightbox && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#09101D]/85 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#070D19]/85 p-4 backdrop-blur-xs"
           onClick={() => setLightbox(null)}
           role="dialog"
           aria-modal="true"
         >
           <div
-            className="relative max-h-[90vh] w-full max-w-3xl overflow-hidden rounded-2xl bg-white p-4 shadow-elevated"
+            className="relative max-h-[90vh] w-full max-w-3xl overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-elevated)]"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setLightbox(null)}
-              className="absolute top-3 right-3 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200"
+              className="absolute top-3 right-3 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[var(--surface-secondary)] text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
               aria-label="Close preview"
             >
               <X className="h-5 w-5" />
@@ -285,12 +294,14 @@ export function EvidenceManager({
             <img
               src={previews[lightbox.id]}
               alt={lightbox.description || lightbox.fileName}
-              className="max-h-[70vh] w-full rounded-xl bg-slate-100 object-contain"
+              className="max-h-[70vh] w-full rounded-xl bg-[var(--surface-secondary)] object-contain"
             />
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div>
-                <p className="font-bold text-[#101B32]">{lightbox.fileName}</p>
-                {lightbox.description && <p className="text-slate-600">{lightbox.description}</p>}
+                <p className="font-bold text-[var(--text-primary)]">{lightbox.fileName}</p>
+                {lightbox.description && (
+                  <p className="text-[var(--text-secondary)]">{lightbox.description}</p>
+                )}
               </div>
               <Badge tone={lightbox.phase === 'before' ? 'blue' : 'emerald'}>
                 {getCategoryLabel(lightbox.category)}
