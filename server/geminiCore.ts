@@ -34,7 +34,7 @@ export interface AiRepairGuidanceResult {
   model: string
 }
 
-const GEMINI_MODEL = 'gemini-2.5-flash'
+const GEMINI_MODEL_CANDIDATES = ['gemini-3.5-flash-lite', 'gemini-flash-latest'] as const
 
 function sanitizeText(val: unknown, maxLen: number): string {
   if (typeof val !== 'string') return ''
@@ -156,61 +156,74 @@ export async function runGeminiRepairGuidance(
     2,
   )
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`
-
   try {
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': trimmedKey,
-      },
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [{ text: systemInstruction }],
+    let usedModel: string = GEMINI_MODEL_CANDIDATES[0]
+    let response: Response | null = null
+
+    for (const candidateModel of GEMINI_MODEL_CANDIDATES) {
+      usedModel = candidateModel
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${candidateModel}:generateContent`
+      const attempt = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': trimmedKey,
         },
-        contents: [
-          {
-            role: 'user',
-            parts: [
-              {
-                text: `Analyze this anonymized RepairProof record snapshot and return structured neutral guidance:\n\n${taskPrompt}`,
-              },
-            ],
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: systemInstruction }],
           },
-        ],
-        generationConfig: {
-          temperature: 0.35,
-          maxOutputTokens: 700,
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: 'OBJECT',
-            properties: {
-              summary: {
-                type: 'STRING',
-                description: '2-3 sentence neutral overview helpful to both customer and technician.',
-              },
-              checksToVerify: {
-                type: 'ARRAY',
-                items: { type: 'STRING' },
-                description: '3 to 4 practical physical hardware/functional checks to verify together.',
-              },
-              questionsForShop: {
-                type: 'ARRAY',
-                items: { type: 'STRING' },
-                description: '2 to 4 polite, constructive clarity questions before proceeding.',
-              },
-              neutralCautions: {
-                type: 'ARRAY',
-                items: { type: 'STRING' },
-                description: '2 to 3 helpful advisories (e.g. backup reminder, waterproof seal notice, part grade clarity).',
-              },
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                {
+                  text: `Analyze this anonymized RepairProof record snapshot and return structured neutral guidance:\n\n${taskPrompt}`,
+                },
+              ],
             },
-            required: ['summary', 'checksToVerify', 'questionsForShop', 'neutralCautions'],
+          ],
+          generationConfig: {
+            temperature: 0.35,
+            maxOutputTokens: 900,
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                summary: {
+                  type: 'STRING',
+                  description: '2-3 sentence neutral overview helpful to both customer and technician.',
+                },
+                checksToVerify: {
+                  type: 'ARRAY',
+                  items: { type: 'STRING' },
+                  description: '3 to 4 practical physical hardware/functional checks to verify together.',
+                },
+                questionsForShop: {
+                  type: 'ARRAY',
+                  items: { type: 'STRING' },
+                  description: '2 to 4 polite, constructive clarity questions before proceeding.',
+                },
+                neutralCautions: {
+                  type: 'ARRAY',
+                  items: { type: 'STRING' },
+                  description: '2 to 3 helpful advisories (e.g. backup reminder, waterproof seal notice, part grade clarity).',
+                },
+              },
+              required: ['summary', 'checksToVerify', 'questionsForShop', 'neutralCautions'],
+            },
           },
-        },
-      }),
-    })
+        }),
+      })
+      response = attempt
+      if (attempt.status !== 404) {
+        break
+      }
+    }
+
+    if (!response) {
+      return { ok: false, status: 502, error: 'Unable to invoke Gemini API.' }
+    }
 
     if (!response.ok) {
       const errText = await response.text().catch(() => '')
@@ -228,11 +241,14 @@ export async function runGeminiRepairGuidance(
 
     const resultJson = (await response.json()) as {
       candidates?: Array<{
-        content?: { parts?: Array<{ text?: string }> }
+        content?: { parts?: Array<{ text?: string; thought?: boolean }> }
       }>
     }
 
-    const rawText = resultJson.candidates?.[0]?.content?.parts?.[0]?.text
+    const parts = resultJson.candidates?.[0]?.content?.parts ?? []
+    const rawText =
+      parts.find((part) => !part.thought && typeof part.text === 'string')?.text ??
+      parts.find((part) => typeof part.text === 'string')?.text
     if (!rawText) {
       return { ok: false, status: 502, error: 'Gemini returned an empty response.' }
     }
@@ -255,7 +271,7 @@ export async function runGeminiRepairGuidance(
           payload.lang === 'hi'
             ? 'यह AI सहायता केवल सामान्य मार्गदर्शन के लिए है। कृपया किसी भी तकनीकी या बिल संबंधी बिंदु की पुष्टि शॉप तकनीशियन के साथ भौतिक जांच करके ही करें।'
             : 'AI guidance is informational only. Always verify physical hardware condition, parts, and estimates together with the technician.',
-        model: GEMINI_MODEL,
+        model: usedModel,
       },
     }
   } catch {
