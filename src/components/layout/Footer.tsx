@@ -136,7 +136,7 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col items-start justify-between gap-2 border-t border-white/10 pt-6 text-xs text-gray-400 sm:flex-row sm:items-center">
           <p>{t.footer.copyright}</p>
-          <p>React • TypeScript • Supabase • IndexedDB • jsPDF</p>
+          <p>React • TypeScript • Cloud Firestore • IndexedDB • jsPDF</p>
         </div>
       </div>
     </footer>

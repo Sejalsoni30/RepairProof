@@ -19,7 +19,7 @@ import { useToast } from '../hooks/useToast'
 import { useLanguage } from '../i18n/LanguageContext'
 import { downloadBackupJson, importBackupFromFile } from '../lib/backup'
 import { cn } from '../lib/cn'
-import { getAttachmentsByRecord } from '../lib/db'
+import { getAttachmentsByRecord } from '../lib/dataService'
 import type { RecordStatus, RepairRecord } from '../types/repair'
 
 export function RecordsPage() {

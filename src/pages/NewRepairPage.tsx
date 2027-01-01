@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Card } from '../components/ui/Card'
 import { useRecords } from '../hooks/useRecords'
 import { useLanguage } from '../i18n/LanguageContext'
-import { getDeviceById } from '../lib/db'
+import { getDeviceById } from '../lib/dataService'
 
 export function NewRepairPage() {
   const { t } = useLanguage()

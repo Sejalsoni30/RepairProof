@@ -14,7 +14,7 @@ import { EmptyState } from '../components/ui/EmptyState'
 import { ProgressStepper } from '../components/ui/ProgressStepper'
 import { useToast } from '../hooks/useToast'
 import { useLanguage } from '../i18n/LanguageContext'
-import { getAttachmentsByRecord, getRecordById, saveRecord } from '../lib/db'
+import { getAttachmentsByRecord, getRecordById, saveRecord } from '../lib/dataService'
 import { isRecordLocked } from '../lib/lifecycle'
 import type {
   DamageAttachment,

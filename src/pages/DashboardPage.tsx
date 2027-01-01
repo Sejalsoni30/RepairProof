@@ -24,22 +24,28 @@ import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { EmptyState } from '../components/ui/EmptyState'
 import { Modal } from '../components/ui/Modal'
+import { useAuth } from '../context/AuthContext'
 import { useRecords } from '../hooks/useRecords'
 import { useToast } from '../hooks/useToast'
 import { useLanguage } from '../i18n/LanguageContext'
 import { downloadBackupJson } from '../lib/backup'
 import { cn } from '../lib/cn'
-import { getAttachmentsByRecord } from '../lib/db'
+import {
+  getAttachmentsByRecord,
+  getDataBackendMode,
+  isCloudConfigured,
+} from '../lib/dataService'
 import { formatDateTime } from '../lib/format'
 import { getStageLabel, isActiveRepair, isCompletedRepair, isPendingConfirmation } from '../lib/lifecycle'
-import { isSupabaseConfigured } from '../lib/supabase'
 import type { RepairRecord } from '../types/repair'
 
 type DashboardFilter = 'all' | 'active' | 'pending' | 'completed'
 
 export function DashboardPage() {
   const { lang, t } = useLanguage()
+  const { user } = useAuth()
   const { showToast } = useToast()
+  const backendMode = getDataBackendMode()
   const navigate = useNavigate()
   const { records, loading, removeRecord, loadDemoSamples } = useRecords()
 
@@ -129,23 +135,37 @@ export function DashboardPage() {
       <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
         <div>
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            <Badge tone={isSupabaseConfigured ? 'emerald' : 'slate'}>
-              {isSupabaseConfigured ? (
+            <Badge tone={isCloudConfigured && user ? 'emerald' : isCloudConfigured ? 'cyan' : 'slate'}>
+              {isCloudConfigured ? (
                 <Cloud className="h-3.5 w-3.5" />
               ) : (
                 <CloudOff className="h-3.5 w-3.5" />
               )}
-              {isSupabaseConfigured
-                ? lang === 'hi'
-                  ? 'Supabase क्लाउड कनेक्टेड'
-                  : 'Supabase Cloud Connected'
-                : lang === 'hi'
-                  ? 'Local-First Mode (IndexedDB)'
-                  : 'Local-First Mode (IndexedDB)'}
+              {backendMode === 'firebase'
+                ? user
+                  ? lang === 'hi'
+                    ? 'Cloud Firestore कनेक्टेड'
+                    : 'Cloud Firestore Connected'
+                  : lang === 'hi'
+                    ? 'Firestore तैयार (साइन-इन के लिए तैयार)'
+                    : 'Firestore Configured (Sign in to sync)'
+                : backendMode === 'supabase'
+                  ? lang === 'hi'
+                    ? 'Supabase क्लाउड कनेक्टेड'
+                    : 'Supabase Cloud Connected'
+                  : lang === 'hi'
+                    ? 'Local-First Mode (IndexedDB)'
+                    : 'Local-First Mode (IndexedDB)'}
             </Badge>
-            {!isSupabaseConfigured && (
+            {(!isCloudConfigured || !user) && (
               <Link to="/auth" className="text-xs font-semibold text-(--primary-ink) hover:text-(--primary-ink-hover) hover:underline">
-                {lang === 'hi' ? 'Supabase सेटअप →' : 'Configure Supabase →'}
+                {backendMode === 'firebase'
+                  ? lang === 'hi'
+                    ? 'Firestore सिंक हेतु साइन इन करें →'
+                    : 'Sign in for Cloud Sync →'
+                  : lang === 'hi'
+                    ? 'क्लाउड सेटअप →'
+                    : 'Configure Cloud →'}
               </Link>
             )}
           </div>

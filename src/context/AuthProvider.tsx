@@ -1,11 +1,23 @@
-import type { Session, User } from '@supabase/supabase-js'
+import type { Session, User as SupabaseUser } from '@supabase/supabase-js'
+import {
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut as firebaseSignOut,
+  updateProfile as updateFirebaseProfile,
+  type User as FirebaseUser,
+} from 'firebase/auth'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { getDataBackendMode, isCloudConfigured } from '../lib/dataService'
+import { firebaseAuth, isFirebaseConfigured } from '../lib/firebase'
+import { fetchFirestoreUserProfile, upsertFirestoreUserProfile } from '../lib/firestoreDb'
 import { generateId } from '../lib/format'
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
 import type { AccountRole, UserProfile } from '../types/repair'
 import {
   AuthContext,
   type AuthContextValue,
+  type AuthIdentity,
   type LocalProfileInput,
   type SignUpInput,
 } from './AuthContext'
@@ -49,7 +61,19 @@ function saveActiveProfileId(id: string | null) {
   }
 }
 
-function mapSupabaseUserToFallbackProfile(user: User): UserProfile {
+function mapFirebaseUserFallback(fbUser: FirebaseUser): UserProfile {
+  return {
+    id: fbUser.uid,
+    fullName: fbUser.displayName || fbUser.email?.split('@')[0] || 'User',
+    email: fbUser.email ?? '',
+    phone: fbUser.phoneNumber ?? '',
+    role: 'customer',
+    isLocalProfile: false,
+    createdAt: fbUser.metadata.creationTime || new Date().toISOString(),
+  }
+}
+
+function mapSupabaseUserToFallbackProfile(user: SupabaseUser): UserProfile {
   const meta = (user.user_metadata ?? {}) as Record<string, unknown>
   const role: AccountRole = meta.role === 'shop' ? 'shop' : 'customer'
   return {
@@ -65,7 +89,7 @@ function mapSupabaseUserToFallbackProfile(user: User): UserProfile {
   }
 }
 
-async function fetchSupabaseProfile(user: User): Promise<UserProfile> {
+async function fetchSupabaseProfile(user: SupabaseUser): Promise<UserProfile> {
   if (!supabase) return mapSupabaseUserToFallbackProfile(user)
   const fallback = mapSupabaseUserToFallbackProfile(user)
 
@@ -93,26 +117,69 @@ async function fetchSupabaseProfile(user: User): Promise<UserProfile> {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const backendMode = getDataBackendMode()
   const [session, setSession] = useState<Session | null>(null)
-  const [supabaseProfile, setSupabaseProfile] = useState<UserProfile | null>(null)
+  const [authUser, setAuthUser] = useState<AuthIdentity | null>(null)
+  const [cloudProfile, setCloudProfile] = useState<UserProfile | null>(null)
   const [localProfiles, setLocalProfiles] = useState<UserProfile[]>(loadStoredLocalProfiles)
   const [activeLocalId, setActiveLocalId] = useState<string | null>(loadActiveProfileId)
-  const [loading, setLoading] = useState<boolean>(isSupabaseConfigured)
+  const [loading, setLoading] = useState<boolean>(isCloudConfigured)
 
   useEffect(() => {
+    if (isFirebaseConfigured && firebaseAuth) {
+      let mounted = true
+      const unsubscribe = onAuthStateChanged(firebaseAuth, (fbUser) => {
+        if (!mounted) return
+        if (fbUser) {
+          setAuthUser({
+            id: fbUser.uid,
+            email: fbUser.email ?? '',
+            provider: 'firebase',
+          })
+          void fetchFirestoreUserProfile(fbUser.uid).then((prof) => {
+            if (!mounted) return
+            if (prof) {
+              setCloudProfile(prof)
+            } else {
+              const fallback = mapFirebaseUserFallback(fbUser)
+              setCloudProfile(fallback)
+              void upsertFirestoreUserProfile(fallback)
+            }
+            setLoading(false)
+          })
+        } else {
+          setAuthUser(null)
+          setCloudProfile(null)
+          setLoading(false)
+        }
+      })
+
+      return () => {
+        mounted = false
+        unsubscribe()
+      }
+    }
+
     if (!isSupabaseConfigured || !supabase) {
       return
     }
+
     let mounted = true
     void supabase.auth.getSession().then(async ({ data }) => {
       if (!mounted) return
       const nextSession = data.session ?? null
       setSession(nextSession)
       if (nextSession?.user) {
+        setAuthUser({
+          id: nextSession.user.id,
+          email: nextSession.user.email ?? '',
+          provider: 'supabase',
+        })
         const prof = await fetchSupabaseProfile(nextSession.user)
-        if (mounted) setSupabaseProfile(prof)
+        if (mounted) setCloudProfile(prof)
       } else {
-        setSupabaseProfile(null)
+        setAuthUser(null)
+        setCloudProfile(null)
       }
       if (mounted) setLoading(false)
     })
@@ -120,11 +187,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data: sub } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession)
       if (nextSession?.user) {
+        setAuthUser({
+          id: nextSession.user.id,
+          email: nextSession.user.email ?? '',
+          provider: 'supabase',
+        })
         void fetchSupabaseProfile(nextSession.user).then((prof) => {
-          if (mounted) setSupabaseProfile(prof)
+          if (mounted) setCloudProfile(prof)
         })
       } else {
-        setSupabaseProfile(null)
+        setAuthUser(null)
+        setCloudProfile(null)
       }
       setLoading(false)
     })
@@ -136,13 +209,52 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const signIn = useCallback(async (email: string, password: string) => {
-    if (!supabase) return { error: 'Supabase is not configured in .env yet.' }
+    if (isFirebaseConfigured && firebaseAuth) {
+      try {
+        const cred = await signInWithEmailAndPassword(firebaseAuth, email, password)
+        const existing = await fetchFirestoreUserProfile(cred.user.uid)
+        const prof = existing ?? mapFirebaseUserFallback(cred.user)
+        setCloudProfile(prof)
+        return { error: null }
+      } catch (err) {
+        return { error: err instanceof Error ? err.message : 'Firebase sign-in failed.' }
+      }
+    }
+
+    if (!supabase) return { error: 'Cloud authentication is not configured in .env yet.' }
     const { error } = await supabase.auth.signInWithPassword({ email, password })
     return { error: error?.message ?? null }
   }, [])
 
   const signUp = useCallback(async (input: SignUpInput) => {
-    if (!supabase) return { error: 'Supabase is not configured in .env yet.' }
+    if (isFirebaseConfigured && firebaseAuth) {
+      try {
+        const cred = await createUserWithEmailAndPassword(firebaseAuth, input.email, input.password)
+        const trimmedName = input.fullName.trim()
+        if (trimmedName) {
+          await updateFirebaseProfile(cred.user, { displayName: trimmedName })
+        }
+        const prof: UserProfile = {
+          id: cred.user.uid,
+          fullName: trimmedName || input.email.split('@')[0],
+          email: input.email.trim(),
+          phone: input.phone?.trim() ?? '',
+          role: input.role,
+          shopName: input.role === 'shop' ? input.shopName?.trim() ?? '' : '',
+          shopAddress: input.role === 'shop' ? input.shopAddress?.trim() ?? '' : '',
+          shopCity: input.role === 'shop' ? input.shopCity?.trim() ?? '' : '',
+          isLocalProfile: false,
+          createdAt: new Date().toISOString(),
+        }
+        await upsertFirestoreUserProfile(prof)
+        setCloudProfile(prof)
+        return { error: null }
+      } catch (err) {
+        return { error: err instanceof Error ? err.message : 'Firebase sign-up failed.' }
+      }
+    }
+
+    if (!supabase) return { error: 'Cloud authentication is not configured in .env yet.' }
     const { data, error } = await supabase.auth.signUp({
       email: input.email,
       password: input.password,
@@ -158,7 +270,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })
     if (error) return { error: error.message }
 
-    // Also upsert shop profile if session is immediately active (email confirmation disabled)
     if (data.session?.user && input.role === 'shop' && input.shopName?.trim()) {
       await supabase.from('shops').insert({
         owner_user_id: data.session.user.id,
@@ -217,9 +328,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const signOut = useCallback(async () => {
+    if (isFirebaseConfigured && firebaseAuth && firebaseAuth.currentUser) {
+      await firebaseSignOut(firebaseAuth)
+      setAuthUser(null)
+      setCloudProfile(null)
+    }
     if (supabase && session) {
       await supabase.auth.signOut()
-      setSupabaseProfile(null)
+      setAuthUser(null)
+      setCloudProfile(null)
     }
     setActiveLocalId(null)
     saveActiveProfileId(null)
@@ -230,13 +347,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [localProfiles, activeLocalId],
   )
 
-  const profile = isSupabaseConfigured ? supabaseProfile : activeLocalProfile
+  const profile = cloudProfile ?? activeLocalProfile
 
   const value = useMemo<AuthContextValue>(
     () => ({
-      isConfigured: isSupabaseConfigured,
+      isConfigured: isCloudConfigured,
+      backendMode,
       session,
-      user: session?.user ?? null,
+      user: authUser,
       profile,
       localProfiles,
       loading,
@@ -248,7 +366,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signOut,
     }),
     [
+      backendMode,
       session,
+      authUser,
       profile,
       localProfiles,
       loading,

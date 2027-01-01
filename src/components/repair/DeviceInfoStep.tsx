@@ -12,7 +12,7 @@ import {
   OTHER_OPTION,
 } from '../../constants/deviceCatalog'
 import { useLanguage } from '../../i18n/LanguageContext'
-import { getAllDevices } from '../../lib/db'
+import { getAllDevices } from '../../lib/dataService'
 import { deviceInfoSchema } from '../../schemas/repairSchemas'
 import type { DeviceInfo, SavedDeviceProfile } from '../../types/repair'
 import { Button } from '../ui/Button'

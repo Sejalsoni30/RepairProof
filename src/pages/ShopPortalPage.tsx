@@ -18,9 +18,13 @@ import { localizeOptions, PROPOSED_REPAIR_OPTIONS } from '../constants/formPrese
 import { HARDWARE_TESTS } from '../constants/hardwareTests'
 import { useToast } from '../hooks/useToast'
 import { useLanguage } from '../i18n/LanguageContext'
-import { fetchRepairByInviteToken, saveRecord, submitShopPortalUpdate } from '../lib/dataService'
+import {
+  fetchRepairByInviteToken,
+  submitShopPortalUpdate,
+  type DataBackendMode,
+} from '../lib/dataService'
 import { formatDateTime } from '../lib/format'
-import { appendStatusEvent, isShareLinkActive } from '../lib/lifecycle'
+import { isShareLinkActive } from '../lib/lifecycle'
 import type { DamageAttachment, LifecycleStage, RepairDetails, RepairRecord, ReplacementPartEntry, WarrantyInfo } from '../types/repair'
 
 const SHOP_ALLOWED_STAGES: readonly LifecycleStage[] = [
@@ -37,7 +41,7 @@ export function ShopPortalPage() {
 
   const [record, setRecord] = useState<RepairRecord | null>(null)
   const [attachments, setAttachments] = useState<DamageAttachment[]>([])
-  const [source, setSource] = useState<'supabase' | 'local'>('local')
+  const [source, setSource] = useState<DataBackendMode>('local')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
 
@@ -164,39 +168,48 @@ export function ShopPortalPage() {
   }
 
   const handleSaveParts = async (nextParts: ReplacementPartEntry[], addedSummary?: string) => {
-    if (!record) return
-    let nextRec: RepairRecord = { ...record, replacementParts: nextParts }
-    if (addedSummary) {
-      nextRec = appendStatusEvent(
-        nextRec,
-        record.lifecycleStage,
-        addedSummary,
-        'shop',
-        form.technicianName.trim() || form.shopName.trim() || 'Repair Shop',
+    if (!token || !record) return
+    const res = await submitShopPortalUpdate(token, {
+      repair: form,
+      nextStage: record.lifecycleStage,
+      stageNote: addedSummary || 'Replacement parts inventory updated',
+      actorName: form.technicianName.trim() || form.shopName.trim() || 'Repair Shop',
+      replacementParts: nextParts,
+    })
+    if (res.success && res.updatedRecord) {
+      setRecord(res.updatedRecord)
+      showToast(
+        lang === 'hi' ? 'पार्ट विवरण अपडेट हुआ' : 'Replacement parts log updated',
+        'success',
+      )
+    } else {
+      showToast(
+        lang === 'hi' ? 'पार्ट सहेजे नहीं जा सके।' : 'Could not save replacement parts.',
+        'error',
       )
     }
-    const saved = await saveRecord(nextRec)
-    setRecord(saved)
-    showToast(
-      lang === 'hi' ? 'पार्ट विवरण अपडेट हुआ' : 'Replacement parts log updated',
-      'success',
-    )
   }
 
   const handleSaveWarranty = async (nextWarranty: WarrantyInfo) => {
-    if (!record) return
-    const nextRec = appendStatusEvent(
-      { ...record, warranty: nextWarranty },
-      record.lifecycleStage,
-      nextWarranty.enabled
+    if (!token || !record) return
+    const res = await submitShopPortalUpdate(token, {
+      repair: form,
+      nextStage: record.lifecycleStage,
+      stageNote: nextWarranty.enabled
         ? `Shop recorded ${nextWarranty.durationDays}-day service warranty`
         : 'Warranty disabled by shop',
-      'shop',
-      form.technicianName.trim() || form.shopName.trim() || 'Repair Shop',
-    )
-    const saved = await saveRecord(nextRec)
-    setRecord(saved)
-    showToast(lang === 'hi' ? 'वारंटी सहेजी गई' : 'Warranty information saved', 'success')
+      actorName: form.technicianName.trim() || form.shopName.trim() || 'Repair Shop',
+      warranty: nextWarranty,
+    })
+    if (res.success && res.updatedRecord) {
+      setRecord(res.updatedRecord)
+      showToast(lang === 'hi' ? 'वारंटी सहेजी गई' : 'Warranty information saved', 'success')
+    } else {
+      showToast(
+        lang === 'hi' ? 'वारंटी सहेजी नहीं जा सकी।' : 'Could not save warranty.',
+        'error',
+      )
+    }
   }
 
   if (loading) {
@@ -266,8 +279,12 @@ export function ShopPortalPage() {
               </p>
             </div>
           </div>
-          <Badge tone={source === 'supabase' ? 'emerald' : 'slate'}>
-            {source === 'supabase' ? 'Cloud Sync' : 'Local-First Demo'}
+          <Badge tone={source === 'local' ? 'slate' : 'emerald'}>
+            {source === 'firebase'
+              ? 'Firestore Cloud Sync'
+              : source === 'supabase'
+                ? 'Supabase Cloud Sync'
+                : 'Local-First Demo'}
           </Badge>
         </div>
       </Card>

@@ -27,7 +27,7 @@ import { useAuth } from '../context/AuthContext'
 import { useRecords } from '../hooks/useRecords'
 import { useToast } from '../hooks/useToast'
 import { useLanguage } from '../i18n/LanguageContext'
-import { deleteDevice, getAllDevices, saveDevice } from '../lib/db'
+import { deleteDevice, getAllDevices, saveDevice } from '../lib/dataService'
 import { generateId } from '../lib/format'
 import type { SavedDeviceProfile } from '../types/repair'
 

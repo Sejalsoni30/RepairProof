@@ -1,0 +1,110 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isRecordOwner(data) {
+      return isSignedIn() && data.ownerUid == request.auth.uid;
+    }
+
+    function isAssignedShop(data) {
+      return isSignedIn() && data.assignedShopUid == request.auth.uid;
+    }
+
+    function isActiveShareRecord(data) {
+      return data.shareEnabled == true
+        && data.shareToken is string
+        && data.shareToken.size() >= 16
+        && (
+          !('shareExpiresAtMs' in data)
+          || data.shareExpiresAtMs == null
+          || request.time.toMillis() < data.shareExpiresAtMs
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // User Role Profiles (users/{uid})
+    // -------------------------------------------------------------------------
+    match /users/{uid} {
+      allow read, create, update: if isSignedIn() && request.auth.uid == uid;
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Saved Customer Device Profiles (device_profiles/{deviceId})
+    // -------------------------------------------------------------------------
+    match /device_profiles/{deviceId} {
+      allow read: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if isSignedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow delete: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    // -------------------------------------------------------------------------
+    // Repair Records (repair_records/{recordId})
+    // -------------------------------------------------------------------------
+    match /repair_records/{recordId} {
+      allow read: if isRecordOwner(resource.data)
+        || isAssignedShop(resource.data)
+        || isActiveShareRecord(resource.data);
+
+      allow create: if isSignedIn()
+        && request.resource.data.ownerUid == request.auth.uid;
+
+      allow update: if (
+          isRecordOwner(resource.data)
+          && request.resource.data.ownerUid == resource.data.ownerUid
+        )
+        || (
+          isAssignedShop(resource.data)
+          && request.resource.data.ownerUid == resource.data.ownerUid
+        )
+        || (
+          // Unauthenticated Repair Shop Portal access scoped strictly to allowed workflow fields
+          isActiveShareRecord(resource.data)
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.recordCode == resource.data.recordCode
+          && request.resource.data.shareToken == resource.data.shareToken
+          && request.resource.data.shareEnabled == resource.data.shareEnabled
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'repair',
+            'lifecycleStage',
+            'status',
+            'statusHistory',
+            'signatures',
+            'replacementParts',
+            'warranty',
+            'lockedAt',
+            'beforeSignedAt',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isRecordOwner(resource.data);
+    }
+
+    // -------------------------------------------------------------------------
+    // Repair Evidence Metadata (repair_evidence/{evidenceId})
+    // -------------------------------------------------------------------------
+    match /repair_evidence/{evidenceId} {
+      allow read: if isSignedIn() && resource.data.ownerUid == request.auth.uid
+        || (
+          exists(/databases/$(database)/documents/repair_records/$(resource.data.recordId))
+          && isActiveShareRecord(
+            get(/databases/$(database)/documents/repair_records/$(resource.data.recordId)).data
+          )
+        );
+
+      allow create: if isSignedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if isSignedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid;
+      allow delete: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+  }
+}

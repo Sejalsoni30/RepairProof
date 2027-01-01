@@ -1,12 +1,14 @@
 import { Check, Clock, Copy, ExternalLink, Info, QrCode, RefreshCw, ShieldCheck } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../hooks/useToast'
 import { useLanguage } from '../../i18n/LanguageContext'
+import { getDataBackendMode, isCloudConfigured } from '../../lib/dataService'
+import { upsertFirestoreRecord } from '../../lib/firestoreDb'
 import { formatDateTime } from '../../lib/format'
 import { generateShareToken, isShareLinkActive, isShareLinkExpired } from '../../lib/lifecycle'
 import { buildShopPortalUrl, generateQrDataUrl } from '../../lib/qr'
-import { isSupabaseConfigured } from '../../lib/supabase'
 import type { RepairRecord } from '../../types/repair'
 import { Badge } from '../ui/Badge'
 import { Button } from '../ui/Button'
@@ -34,7 +36,9 @@ export function ShareInviteModal({
   onUpdateRecord,
 }: ShareInviteModalProps) {
   const { lang } = useLanguage()
+  const { user } = useAuth()
   const { showToast } = useToast()
+  const backendMode = getDataBackendMode()
 
   const [qrDataUrl, setQrDataUrl] = useState('')
   const [copied, setCopied] = useState(false)
@@ -47,6 +51,9 @@ export function ShareInviteModal({
 
   useEffect(() => {
     if (!open || !record.shareToken) return
+    if (backendMode === 'firebase' && user && !record.isDemo) {
+      void upsertFirestoreRecord({ ...record, ownerId: record.ownerId ?? user.id })
+    }
     let activeFlag = true
     void generateQrDataUrl(inviteUrl, 280).then((url) => {
       if (activeFlag) setQrDataUrl(url)
@@ -54,7 +61,7 @@ export function ShareInviteModal({
     return () => {
       activeFlag = false
     }
-  }, [open, inviteUrl, record.shareToken])
+  }, [open, inviteUrl, record, backendMode, user])
 
   const handleCopy = async () => {
     try {
@@ -273,13 +280,21 @@ export function ShareInviteModal({
         <div className="flex items-start gap-2 rounded-xl border border-(--primary-soft-border) bg-(--primary-soft) px-3.5 py-2.5 text-[11px] leading-relaxed text-(--text-primary)">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-(--primary-ink)" />
           <span>
-            {isSupabaseConfigured
+            {backendMode === 'firebase' && !record.isDemo && user
               ? lang === 'hi'
-                ? 'Supabase कनेक्ट है: दुकानदार किसी भी फोन से यह QR स्कैन करके लाइव अपडेट भेज सकते हैं।'
-                : 'Supabase is connected: any phone scanning this QR code can view this authorized record and submit live updates.'
-              : lang === 'hi'
-                ? 'Local-First Mode: अभी यह लिंक इसी ब्राउज़र में परीक्षण के लिए काम करेगा। दूसरे डिवाइस से स्कैन के लिए Supabase कनेक्ट करें।'
-                : 'Local-First Mode: works on this browser right now for testing the Shop Portal. Connect Supabase (.env) for cross-device QR scanning.'}
+                ? 'Cloud Firestore सक्रिय है: दुकानदार किसी भी फोन से यह QR स्कैन करके लाइव अपडेट भेज सकते हैं।'
+                : 'Cloud Firestore is connected: any phone scanning this QR code can view this record and submit live updates.'
+              : isCloudConfigured && backendMode === 'supabase' && !record.isDemo
+                ? lang === 'hi'
+                  ? 'Supabase कनेक्ट है: दुकानदार किसी भी फोन से यह QR स्कैन करके लाइव अपडेट भेज सकते हैं।'
+                  : 'Supabase is connected: any phone scanning this QR code can view this authorized record and submit live updates.'
+                : record.isDemo
+                  ? lang === 'hi'
+                    ? 'डेमो रिकॉर्ड: यह सैंपल रिकॉर्ड केवल आपके ब्राउज़र में स्थानीय रूप से चलता है। क्रॉस-डिवाइस QR सिंक के लिए नया रिपेयर बनाएं और साइन इन करें।'
+                    : 'Demo Sample Record: demo records stay local on your browser. Sign in and create a new repair record to share live across devices via Cloud Firestore.'
+                  : lang === 'hi'
+                    ? 'Local-First Mode: दूसरे डिवाइस से QR स्कैन करने के लिए कृपया अपने खाते में साइन इन करें।'
+                    : 'Local-First Mode: works on this browser right now. Sign in with Firebase to sync this invite link to Cloud Firestore for cross-device QR scanning.'}
           </span>
         </div>
       </div>

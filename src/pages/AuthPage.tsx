@@ -29,6 +29,7 @@ export function AuthPage() {
   const { showToast } = useToast()
   const {
     isConfigured,
+    backendMode,
     user,
     profile,
     localProfiles,
@@ -154,8 +155,8 @@ export function AuthPage() {
         </h1>
         <p className="mt-1.5 text-sm text-(--text-secondary)">
           {lang === 'hi'
-            ? 'अलग-अलग भूमिकाओं (Customer / Repair Shop) के साथ Supabase Auth या Local-First प्रोफ़ाइल।'
-            : 'Separate Customer and Repair Shop profiles backed by Supabase Auth or Local-First workspace mode.'}
+            ? 'अलग-अलग भूमिकाओं (Customer / Repair Shop) के साथ Cloud Firestore Auth या Local-First प्रोफ़ाइल।'
+            : 'Separate Customer and Repair Shop profiles backed by Firebase Firestore or Local-First workspace mode.'}
         </p>
       </div>
 
@@ -184,7 +185,11 @@ export function AuthPage() {
                         : 'Customer Role'}
                   </Badge>
                   <Badge tone={profile.isLocalProfile ? 'slate' : 'blue'}>
-                    {profile.isLocalProfile ? 'Local Workspace' : 'Supabase Auth'}
+                    {profile.isLocalProfile
+                      ? 'Local Workspace'
+                      : backendMode === 'firebase'
+                        ? 'Firebase + Firestore'
+                        : 'Supabase Auth'}
                   </Badge>
                 </div>
                 <h2 className="mt-1.5 text-lg font-extrabold text-(--text-primary)">
@@ -492,6 +497,25 @@ export function AuthPage() {
         /* Cloud Supabase Mode */
         !user && (
           <Card className="space-y-5">
+            {/* Cloud Mode Header Banner */}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-(--success-border) bg-(--success-bg)/50 px-4 py-3">
+              <div className="flex items-center gap-2.5 text-xs font-bold text-(--success)">
+                <Cloud className="h-4 w-4 shrink-0" />
+                <span>
+                  {backendMode === 'firebase'
+                    ? lang === 'hi'
+                      ? 'Firebase Auth + Cloud Firestore कनेक्टेड (कुंजियाँ सुरक्षित .env में)'
+                      : 'Firebase Auth + Cloud Firestore Connected'
+                    : lang === 'hi'
+                      ? 'Supabase क्लाउड कनेक्टेड'
+                      : 'Supabase Cloud Connected'}
+                </span>
+              </div>
+              <Badge tone="emerald">
+                {backendMode === 'firebase' ? 'Firestore DB' : 'Postgres DB'}
+              </Badge>
+            </div>
+
             <div className="flex rounded-xl border border-(--border) bg-(--surface-secondary) p-1">
               <button
                 type="button"
@@ -621,9 +645,13 @@ export function AuthPage() {
               <div className="flex items-start gap-2 rounded-xl bg-(--surface-secondary) px-3 py-2 text-[11px] text-(--text-muted)">
                 <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-(--primary-ink)" />
                 <span>
-                  {lang === 'hi'
-                    ? 'पासवर्ड केवल आपके Supabase प्रोजेक्ट द्वारा सुरक्षित रूप से संभाला जाता है।'
-                    : 'Authentication is handled directly by Supabase Auth. RepairProof never asks for device unlock PINs, bank OTPs, or phone passwords.'}
+                  {backendMode === 'firebase'
+                    ? lang === 'hi'
+                      ? 'आपका खाता Firebase Auth और Cloud Firestore में सहेजा जाता है। RepairProof कभी भी फोन अनलॉक PIN या बैंक OTP नहीं मांगता।'
+                      : 'Authentication is handled securely by Firebase Auth and your role profile is stored in Cloud Firestore. RepairProof never asks for device unlock PINs or OTPs.'
+                    : lang === 'hi'
+                      ? 'पासवर्ड केवल आपके Supabase प्रोजेक्ट द्वारा सुरक्षित रूप से संभाला जाता है।'
+                      : 'Authentication is handled directly by Supabase Auth. RepairProof never asks for device unlock PINs, bank OTPs, or phone passwords.'}
                 </span>
               </div>
 

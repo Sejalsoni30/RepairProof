@@ -1,18 +1,25 @@
 import { useCallback, useEffect, useState } from 'react'
 import { buildDemoRecords, createNewDraftRecord } from '../constants/demoRecords'
+import { useAuth } from '../context/AuthContext'
 import {
-  clearAllLocalData,
   deleteRecordAndAttachments,
   getAllRecords,
-  getMeta,
   saveRecord,
+  syncRecordsWithCloud,
+} from '../lib/dataService'
+import {
+  clearAllLocalData,
+  getMeta,
   saveRecordPreserveTimestamp,
   setMeta,
 } from '../lib/db'
 import { generateRecordCode } from '../lib/format'
 import type { DeviceInfo, RepairRecord } from '../types/repair'
 
-async function loadLocalRecordsFromDb(): Promise<RepairRecord[]> {
+async function loadAndSyncRecords(
+  uid?: string,
+  role?: 'customer' | 'shop',
+): Promise<RepairRecord[]> {
   const initialized = await getMeta('demoInitialized')
   let list = await getAllRecords()
 
@@ -25,29 +32,37 @@ async function loadLocalRecordsFromDb(): Promise<RepairRecord[]> {
     list = await getAllRecords()
   }
 
+  if (uid) {
+    list = await syncRecordsWithCloud(uid, role)
+  }
+
   return list
 }
 
 export function useRecords() {
+  const { user, profile } = useAuth()
   const [records, setRecords] = useState<RepairRecord[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
+  const uid = user?.id
+  const role = profile?.role
+
   const refresh = useCallback(async () => {
     try {
       setError(null)
-      const list = await loadLocalRecordsFromDb()
+      const list = await loadAndSyncRecords(uid, role)
       setRecords(list)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load local records')
+      setError(err instanceof Error ? err.message : 'Failed to load records')
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [uid, role])
 
   useEffect(() => {
     let cancelled = false
-    loadLocalRecordsFromDb()
+    loadAndSyncRecords(uid, role)
       .then((list) => {
         if (!cancelled) {
           setError(null)
@@ -56,7 +71,7 @@ export function useRecords() {
       })
       .catch((err) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Failed to load local records')
+          setError(err instanceof Error ? err.message : 'Failed to load records')
         }
       })
       .finally(() => {
@@ -67,27 +82,31 @@ export function useRecords() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [uid, role])
 
   const createDraft = useCallback(
     async (initialDevice?: Partial<DeviceInfo>): Promise<RepairRecord> => {
       const existing = await getAllRecords()
       const code = generateRecordCode(existing.map((r) => r.recordCode))
       const baseDraft = createNewDraftRecord(code)
-      const draft: RepairRecord = initialDevice
-        ? {
-            ...baseDraft,
-            device: {
+      const draft: RepairRecord = {
+        ...baseDraft,
+        ownerId: uid,
+        device: initialDevice
+          ? {
               ...baseDraft.device,
               ...initialDevice,
-            },
-          }
-        : baseDraft
+            }
+          : baseDraft.device,
+      }
       await saveRecordPreserveTimestamp(draft)
+      if (uid) {
+        await saveRecord(draft)
+      }
       await refresh()
       return draft
     },
-    [refresh],
+    [refresh, uid],
   )
 
   const updateRecord = useCallback(async (record: RepairRecord): Promise<RepairRecord> => {

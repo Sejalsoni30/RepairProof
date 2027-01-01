@@ -5,36 +5,183 @@ import type {
   LifecycleStage,
   RepairDetails,
   RepairRecord,
+  ReplacementPartEntry,
+  SavedDeviceProfile,
   SignatureEntry,
+  WarrantyInfo,
 } from '../types/repair'
 import {
-  deleteAttachment,
-  getAllRecords,
+  deleteAttachment as deleteAttachmentLocal,
+  deleteDevice as deleteDeviceLocal,
+  deleteRecordAndAttachments as deleteRecordAndAttachmentsLocal,
+  getAllDevices as getAllDevicesLocal,
+  getAllRecords as getAllRecordsLocal,
   getAttachmentsByRecord,
-  getRecordById,
+  getDeviceById as getDeviceByIdLocal,
+  getRecordById as getRecordByIdLocal,
   getRecordByShareTokenLocal,
   saveAttachment,
-  saveRecord,
+  saveDevice as saveDeviceLocal,
+  saveRecord as saveRecordLocal,
+  saveRecordPreserveTimestamp,
 } from './db'
+import { firebaseAuth, firestoreDb, isFirebaseConfigured } from './firebase'
+import {
+  deleteFirestoreDevice,
+  deleteFirestoreRecord,
+  fetchFirestoreDevices,
+  fetchFirestoreRecordById,
+  fetchFirestoreRecordByToken,
+  fetchFirestoreRecords,
+  removeFirestoreEvidence,
+  submitShopUpdateFirestore,
+  subscribeFirestoreRecord,
+  uploadAndSaveFirestoreEvidence,
+  upsertFirestoreDevice,
+  upsertFirestoreRecord,
+} from './firestoreDb'
 import { generateId } from './format'
 import { appendStatusEvent, normalizeAttachment, normalizeRecord } from './lifecycle'
 import { isSupabaseConfigured, supabase } from './supabase'
 
-export function getDataBackendMode(): 'supabase' | 'local' {
-  return isSupabaseConfigured && supabase ? 'supabase' : 'local'
+export type DataBackendMode = 'firebase' | 'supabase' | 'local'
+
+export const isCloudConfigured = isFirebaseConfigured || isSupabaseConfigured
+
+export function getDataBackendMode(): DataBackendMode {
+  if (isFirebaseConfigured && firestoreDb) return 'firebase'
+  if (isSupabaseConfigured && supabase) return 'supabase'
+  return 'local'
+}
+
+export async function getAllRecords(): Promise<RepairRecord[]> {
+  return getAllRecordsLocal()
+}
+
+export async function syncRecordsWithCloud(
+  uid: string,
+  role?: 'customer' | 'shop',
+): Promise<RepairRecord[]> {
+  const localRecords = await getAllRecordsLocal()
+  if (!isFirebaseConfigured || !firestoreDb || !uid) {
+    return localRecords
+  }
+
+  const cloudRecords = await fetchFirestoreRecords(uid, role)
+  const localMap = new Map(localRecords.map((r) => [r.id, r]))
+  const cloudMap = new Map(cloudRecords.map((r) => [r.id, r]))
+
+  // Pull newer cloud records into local IndexedDB cache
+  for (const remote of cloudRecords) {
+    const local = localMap.get(remote.id)
+    if (!local || new Date(remote.updatedAt).getTime() > new Date(local.updatedAt).getTime()) {
+      await saveRecordPreserveTimestamp(remote)
+    }
+  }
+
+  // Push local non-demo records that belong to this account or are missing in Firestore
+  for (const local of localRecords) {
+    if (local.isDemo) continue
+    if (local.ownerId && local.ownerId !== uid && role !== 'shop') continue
+    const remote = cloudMap.get(local.id)
+    if (!remote || new Date(local.updatedAt).getTime() > new Date(remote.updatedAt).getTime()) {
+      const owned = local.ownerId ? local : { ...local, ownerId: uid }
+      await saveRecordPreserveTimestamp(owned)
+      await upsertFirestoreRecord(owned)
+    }
+  }
+
+  return getAllRecordsLocal()
+}
+
+export async function getRecordById(id: string): Promise<RepairRecord | undefined> {
+  const local = await getRecordByIdLocal(id)
+  if (isFirebaseConfigured && firestoreDb && firebaseAuth?.currentUser) {
+    const remote = await fetchFirestoreRecordById(id)
+    if (
+      remote &&
+      (!local || new Date(remote.updatedAt).getTime() > new Date(local.updatedAt).getTime())
+    ) {
+      await saveRecordPreserveTimestamp(remote)
+      return remote
+    }
+  }
+  return local
+}
+
+export async function saveRecord(record: RepairRecord): Promise<RepairRecord> {
+  const uid = firebaseAuth?.currentUser?.uid
+  const enriched: RepairRecord =
+    uid && !record.isDemo && !record.ownerId
+      ? { ...record, ownerId: uid }
+      : record
+
+  const saved = await saveRecordLocal(enriched)
+  if (isFirebaseConfigured && firestoreDb && uid && !saved.isDemo) {
+    void upsertFirestoreRecord(saved)
+  }
+  return saved
+}
+
+export async function deleteRecordAndAttachments(id: string): Promise<void> {
+  await deleteRecordAndAttachmentsLocal(id)
+  if (isFirebaseConfigured && firestoreDb && firebaseAuth?.currentUser) {
+    void deleteFirestoreRecord(id)
+  }
+}
+
+export async function getAllDevices(): Promise<SavedDeviceProfile[]> {
+  const uid = firebaseAuth?.currentUser?.uid
+  const local = await getAllDevicesLocal()
+  if (isFirebaseConfigured && firestoreDb && uid) {
+    const remote = await fetchFirestoreDevices(uid)
+    const localMap = new Map(local.map((d) => [d.id, d]))
+    for (const dev of remote) {
+      const existing = localMap.get(dev.id)
+      if (!existing || new Date(dev.updatedAt).getTime() > new Date(existing.updatedAt).getTime()) {
+        await saveDeviceLocal(dev)
+      }
+    }
+    return getAllDevicesLocal()
+  }
+  return local
+}
+
+export async function getDeviceById(id: string): Promise<SavedDeviceProfile | undefined> {
+  return getDeviceByIdLocal(id)
+}
+
+export async function saveDevice(device: SavedDeviceProfile): Promise<SavedDeviceProfile> {
+  const saved = await saveDeviceLocal(device)
+  if (isFirebaseConfigured && firestoreDb && firebaseAuth?.currentUser) {
+    void upsertFirestoreDevice(saved)
+  }
+  return saved
+}
+
+export async function deleteDevice(id: string): Promise<void> {
+  await deleteDeviceLocal(id)
+  if (isFirebaseConfigured && firestoreDb && firebaseAuth?.currentUser) {
+    void deleteFirestoreDevice(id)
+  }
 }
 
 /**
- * Fetches a repair record by its secure share invite token.
- * In Supabase mode, calls the SECURITY DEFINER RPC `get_repair_by_invite_token`
- * so the shop never needs to install an app or hold broad table access.
- * In Local mode, resolves against IndexedDB records on this browser.
+ * Fetches a repair record by its expiring invite token.
+ * Checks Cloud Firestore first, then Supabase RPC if configured, then local IndexedDB.
  */
 export async function fetchRepairByInviteToken(token: string): Promise<{
   record: RepairRecord | null
   attachments: DamageAttachment[]
-  source: 'supabase' | 'local'
+  source: DataBackendMode
 }> {
+  if (isFirebaseConfigured && firestoreDb) {
+    const res = await fetchFirestoreRecordByToken(token)
+    if (res.record) {
+      return { record: res.record, attachments: res.attachments, source: 'firebase' }
+    }
+  }
+
   if (isSupabaseConfigured && supabase) {
     const { data, error } = await supabase.rpc('get_repair_by_invite_token', { p_token: token })
     if (!error && data && data.record) {
@@ -115,12 +262,26 @@ export interface ShopUpdatePayload {
   stageNote?: string
   actorName: string
   shopSignature?: SignatureEntry | null
+  replacementParts?: ReplacementPartEntry[]
+  warranty?: WarrantyInfo
 }
 
 export async function submitShopPortalUpdate(
   token: string,
   payload: ShopUpdatePayload,
 ): Promise<{ success: boolean; updatedRecord?: RepairRecord }> {
+  if (isFirebaseConfigured && firestoreDb) {
+    const fsRes = await submitShopUpdateFirestore(token, payload)
+    if (fsRes.success && fsRes.updatedRecord) {
+      // Keep same-browser IndexedDB copy synchronized when present
+      const existingLocal = await getRecordByIdLocal(fsRes.updatedRecord.id)
+      if (existingLocal) {
+        await saveRecordPreserveTimestamp(fsRes.updatedRecord)
+      }
+      return fsRes
+    }
+  }
+
   if (isSupabaseConfigured && supabase) {
     const { data, error } = await supabase.rpc('submit_shop_update_by_token', {
       p_token: token,
@@ -146,6 +307,8 @@ export async function submitShopPortalUpdate(
       ...localRec.repair,
       ...payload.repair,
     },
+    replacementParts: payload.replacementParts ?? localRec.replacementParts,
+    warranty: payload.warranty ?? localRec.warranty,
     signatures: payload.shopSignature
       ? {
           ...localRec.signatures,
@@ -174,7 +337,7 @@ export async function submitShopPortalUpdate(
 }
 
 /**
- * Uploads evidence image into IndexedDB (and Supabase Storage if authenticated & configured).
+ * Uploads evidence image/video into IndexedDB (and Firestore metadata + optional cloud storage).
  */
 export async function saveEvidenceItem(params: {
   recordId: string
@@ -188,23 +351,7 @@ export async function saveEvidenceItem(params: {
   uploadedBy: 'customer' | 'shop'
 }): Promise<DamageAttachment> {
   const id = generateId()
-  let storagePath: string | undefined
-
-  if (isSupabaseConfigured && supabase) {
-    const { data: sessionData } = await supabase.auth.getSession()
-    if (sessionData.session) {
-      const safeName = params.fileName.replace(/[^a-zA-Z0-9._-]/g, '_')
-      const path = `${params.recordId}/${params.phase}-${id}-${safeName}`
-      const { error } = await supabase.storage
-        .from('repair-evidence')
-        .upload(path, params.blob, { contentType: params.mimeType, upsert: false })
-      if (!error) {
-        storagePath = path
-      }
-    }
-  }
-
-  const att = normalizeAttachment({
+  let att = normalizeAttachment({
     id,
     recordId: params.recordId,
     fileName: params.fileName,
@@ -215,65 +362,92 @@ export async function saveEvidenceItem(params: {
     category: params.category,
     description: params.description,
     uploadedBy: params.uploadedBy,
-    storagePath,
     addedAt: new Date().toISOString(),
   })
+
+  if (isFirebaseConfigured && firebaseAuth?.currentUser) {
+    att = await uploadAndSaveFirestoreEvidence(att)
+  } else if (isSupabaseConfigured && supabase) {
+    const { data: sessionData } = await supabase.auth.getSession()
+    if (sessionData.session) {
+      const safeName = params.fileName.replace(/[^a-zA-Z0-9._-]/g, '_')
+      const path = `${params.recordId}/${params.phase}-${id}-${safeName}`
+      const { error } = await supabase.storage
+        .from('repair-evidence')
+        .upload(path, params.blob, { contentType: params.mimeType, upsert: false })
+      if (!error) {
+        att = normalizeAttachment({ ...att, storagePath: path })
+      }
+    }
+  }
 
   await saveAttachment(att)
   return att
 }
 
 export async function updateEvidenceItem(att: DamageAttachment): Promise<DamageAttachment> {
-  const normalized = normalizeAttachment(att)
+  let normalized = normalizeAttachment(att)
+  if (isFirebaseConfigured && firebaseAuth?.currentUser) {
+    normalized = await uploadAndSaveFirestoreEvidence(normalized)
+  }
   await saveAttachment(normalized)
   return normalized
 }
 
 export async function removeEvidenceItem(att: DamageAttachment): Promise<void> {
-  if (isSupabaseConfigured && supabase && att.storagePath) {
+  if (isFirebaseConfigured && firebaseAuth?.currentUser) {
+    await removeFirestoreEvidence(att)
+  } else if (isSupabaseConfigured && supabase && att.storagePath) {
     try {
       await supabase.storage.from('repair-evidence').remove([att.storagePath])
     } catch {
       // Ignore remote deletion error so local cleanup succeeds
     }
   }
-  await deleteAttachment(att.id)
+  await deleteAttachmentLocal(att.id)
 }
 
 /**
- * Best-effort Supabase Realtime subscription for live timeline updates.
- * Safe no-op in Local-First Mode.
+ * Real-time record listener backed by Cloud Firestore `onSnapshot` (or Supabase Realtime).
  */
 export function subscribeToRecordRealtime(
   recordId: string,
   onChange: () => void,
 ): () => void {
-  if (!isSupabaseConfigured || !supabase) {
-    return () => {}
+  if (isFirebaseConfigured && firestoreDb && firebaseAuth?.currentUser) {
+    return subscribeFirestoreRecord(recordId, (remote) => {
+      void saveRecordPreserveTimestamp(remote).then(() => {
+        onChange()
+      })
+    })
   }
 
-  const channel = supabase
-    .channel(`repairproof-record-${recordId}`)
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'repair_records', filter: `id=eq.${recordId}` },
-      onChange,
-    )
-    .on(
-      'postgres_changes',
-      {
-        event: 'INSERT',
-        schema: 'public',
-        table: 'status_history',
-        filter: `repair_record_id=eq.${recordId}`,
-      },
-      onChange,
-    )
-    .subscribe()
+  if (isSupabaseConfigured && supabase) {
+    const channel = supabase
+      .channel(`repairproof-record-${recordId}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'repair_records', filter: `id=eq.${recordId}` },
+        onChange,
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'status_history',
+          filter: `repair_record_id=eq.${recordId}`,
+        },
+        onChange,
+      )
+      .subscribe()
 
-  return () => {
-    void supabase?.removeChannel(channel)
+    return () => {
+      void supabase?.removeChannel(channel)
+    }
   }
+
+  return () => {}
 }
 
-export { getAllRecords, getRecordById, getAttachmentsByRecord, saveRecord }
+export { getAttachmentsByRecord }

@@ -1,6 +1,13 @@
-import type { Session, User } from '@supabase/supabase-js'
+import type { Session } from '@supabase/supabase-js'
 import { createContext, useContext } from 'react'
+import type { DataBackendMode } from '../lib/dataService'
 import type { AccountRole, UserProfile } from '../types/repair'
+
+export interface AuthIdentity {
+  id: string
+  email: string
+  provider: 'firebase' | 'supabase'
+}
 
 export interface SignUpInput {
   email: string
@@ -10,6 +17,7 @@ export interface SignUpInput {
   phone?: string
   shopName?: string
   shopAddress?: string
+  shopCity?: string
 }
 
 export interface LocalProfileInput {
@@ -24,8 +32,9 @@ export interface LocalProfileInput {
 
 export interface AuthContextValue {
   isConfigured: boolean
+  backendMode: DataBackendMode
   session: Session | null
-  user: User | null
+  user: AuthIdentity | null
   profile: UserProfile | null
   localProfiles: UserProfile[]
   loading: boolean

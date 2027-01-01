@@ -41,8 +41,13 @@ import { useLanguage } from '../i18n/LanguageContext'
 import { downloadBackupJson } from '../lib/backup'
 import { cn } from '../lib/cn'
 import { buildComparisonSummary } from '../lib/comparison'
-import { subscribeToRecordRealtime } from '../lib/dataService'
-import { deleteRecordAndAttachments, getAttachmentsByRecord, getRecordById, saveRecord } from '../lib/db'
+import {
+  deleteRecordAndAttachments,
+  getAttachmentsByRecord,
+  getRecordById,
+  saveRecord,
+  subscribeToRecordRealtime,
+} from '../lib/dataService'
 import { formatDateTime, formatINR, maskImei } from '../lib/format'
 import { blobToDataUrl, isVideoMimeType } from '../lib/imageUtils'
 import { appendStatusEvent, createNewRecordVersion, isRecordLocked } from '../lib/lifecycle'

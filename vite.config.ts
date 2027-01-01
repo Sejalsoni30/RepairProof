@@ -5,6 +5,7 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
+    chunkSizeWarningLimit: 620,
     rolldownOptions: {
       output: {
         codeSplitting: {
@@ -25,6 +26,14 @@ export default defineConfig({
             {
               name: 'vendor-pdf-extras',
               test: /[\\/]node_modules[\\/](html2canvas|fflate|canvg|dompurify|qrcode)[\\/]/,
+            },
+            {
+              name: 'vendor-firestore',
+              test: /[\\/]node_modules[\\/]@firebase[\\/]firestore[\\/]/,
+            },
+            {
+              name: 'vendor-firebase',
+              test: /[\\/]node_modules[\\/](@firebase|firebase)[\\/]/,
             },
             {
               name: 'vendor-supabase',
