@@ -1,5 +1,6 @@
 import { HardDrive, Shield } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { PwaInstallButton } from './PwaInstallButton'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { BrandLogo } from './BrandLogo'
 
@@ -49,10 +50,13 @@ export function Footer() {
             <p className="max-w-sm text-sm leading-relaxed text-gray-300/90">
               {t.footer.description}
             </p>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-gray-200">
-              <HardDrive className="h-3.5 w-3.5 text-[#34D399]" />
-              {t.brand.prototypeBadge}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-gray-200">
+                <HardDrive className="h-3.5 w-3.5 text-[#34D399]" />
+                {t.brand.prototypeBadge}
+              </span>
+              <PwaInstallButton />
+            </div>
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
               {socialLinks.map((item) => (
