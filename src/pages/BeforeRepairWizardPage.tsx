@@ -151,7 +151,7 @@ export function BeforeRepairWizardPage() {
         </div>
 
         <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-semibold text-[var(--text-secondary)]">
-          <Save className="h-3.5 w-3.5 text-[var(--primary)]" />
+          <Save className="h-3.5 w-3.5 text-[var(--primary-ink)]" />
           {saveLabel === 'saving'
             ? t.common.saving
             : saveLabel === 'saved'

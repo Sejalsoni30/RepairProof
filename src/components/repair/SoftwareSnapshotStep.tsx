@@ -47,7 +47,7 @@ export function SoftwareSnapshotStep({
     <Card className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border)] pb-4">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary-ink)]">
             <Cpu className="h-5 w-5" />
           </div>
           <div>
@@ -64,7 +64,7 @@ export function SoftwareSnapshotStep({
 
       {/* Explicit Honest Browser Limitation Callout */}
       <div className="flex items-start gap-3 rounded-2xl border border-[var(--primary-soft-border)] bg-[var(--primary-soft)] px-4 py-3.5 text-[var(--text-primary)]">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]" />
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary-ink)]" />
         <div className="text-xs leading-relaxed sm:text-sm">
           <p className="font-bold">{t.wizard.software.browserNoticeTitle}</p>
           <p className="mt-0.5 text-[var(--text-secondary)]">{t.wizard.software.browserNoticeBody}</p>

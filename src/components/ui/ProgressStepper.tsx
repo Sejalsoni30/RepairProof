@@ -17,7 +17,7 @@ export function ProgressStepper({ steps, currentStep, onStepClick }: ProgressSte
         <span>
           {currentStep} / {steps.length} — {steps[currentStep - 1]}
         </span>
-        <span className="text-[var(--primary)]">
+        <span className="text-[var(--primary-ink)]">
           {Math.round((currentStep / steps.length) * 100)}%
         </span>
       </div>
@@ -52,11 +52,11 @@ export function ProgressStepper({ steps, currentStep, onStepClick }: ProgressSte
                     'flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-bold transition-all',
                     done && 'border-[var(--primary)] bg-[var(--primary)] text-white',
                     active &&
-                      'border-[var(--primary)] bg-[var(--surface)] text-[var(--primary)] shadow-sm ring-4 ring-[var(--primary-soft)]',
+                      'border-[var(--primary)] bg-[var(--surface)] text-[var(--primary-ink)] shadow-sm ring-4 ring-[var(--primary-soft)]',
                     !done &&
                       !active &&
                       'border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text-muted)]',
-                    clickable && 'cursor-pointer hover:scale-105',
+                    clickable && 'cursor-pointer hover:scale-105 hover:border-[var(--primary-hover)]',
                   )}
                 >
                   {done ? <Check className="h-4 w-4 stroke-[2.5]" /> : num}
@@ -67,7 +67,7 @@ export function ProgressStepper({ steps, currentStep, onStepClick }: ProgressSte
                     active
                       ? 'text-[var(--text-primary)]'
                       : done
-                        ? 'text-[var(--primary)]'
+                        ? 'text-[var(--primary-ink)]'
                         : 'text-[var(--text-muted)]',
                   )}
                 >

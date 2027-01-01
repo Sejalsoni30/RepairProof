@@ -16,13 +16,13 @@ export function PhoneDiagnosticIllustration() {
   const { lang } = useLanguage()
   const { isDark } = useTheme()
 
-  const phoneBody = isDark ? '#101A2B' : '#17233C'
-  const phoneScreen = isDark ? '#0B1220' : '#F7F9FC'
-  const innerCardBg = isDark ? '#162235' : '#FFFFFF'
-  const innerBorder = isDark ? '#25354E' : '#E2E8F0'
-  const gridStroke = isDark ? '#25354E' : '#CBD5E1'
-  const primaryHex = isDark ? '#4C83FF' : '#2457D6'
-  const accentHex = isDark ? '#38BDF8' : '#0891B2'
+  const phoneBody = isDark ? '#18212F' : '#111827'
+  const phoneScreen = isDark ? '#111827' : '#F8FAFC'
+  const innerCardBg = isDark ? '#1F2937' : '#FFFFFF'
+  const innerBorder = isDark ? '#2D3748' : '#E5E7EB'
+  const gridStroke = isDark ? '#2D3748' : '#CBD5E1'
+  const primaryHex = '#059669'
+  const accentHex = isDark ? '#34D399' : '#047857'
 
   return (
     <div className="relative mx-auto w-full max-w-[460px] select-none">
@@ -35,7 +35,7 @@ export function PhoneDiagnosticIllustration() {
         {/* Top bar of diagnostic card */}
         <div className="mb-4 flex items-center justify-between border-b border-[var(--border)] pb-3">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#17233C] text-[#38BDF8] dark:bg-[var(--surface-muted)]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#111827] text-[#34D399] dark:bg-[var(--surface-muted)]">
               <ShieldCheck className="h-4 w-4" />
             </div>
             <div>
@@ -57,7 +57,7 @@ export function PhoneDiagnosticIllustration() {
               <svg
                 viewBox="0 0 150 265"
                 className="h-[224px] w-auto sm:h-[248px]"
-                aria-label="Smartphone diagnostic blueprint illustration"
+                aria-label="Smartphone diagnostic illustration"
               >
                 {/* Outer frame */}
                 <rect x="6" y="4" width="138" height="257" rx="24" fill={phoneBody} stroke={innerBorder} strokeWidth="1.5" />
@@ -87,22 +87,22 @@ export function PhoneDiagnosticIllustration() {
 
                 {/* Center shield check card */}
                 <rect x="34" y="88" width="82" height="62" rx="12" fill={innerCardBg} stroke={innerBorder} strokeWidth="1.2" />
-                <circle cx="75" cy="112" r="14" fill={primaryHex} fillOpacity="0.12" />
+                <circle cx="75" cy="112" r="14" fill={primaryHex} fillOpacity="0.14" />
                 <path
                   d="M69 112.5L73.2 116.7L81.5 107.8"
-                  stroke={primaryHex}
+                  stroke={isDark ? '#34D399' : primaryHex}
                   strokeWidth="2.8"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   fill="none"
                 />
-                <rect x="49" y="133" width="52" height="5" rx="2.5" fill={isDark ? '#A0AEC0' : '#17233C'} fillOpacity="0.22" />
+                <rect x="49" y="133" width="52" height="5" rx="2.5" fill={isDark ? '#9CA3AF' : '#111827'} fillOpacity="0.22" />
 
                 {/* Bottom dual signature sketch bar */}
                 <rect x="24" y="196" width="102" height="44" rx="8" fill={innerCardBg} stroke={innerBorder} strokeWidth="1.1" />
                 <path
                   d="M34 222 C40 212, 46 226, 52 216 C56 210, 61 223, 66 218"
-                  stroke={isDark ? '#F1F5F9' : '#17233C'}
+                  stroke={isDark ? '#F8FAFC' : '#111827'}
                   strokeWidth="1.8"
                   strokeLinecap="round"
                   fill="none"
@@ -110,13 +110,13 @@ export function PhoneDiagnosticIllustration() {
                 <line x1="75" y1="204" x2="75" y2="232" stroke={innerBorder} strokeWidth="1" />
                 <path
                   d="M84 221 C90 210, 96 224, 102 215 C107 209, 111 222, 116 217"
-                  stroke={primaryHex}
+                  stroke={isDark ? '#34D399' : primaryHex}
                   strokeWidth="1.8"
                   strokeLinecap="round"
                   fill="none"
                 />
-                <rect x="34" y="229" width="28" height="3" rx="1.5" fill="#94A3B8" />
-                <rect x="84" y="229" width="28" height="3" rx="1.5" fill="#94A3B8" />
+                <rect x="34" y="229" width="28" height="3" rx="1.5" fill="#9CA3AF" />
+                <rect x="84" y="229" width="28" height="3" rx="1.5" fill="#9CA3AF" />
 
                 {/* Side buttons */}
                 <rect x="2" y="68" width="4" height="24" rx="2" fill={primaryHex} />
@@ -129,7 +129,7 @@ export function PhoneDiagnosticIllustration() {
                 aria-hidden="true"
                 animate={{ y: [24, 172, 24] }}
                 transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-                className="pointer-events-none absolute inset-x-3 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#38BDF8] to-transparent opacity-70"
+                className="pointer-events-none absolute inset-x-3 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#10B981] to-transparent opacity-75"
               />
             </div>
           </div>
@@ -150,10 +150,10 @@ export function PhoneDiagnosticIllustration() {
                   initial={{ opacity: 0, x: 10 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.15 + idx * 0.06, duration: 0.35 }}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] px-3 py-2"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] px-3 py-2 transition-colors hover:border-[var(--border-hover)]"
                 >
                   <span className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
-                    <Icon className="h-3.5 w-3.5 shrink-0 text-[var(--primary)]" />
+                    <Icon className="h-3.5 w-3.5 shrink-0 text-[var(--primary-ink)]" />
                     <span className="truncate">{lang === 'hi' ? row.hi : row.en}</span>
                   </span>
                   <span
@@ -169,14 +169,14 @@ export function PhoneDiagnosticIllustration() {
               )
             })}
 
-            <div className="mt-3 flex items-center justify-between rounded-xl border border-[var(--border-strong)] bg-[var(--navy-btn)] px-3.5 py-2.5 text-white">
+            <div className="mt-3 flex items-center justify-between rounded-xl border border-[var(--border-strong)] bg-[#111827] px-3.5 py-2.5 text-[#F8FAFC] dark:bg-[var(--surface-muted)]">
               <div className="flex items-center gap-2">
-                <FileCheck2 className="h-4 w-4 text-[#38BDF8]" />
+                <FileCheck2 className="h-4 w-4 text-[#34D399]" />
                 <span className="text-[11px] font-semibold">
                   {lang === 'hi' ? 'दोहरे हस्ताक्षर + PDF' : 'Dual Signed + PDF'}
                 </span>
               </div>
-              <CheckCircle2 className="h-4 w-4 text-[#38BDF8]" />
+              <CheckCircle2 className="h-4 w-4 text-[#34D399]" />
             </div>
           </div>
         </div>

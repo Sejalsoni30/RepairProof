@@ -191,15 +191,15 @@ export function ShopPortalPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10 lg:px-8">
-      <Card className="mb-6 border-[var(--border-strong)] bg-[#17233C] text-white dark:bg-[#101A2B]">
+      <Card className="mb-6 border-[var(--border-strong)] bg-[#111827] text-[#F8FAFC] dark:bg-[var(--surface-secondary)]">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#38BDF8]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#34D399]">
               <Store className="h-5 w-5" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold tracking-wider text-[#38BDF8] uppercase">
+                <span className="text-xs font-bold tracking-wider text-[#34D399] uppercase">
                   {lang === 'hi'
                     ? 'Repair Shop Portal (बिना ऐप)'
                     : 'Repair Shop Portal • No App Required'}
@@ -210,7 +210,7 @@ export function ShopPortalPage() {
               <h1 className="mt-1 text-xl font-extrabold sm:text-2xl">
                 {record.device.brand} {record.device.model} — {record.device.ownerName}
               </h1>
-              <p className="mt-1 text-xs text-slate-300">
+              <p className="mt-1 text-xs text-gray-300">
                 {lang === 'hi'
                   ? 'ग्राहक की प्रारंभिक जांच देखें, अनुमान व निरीक्षण नोट्स जोड़ें, और लाइव स्थिति अपडेट करें।'
                   : 'Review the customer’s before-repair condition, enter your inspection notes & estimate, upload evidence, and post live status updates.'}
@@ -224,7 +224,7 @@ export function ShopPortalPage() {
       </Card>
 
       <div className="mb-6 flex items-start gap-2.5 rounded-2xl border border-[var(--primary-soft-border)] bg-[var(--primary-soft)] px-4 py-3 text-xs leading-relaxed text-[var(--text-primary)]">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]" />
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary-ink)]" />
         <span>
           {lang === 'hi'
             ? 'यह पोर्टल केवल इस एक रिकॉर्ड तक सीमित है। ग्राहक की निजी जानकारी या अन्य रिकॉर्ड यहां उपलब्ध नहीं हैं।'
@@ -237,7 +237,7 @@ export function ShopPortalPage() {
           <form onSubmit={handleSaveShopDetails}>
             <Card className="space-y-5">
               <div className="flex items-center gap-2 border-b border-[var(--border)] pb-3">
-                <ShieldCheck className="h-5 w-5 text-[var(--primary)]" />
+                <ShieldCheck className="h-5 w-5 text-[var(--primary-ink)]" />
                 <h2 className="text-lg font-bold text-[var(--text-primary)]">
                   {lang === 'hi'
                     ? 'शॉप विवरण, निरीक्षण और अनुमान'
@@ -336,7 +336,7 @@ export function ShopPortalPage() {
                       ? 'रिपेयर शॉप पुष्टि हस्ताक्षर (वैकल्पिक)'
                       : 'Repair Shop Acknowledgement Signature'
                   }
-                  strokeColor="#2457D6"
+                  strokeColor="#059669"
                   value={shopSigDataUrl}
                   onChange={setShopSigDataUrl}
                 />
@@ -426,7 +426,7 @@ export function ShopPortalPage() {
             <div className="pt-2">
               <Link
                 to={`/repair/${record.id}`}
-                className="text-xs font-bold text-[var(--primary)] hover:underline"
+                className="text-xs font-bold text-[var(--primary-ink)] hover:text-[var(--primary-ink-hover)] hover:underline"
               >
                 {lang === 'hi' ? 'पूर्ण रिकॉर्ड और PDF देखें →' : 'Open Full Record & PDF →'}
               </Link>

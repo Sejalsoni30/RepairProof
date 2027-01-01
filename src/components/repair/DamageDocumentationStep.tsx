@@ -51,7 +51,7 @@ export function DamageDocumentationStep({
   return (
     <Card className="space-y-6">
       <div className="flex items-start gap-3 border-b border-[var(--border)] pb-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary-ink)]">
           <Camera className="h-5 w-5" />
         </div>
         <div>

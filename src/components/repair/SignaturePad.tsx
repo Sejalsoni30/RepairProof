@@ -13,7 +13,7 @@ interface SignaturePadProps {
 
 export function SignaturePad({
   label,
-  strokeColor = '#17233C',
+  strokeColor = '#111827',
   value,
   onChange,
   onClear,

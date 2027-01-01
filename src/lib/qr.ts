@@ -6,7 +6,7 @@ export async function generateQrDataUrl(text: string, width = 280): Promise<stri
     margin: 2,
     errorCorrectionLevel: 'M',
     color: {
-      dark: '#101B32',
+      dark: '#111827',
       light: '#FFFFFF',
     },
   })

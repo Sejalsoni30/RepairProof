@@ -14,7 +14,7 @@ function createCanvasSignaturePng(labelText: string, variant: 'owner' | 'shop'):
   ctx.fillStyle = '#FFFFFF'
   ctx.fillRect(0, 0, canvas.width, canvas.height)
 
-  ctx.strokeStyle = variant === 'owner' ? '#101B32' : '#2563EB'
+  ctx.strokeStyle = variant === 'owner' ? '#111827' : '#059669'
   ctx.lineWidth = 3.2
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'

@@ -484,7 +484,7 @@ export function RecordDetailPage() {
               </p>
             </Card>
             <Card className="border-[var(--primary-soft-border)] bg-[var(--primary-soft)] p-4">
-              <p className="text-2xl font-extrabold tabular-nums text-[var(--primary)]">
+              <p className="text-2xl font-extrabold tabular-nums text-[var(--primary-ink)]">
                 {comparison.issueResolved}
               </p>
               <p className="text-xs font-bold text-[var(--text-primary)]">

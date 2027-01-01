@@ -43,7 +43,7 @@ export function RecordCard({ record, onDelete, onDownloadPdf, downloadingId }: R
         </div>
 
         <div className="flex items-start gap-3">
-          <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--primary)]">
+          <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--primary-ink)]">
             <Smartphone className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
@@ -68,7 +68,7 @@ export function RecordCard({ record, onDelete, onDownloadPdf, downloadingId }: R
               {t.common.updatedAt}: {formatDateTime(record.updatedAt, lang)}
             </span>
           </span>
-          <span className="font-semibold text-[var(--primary)]">
+          <span className="font-semibold text-[var(--primary-ink)]">
             {getStageLabel(record.lifecycleStage, lang)}
           </span>
         </div>

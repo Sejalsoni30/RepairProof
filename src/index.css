@@ -2,44 +2,50 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-navy: #17233C;
-  --color-navy-light: #1E2E4E;
-  --color-electric: #2457D6;
-  --color-cyan-soft: #38BDF8;
+  --color-charcoal: #111827;
+  --color-charcoal-light: #1F2937;
+  --color-emerald: #059669;
+  --color-emerald-hover: #047857;
+  --color-soft-white: #F8FAFC;
   --font-sans: "Inter", "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 /* ============================================================================
    DESIGN SYSTEM TOKENS — PROFESSIONAL LIGHT MODE (Default)
+   Soft White (#F8FAFC), Dark Charcoal (#111827), Emerald Green (#059669 -> #047857)
    ============================================================================ */
 :root {
-  --background: #F7F9FC;
+  --background: #F8FAFC;
   --surface: #FFFFFF;
-  --surface-nav: rgba(255, 255, 255, 0.94);
-  --surface-secondary: #EFF3F9;
-  --surface-muted: #E6ECF5;
+  --surface-nav: rgba(248, 250, 252, 0.94);
+  --surface-secondary: #F1F5F9;
+  --surface-muted: #E2E8F0;
   --surface-input: #FFFFFF;
-  --surface-footer: #17233C;
+  --surface-footer: #111827;
 
-  --text-primary: #17233C;
-  --text-secondary: #526077;
-  --text-muted: #6C7A91;
+  --text-primary: #111827;
+  --text-secondary: #4B5563;
+  --text-muted: #6B7280;
 
-  --border: #E2E8F0;
-  --border-strong: #CBD5E1;
+  --border: #E5E7EB;
+  --border-strong: #D1D5DB;
+  --border-hover: rgba(4, 120, 87, 0.42);
 
-  --primary: #2457D6;
-  --primary-hover: #1E49B8;
-  --primary-active: #183B96;
-  --primary-soft: rgba(36, 87, 214, 0.08);
-  --primary-soft-border: rgba(36, 87, 214, 0.22);
+  --primary: #059669;
+  --primary-hover: #047857;
+  --primary-active: #065F46;
+  --primary-ink: #059669;
+  --primary-ink-hover: #047857;
+  --primary-soft: rgba(5, 150, 105, 0.09);
+  --primary-soft-hover: rgba(4, 120, 87, 0.14);
+  --primary-soft-border: rgba(5, 150, 105, 0.24);
 
-  --accent: #0891B2;
-  --accent-soft: rgba(8, 145, 178, 0.09);
-  --accent-border: rgba(8, 145, 178, 0.24);
+  --accent: #047857;
+  --accent-soft: rgba(4, 120, 87, 0.08);
+  --accent-border: rgba(4, 120, 87, 0.24);
 
-  --navy-btn: #17233C;
-  --navy-btn-hover: #213254;
+  --navy-btn: #111827;
+  --navy-btn-hover: #047857;
 
   --success: #059669;
   --success-bg: #ECFDF5;
@@ -57,54 +63,58 @@
   --danger-bg: #FEF2F2;
   --danger-border: #FECACA;
 
-  --shadow-card: 0 1px 2px rgba(23, 35, 60, 0.04), 0 6px 20px -10px rgba(23, 35, 60, 0.08);
-  --shadow-card-hover: 0 4px 12px -2px rgba(23, 35, 60, 0.06), 0 16px 34px -14px rgba(23, 35, 60, 0.12);
-  --shadow-elevated: 0 8px 24px -4px rgba(23, 35, 60, 0.08), 0 24px 48px -16px rgba(23, 35, 60, 0.14);
+  --shadow-card: 0 1px 2px rgba(17, 24, 39, 0.04), 0 6px 20px -10px rgba(17, 24, 39, 0.08);
+  --shadow-card-hover: 0 4px 12px -2px rgba(17, 24, 39, 0.06), 0 16px 34px -14px rgba(4, 120, 87, 0.16);
+  --shadow-elevated: 0 8px 24px -4px rgba(17, 24, 39, 0.08), 0 24px 48px -16px rgba(17, 24, 39, 0.14);
 
-  --grid-line: rgba(23, 35, 60, 0.038);
-  --scrollbar-track: #EEF2F7;
-  --scrollbar-thumb: #CBD5E1;
-  --scrollbar-thumb-hover: #94A3B8;
+  --grid-line: rgba(17, 24, 39, 0.038);
+  --scrollbar-track: #F1F5F9;
+  --scrollbar-thumb: #D1D5DB;
+  --scrollbar-thumb-hover: #047857;
 
   color-scheme: light;
 }
 
 /* ============================================================================
    DESIGN SYSTEM TOKENS — PROFESSIONAL DARK MODE
-   Midnight navy depth (#0B1220 -> #101A2B -> #162235), restrained cyan, no neon.
+   Dark Charcoal (#111827 -> #1F2937), Soft White (#F8FAFC), Emerald Green (#059669 / #047857)
    ============================================================================ */
 html.dark {
-  --background: #0B1220;
-  --surface: #162235;
-  --surface-nav: rgba(16, 26, 43, 0.94);
-  --surface-secondary: #101A2B;
-  --surface-muted: #1E2D45;
-  --surface-input: #0F192A;
-  --surface-footer: #0A111E;
+  --background: #111827;
+  --surface: #1F2937;
+  --surface-nav: rgba(17, 24, 39, 0.94);
+  --surface-secondary: #18212F;
+  --surface-muted: #283344;
+  --surface-input: #111827;
+  --surface-footer: #0B0F19;
 
-  --text-primary: #F1F5F9;
-  --text-secondary: #A0AEC0;
-  --text-muted: #8292A8;
+  --text-primary: #F8FAFC;
+  --text-secondary: #D1D5DB;
+  --text-muted: #9CA3AF;
 
-  --border: #25354E;
-  --border-strong: #34496A;
+  --border: #2D3748;
+  --border-strong: #3F4C63;
+  --border-hover: rgba(52, 211, 153, 0.42);
 
-  --primary: #4C83FF;
-  --primary-hover: #3B73F2;
-  --primary-active: #2E64E0;
-  --primary-soft: rgba(76, 131, 255, 0.16);
-  --primary-soft-border: rgba(76, 131, 255, 0.34);
+  --primary: #059669;
+  --primary-hover: #047857;
+  --primary-active: #065F46;
+  --primary-ink: #34D399;
+  --primary-ink-hover: #6EE7B7;
+  --primary-soft: rgba(16, 185, 129, 0.14);
+  --primary-soft-hover: rgba(4, 120, 87, 0.28);
+  --primary-soft-border: rgba(52, 211, 153, 0.30);
 
-  --accent: #38BDF8;
-  --accent-soft: rgba(56, 189, 248, 0.14);
-  --accent-border: rgba(56, 189, 248, 0.28);
+  --accent: #34D399;
+  --accent-soft: rgba(16, 185, 129, 0.14);
+  --accent-border: rgba(52, 211, 153, 0.30);
 
-  --navy-btn: #21324F;
-  --navy-btn-hover: #2A3F62;
+  --navy-btn: #1F2937;
+  --navy-btn-hover: #047857;
 
   --success: #34D399;
-  --success-bg: rgba(16, 185, 129, 0.14);
-  --success-border: rgba(52, 211, 153, 0.28);
+  --success-bg: rgba(16, 185, 129, 0.15);
+  --success-border: rgba(52, 211, 153, 0.30);
 
   --warning: #FBBF24;
   --warning-bg: rgba(245, 158, 11, 0.14);
@@ -112,20 +122,20 @@ html.dark {
 
   --orange: #FB923C;
   --orange-bg: rgba(249, 115, 22, 0.15);
-  --orange-border: rgba(251, 146, 60, 0.3);
+  --orange-border: rgba(251, 146, 60, 0.30);
 
   --danger: #F87171;
   --danger-bg: rgba(239, 68, 68, 0.15);
-  --danger-border: rgba(248, 113, 113, 0.3);
+  --danger-border: rgba(248, 113, 113, 0.30);
 
-  --shadow-card: 0 1px 3px rgba(3, 7, 16, 0.35), 0 10px 26px -14px rgba(3, 7, 16, 0.58);
-  --shadow-card-hover: 0 4px 14px -2px rgba(3, 7, 16, 0.45), 0 18px 38px -14px rgba(3, 7, 16, 0.7);
-  --shadow-elevated: 0 12px 28px -4px rgba(3, 7, 16, 0.55), 0 24px 48px -16px rgba(3, 7, 16, 0.75);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35), 0 10px 26px -14px rgba(0, 0, 0, 0.55);
+  --shadow-card-hover: 0 4px 14px -2px rgba(0, 0, 0, 0.45), 0 18px 38px -14px rgba(4, 120, 87, 0.24);
+  --shadow-elevated: 0 12px 28px -4px rgba(0, 0, 0, 0.55), 0 24px 48px -16px rgba(0, 0, 0, 0.72);
 
-  --grid-line: rgba(148, 163, 184, 0.055);
-  --scrollbar-track: #0B1220;
-  --scrollbar-thumb: #273752;
-  --scrollbar-thumb-hover: #3B5278;
+  --grid-line: rgba(248, 250, 252, 0.04);
+  --scrollbar-track: #111827;
+  --scrollbar-thumb: #374151;
+  --scrollbar-thumb-hover: #047857;
 
   color-scheme: dark;
 }
@@ -220,7 +230,7 @@ canvas.signature-canvas {
   background: var(--scrollbar-thumb-hover);
 }
 
-/* Print Styles — always crisp paper white & dark ink */
+/* Print Styles — always crisp paper white & dark charcoal ink */
 @media print {
   @page {
     size: A4 portrait;
@@ -233,7 +243,7 @@ canvas.signature-canvas {
   html.dark body {
     background: #FFFFFF !important;
     background-image: none !important;
-    color: #0F172A !important;
+    color: #111827 !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }

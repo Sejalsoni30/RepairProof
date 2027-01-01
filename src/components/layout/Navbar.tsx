@@ -26,7 +26,7 @@ export function Navbar() {
   return (
     <header className="no-print sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface-nav)] backdrop-blur-md transition-colors duration-200">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        <Link to="/" className="shrink-0" aria-label="RepairProof Home">
+        <Link to="/" className="group shrink-0" aria-label="RepairProof Home">
           <BrandLogo />
         </Link>
 
@@ -41,8 +41,8 @@ export function Navbar() {
                 cn(
                   'rounded-lg px-3 py-2 text-[13.5px] font-semibold transition-colors whitespace-nowrap',
                   isActive
-                    ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
-                    : 'text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)]',
+                    ? 'bg-[var(--primary-soft)] text-[var(--primary-ink)]'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary-ink-hover)]',
                 )
               }
             >
@@ -58,8 +58,8 @@ export function Navbar() {
             className={cn(
               'hidden items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition sm:inline-flex',
               location.pathname === '/dashboard'
-                ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
-                : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--surface-secondary)]',
+                ? 'border-[var(--primary)] bg-[var(--primary)] text-white hover:border-[var(--primary-hover)] hover:bg-[var(--primary-hover)]'
+                : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary-ink-hover)]',
             )}
           >
             <LayoutDashboard className="h-3.5 w-3.5" />
@@ -80,7 +80,7 @@ export function Navbar() {
               'hidden h-8.5 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-bold transition md:inline-flex',
               isConfigured && user
                 ? 'border-[var(--success-border)] bg-[var(--success-bg)] text-[var(--success)]'
-                : 'border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                : 'border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--primary-ink-hover)]',
             )}
           >
             {isConfigured ? <Cloud className="h-3.5 w-3.5" /> : <CloudOff className="h-3.5 w-3.5" />}
@@ -159,8 +159,8 @@ export function Navbar() {
                     cn(
                       'flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold transition',
                       isActive
-                        ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
-                        : 'text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)]',
+                        ? 'bg-[var(--primary-soft)] text-[var(--primary-ink)]'
+                        : 'text-[var(--text-secondary)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary-ink-hover)]',
                     )
                   }
                 >
@@ -175,7 +175,7 @@ export function Navbar() {
                     'mt-1 flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-semibold transition',
                     isActive
                       ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
-                      : 'border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--text-primary)]',
+                      : 'border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:text-[var(--primary-ink-hover)]',
                   )
                 }
               >

@@ -61,7 +61,7 @@ export function AuthPage() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
       <div className="mb-6 text-center">
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#17233C] text-[#38BDF8] dark:bg-[var(--surface)]">
+        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#111827] text-[#34D399] dark:bg-[var(--surface)]">
           {isConfigured ? <Cloud className="h-6 w-6" /> : <Database className="h-6 w-6" />}
         </div>
         <h1 className="text-2xl font-extrabold text-[var(--text-primary)] sm:text-3xl">
@@ -113,7 +113,7 @@ export function AuthPage() {
               {lang === 'hi'
                 ? 'प्रोजेक्ट रूट में .env फाइल बनाएं और भरें:'
                 : 'Copy .env.example to .env and set:'}
-              <pre className="mt-2 overflow-x-auto rounded-xl border border-[var(--border)] bg-[#0F192A] p-3 text-xs text-[#38BDF8]">
+              <pre className="mt-2 overflow-x-auto rounded-xl border border-[var(--border)] bg-[#111827] p-3 text-xs text-[#34D399]">
                 {`VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co\nVITE_SUPABASE_ANON_KEY=YOUR_ANON_KEY`}
               </pre>
             </li>

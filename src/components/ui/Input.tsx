@@ -28,7 +28,7 @@ export const TextField = forwardRef<
       {label && (
         <label htmlFor={fieldId} className="block text-sm font-semibold text-[var(--text-primary)]">
           {label}
-          {required && <span className="ml-1 text-[var(--primary)]">*</span>}
+          {required && <span className="ml-1 text-[var(--primary-ink)]">*</span>}
         </label>
       )}
       <input
@@ -39,7 +39,7 @@ export const TextField = forwardRef<
           inputBaseClasses,
           error
             ? 'border-[var(--danger)] focus:border-[var(--danger)]'
-            : 'border-[var(--border)] hover:border-[var(--border-strong)] focus:border-[var(--primary)]',
+            : 'border-[var(--border)] hover:border-[var(--border-hover)] focus:border-[var(--primary)]',
           className,
         )}
         {...props}
@@ -60,7 +60,7 @@ export const TextAreaField = forwardRef<
       {label && (
         <label htmlFor={fieldId} className="block text-sm font-semibold text-[var(--text-primary)]">
           {label}
-          {required && <span className="ml-1 text-[var(--primary)]">*</span>}
+          {required && <span className="ml-1 text-[var(--primary-ink)]">*</span>}
         </label>
       )}
       <textarea
@@ -72,7 +72,7 @@ export const TextAreaField = forwardRef<
           inputBaseClasses,
           error
             ? 'border-[var(--danger)] focus:border-[var(--danger)]'
-            : 'border-[var(--border)] hover:border-[var(--border-strong)] focus:border-[var(--primary)]',
+            : 'border-[var(--border)] hover:border-[var(--border-hover)] focus:border-[var(--primary)]',
           className,
         )}
         {...props}
@@ -93,7 +93,7 @@ export const SelectField = forwardRef<
       {label && (
         <label htmlFor={fieldId} className="block text-sm font-semibold text-[var(--text-primary)]">
           {label}
-          {required && <span className="ml-1 text-[var(--primary)]">*</span>}
+          {required && <span className="ml-1 text-[var(--primary-ink)]">*</span>}
         </label>
       )}
       <div className="relative">

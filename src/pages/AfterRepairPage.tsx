@@ -215,7 +215,7 @@ export function AfterRepairPage() {
 
       {/* Neutrality Banner */}
       <div className="mb-6 flex items-start gap-2.5 rounded-2xl border border-[var(--primary-soft-border)] bg-[var(--primary-soft)] px-4 py-3 text-xs leading-relaxed text-[var(--text-primary)] sm:text-sm">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]" />
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary-ink)]" />
         <span>{t.comparison.neutralBanner}</span>
       </div>
 
@@ -243,7 +243,7 @@ export function AfterRepairPage() {
               </p>
             </Card>
             <Card className="border-[var(--primary-soft-border)] bg-[var(--primary-soft)] p-4 sm:p-5">
-              <p className="text-2xl font-extrabold tabular-nums text-[var(--primary)] sm:text-3xl">
+              <p className="text-2xl font-extrabold tabular-nums text-[var(--primary-ink)] sm:text-3xl">
                 {summary.issueResolved}
               </p>
               <p className="mt-1 text-xs font-bold text-[var(--text-primary)] sm:text-sm">

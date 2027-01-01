@@ -28,12 +28,12 @@ export function HowItWorksPage() {
           const Icon = stepIcons[idx % stepIcons.length]
           return (
             <Card key={step.step} className="flex flex-col gap-4 sm:flex-row sm:items-center">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#17233C] text-[#38BDF8] dark:bg-[var(--surface-secondary)]">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#111827] text-[#34D399] dark:bg-[var(--surface-secondary)]">
                 <Icon className="h-6 w-6" />
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-extrabold tracking-wider text-[var(--primary)]">
+                  <span className="text-xs font-extrabold tracking-wider text-[var(--primary-ink)]">
                     STEP {step.step}
                   </span>
                 </div>
@@ -62,7 +62,7 @@ export function HowItWorksPage() {
             <thead className="bg-[var(--surface-secondary)] text-xs font-bold text-[var(--text-secondary)] uppercase">
               <tr>
                 <th className="px-6 py-3.5">{t.howItWorksPage.colCapability}</th>
-                <th className="px-5 py-3.5 text-[var(--primary)]">{t.howItWorksPage.colWeb}</th>
+                <th className="px-5 py-3.5 text-[var(--primary-ink)]">{t.howItWorksPage.colWeb}</th>
                 <th className="px-5 py-3.5">{t.howItWorksPage.colAndroid}</th>
               </tr>
             </thead>

@@ -195,7 +195,7 @@ export function DualSignaturePage() {
 
       {/* Shared device note */}
       <div className="mb-6 flex items-start gap-2.5 rounded-2xl border border-[var(--primary-soft-border)] bg-[var(--primary-soft)] px-4 py-3 text-xs leading-relaxed text-[var(--text-primary)] sm:text-sm">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]" />
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary-ink)]" />
         <span>{t.sign.sharedDeviceNote}</span>
       </div>
 
@@ -288,7 +288,7 @@ export function DualSignaturePage() {
 
           <SignaturePad
             label={t.sign.ownerSection}
-            strokeColor="#17233C"
+            strokeColor="#111827"
             value={ownerSig}
             onChange={setOwnerSig}
           />
@@ -338,7 +338,7 @@ export function DualSignaturePage() {
 
           <SignaturePad
             label={t.sign.shopSection}
-            strokeColor="#2457D6"
+            strokeColor="#059669"
             value={shopSig}
             onChange={setShopSig}
           />

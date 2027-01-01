@@ -70,7 +70,7 @@ export function PrivacyPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
       <div className="mx-auto max-w-3xl text-center">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#17233C] text-[#38BDF8] dark:bg-[var(--surface)]">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#111827] text-[#34D399] dark:bg-[var(--surface)]">
           <ShieldCheck className="h-7 w-7" />
         </div>
         <h1 className="text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
@@ -89,7 +89,7 @@ export function PrivacyPage() {
           const Icon = promiseIcons[idx % promiseIcons.length]
           return (
             <Card key={item.title} className="space-y-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary-ink)]">
                 <Icon className="h-5 w-5" />
               </div>
               <h3 className="text-base font-bold text-[var(--text-primary)]">{item.title}</h3>
@@ -99,12 +99,12 @@ export function PrivacyPage() {
         })}
       </div>
 
-      <Card className="mt-8 border-[var(--border)] bg-[#17233C] text-white dark:bg-[var(--surface-secondary)]">
+      <Card className="mt-8 border-[var(--border)] bg-[#111827] text-[#F8FAFC] dark:bg-[var(--surface-secondary)]">
         <div className="flex items-start gap-3">
-          <WifiOff className="mt-1 h-5 w-5 shrink-0 text-[#38BDF8]" />
+          <WifiOff className="mt-1 h-5 w-5 shrink-0 text-[#34D399]" />
           <div>
             <h2 className="text-lg font-bold">{t.privacyPage.noExternalTitle}</h2>
-            <p className="mt-1 text-sm leading-relaxed text-slate-300">
+            <p className="mt-1 text-sm leading-relaxed text-gray-300">
               {t.privacyPage.noExternalBody}
             </p>
           </div>

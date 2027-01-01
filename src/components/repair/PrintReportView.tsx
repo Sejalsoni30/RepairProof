@@ -16,20 +16,20 @@ export function PrintReportView({ record, photoPreviews }: PrintReportViewProps)
   const photoEntries = Object.entries(photoPreviews)
 
   return (
-    <div className="print-only mx-auto max-w-[210mm] bg-white p-2 text-[#0F172A]">
+    <div className="print-only mx-auto max-w-[210mm] bg-white p-2 text-[#111827]">
       {/* Header */}
-      <div className="flex items-start justify-between rounded-xl bg-[#101B32] p-5 text-white">
+      <div className="flex items-start justify-between rounded-xl bg-[#111827] p-5 text-white">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight">RepairProof</h1>
-          <p className="mt-0.5 text-xs text-slate-300">{t.brand.tagline}</p>
-          <p className="mt-1 text-[11px] font-semibold text-[#38BDF8]">
+          <p className="mt-0.5 text-xs text-gray-300">{t.brand.tagline}</p>
+          <p className="mt-1 text-[11px] font-semibold text-[#34D399]">
             {t.common.userReportedBadge}
           </p>
         </div>
         <div className="text-right">
-          <p className="text-[10px] tracking-wider text-slate-400 uppercase">{t.common.recordId}</p>
+          <p className="text-[10px] tracking-wider text-gray-400 uppercase">{t.common.recordId}</p>
           <p className="font-mono text-lg font-bold">{record.recordCode}</p>
-          <p className="text-[11px] font-semibold text-[#38BDF8]">
+          <p className="text-[11px] font-semibold text-[#34D399]">
             {t.status[record.status]} {record.isDemo ? `• ${t.common.demoBadge}` : ''}
           </p>
         </div>
@@ -57,7 +57,7 @@ export function PrintReportView({ record, photoPreviews }: PrintReportViewProps)
 
       {/* Device Info */}
       <section className="print-avoid-break mt-4">
-        <h2 className="mb-1.5 border-b border-slate-300 pb-1 text-xs font-bold text-[#101B32] uppercase">
+        <h2 className="mb-1.5 border-b border-gray-300 pb-1 text-xs font-bold text-[#111827] uppercase">
           1. {t.wizard.review.deviceSummary}
         </h2>
         <div className="grid grid-cols-3 gap-2 text-xs">
@@ -90,12 +90,12 @@ export function PrintReportView({ record, photoPreviews }: PrintReportViewProps)
 
       {/* Hardware Table */}
       <section className="mt-4">
-        <h2 className="mb-1.5 border-b border-slate-300 pb-1 text-xs font-bold text-[#101B32] uppercase">
+        <h2 className="mb-1.5 border-b border-gray-300 pb-1 text-xs font-bold text-[#111827] uppercase">
           2. {t.detail.beforeSectionTitle} {hasAfter ? `/ ${t.detail.comparisonSectionTitle}` : ''}
         </h2>
         <table className="w-full border-collapse text-[11px]">
           <thead>
-            <tr className="bg-slate-100 text-left text-[#101B32]">
+            <tr className="bg-[#F8FAFC] text-left text-[#111827]">
               <th className="border border-slate-300 px-2 py-1">{t.after.colCheck}</th>
               <th className="border border-slate-300 px-2 py-1">{t.after.colBefore}</th>
               {hasAfter && <th className="border border-slate-300 px-2 py-1">{t.after.colAfter}</th>}
@@ -141,7 +141,7 @@ export function PrintReportView({ record, photoPreviews }: PrintReportViewProps)
       {/* Damage & Repair Details */}
       <section className="print-avoid-break mt-4 grid grid-cols-2 gap-4 text-[11px]">
         <div>
-          <h2 className="mb-1.5 border-b border-slate-300 pb-1 text-xs font-bold text-[#101B32] uppercase">
+          <h2 className="mb-1.5 border-b border-gray-300 pb-1 text-xs font-bold text-[#111827] uppercase">
             3. {t.detail.damageSectionTitle}
           </h2>
           <ul className="space-y-1">
@@ -177,7 +177,7 @@ export function PrintReportView({ record, photoPreviews }: PrintReportViewProps)
           </ul>
         </div>
         <div>
-          <h2 className="mb-1.5 border-b border-slate-300 pb-1 text-xs font-bold text-[#101B32] uppercase">
+          <h2 className="mb-1.5 border-b border-gray-300 pb-1 text-xs font-bold text-[#111827] uppercase">
             4. {t.detail.repairSectionTitle}
           </h2>
           <ul className="space-y-1">
@@ -203,7 +203,7 @@ export function PrintReportView({ record, photoPreviews }: PrintReportViewProps)
       {/* Photos */}
       {photoEntries.length > 0 && (
         <section className="print-avoid-break mt-4">
-          <h2 className="mb-1.5 border-b border-slate-300 pb-1 text-xs font-bold text-[#101B32] uppercase">
+          <h2 className="mb-1.5 border-b border-gray-300 pb-1 text-xs font-bold text-[#111827] uppercase">
             {t.detail.photosTitle}
           </h2>
           <div className="grid grid-cols-3 gap-2">
@@ -221,7 +221,7 @@ export function PrintReportView({ record, photoPreviews }: PrintReportViewProps)
 
       {/* Dual Signatures */}
       <section className="print-avoid-break mt-4">
-        <h2 className="mb-1.5 border-b border-slate-300 pb-1 text-xs font-bold text-[#101B32] uppercase">
+        <h2 className="mb-1.5 border-b border-gray-300 pb-1 text-xs font-bold text-[#111827] uppercase">
           5. {t.detail.signaturesTitle}
         </h2>
         <div className="grid grid-cols-2 gap-4 text-[11px]">

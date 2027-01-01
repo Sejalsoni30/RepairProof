@@ -217,10 +217,10 @@ export function EvidenceManager({
                     className="h-full w-full object-cover"
                   />
                 )}
-                <button
+                  <button
                   type="button"
                   onClick={() => setLightbox(att)}
-                  className="absolute right-2 bottom-2 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-[#17233C]/85 text-white transition hover:bg-[#17233C]"
+                  className="absolute right-2 bottom-2 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-[#111827]/85 text-white transition hover:bg-[#047857]"
                   aria-label="Preview image"
                 >
                   <Eye className="h-4 w-4" />
@@ -274,7 +274,7 @@ export function EvidenceManager({
       {/* Lightbox Modal */}
       {lightbox && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#070D19]/85 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/85 p-4 backdrop-blur-xs"
           onClick={() => setLightbox(null)}
           role="dialog"
           aria-modal="true"

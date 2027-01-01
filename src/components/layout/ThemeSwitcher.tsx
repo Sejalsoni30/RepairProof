@@ -39,13 +39,13 @@ export function ThemeSwitcher() {
     {
       id: 'light',
       label: lang === 'hi' ? 'लाइट मोड' : 'Light',
-      subtitle: lang === 'hi' ? 'साफ़ सफ़ेद और गहरा नीला' : 'Clean off-white & deep blue',
+      subtitle: lang === 'hi' ? 'सॉफ्ट व्हाइट और एमराल्ड ग्रीन' : 'Soft white & emerald green',
       icon: Sun,
     },
     {
       id: 'dark',
       label: lang === 'hi' ? 'डार्क मोड' : 'Dark',
-      subtitle: lang === 'hi' ? 'गहरा मिडनाइट नेवी' : 'Deep midnight navy',
+      subtitle: lang === 'hi' ? 'डार्क चारकोल और एमराल्ड' : 'Deep charcoal & emerald',
       icon: Moon,
     },
     {
@@ -70,14 +70,14 @@ export function ThemeSwitcher() {
         className={cn(
           'inline-flex h-8.5 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-all duration-150',
           'border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)]',
-          'hover:border-[var(--border-strong)] hover:bg-[var(--surface-secondary)]',
+          'hover:border-[var(--border-hover)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary-ink-hover)]',
         )}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={lang === 'hi' ? 'थीम चुनें' : 'Select theme'}
         title={`${active.label}`}
       >
-        <ActiveIcon className="h-3.5 w-3.5 text-[var(--primary)]" />
+        <ActiveIcon className="h-3.5 w-3.5 text-[var(--primary-ink)]" />
         <span className="hidden lg:inline">{active.label}</span>
         <ChevronDown
           className={cn(
@@ -125,7 +125,7 @@ export function ThemeSwitcher() {
                     className={cn(
                       'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors',
                       selected
-                        ? 'border-[var(--primary)]/30 bg-[var(--surface)] text-[var(--primary)]'
+                        ? 'border-[var(--primary-soft-border)] bg-[var(--surface)] text-[var(--primary-ink)]'
                         : 'border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--text-secondary)]',
                     )}
                   >
@@ -139,7 +139,7 @@ export function ThemeSwitcher() {
                       {opt.subtitle}
                     </span>
                   </span>
-                  {selected && <Check className="h-4 w-4 shrink-0 text-[var(--primary)]" />}
+                  {selected && <Check className="h-4 w-4 shrink-0 text-[var(--primary-ink)]" />}
                 </button>
               )
             })}

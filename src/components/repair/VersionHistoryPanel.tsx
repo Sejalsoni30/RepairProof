@@ -39,7 +39,7 @@ export function VersionHistoryPanel({ record, onCreateNewVersion }: VersionHisto
     <Card className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border)] pb-3">
         <div className="flex items-start gap-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-secondary)] text-[var(--primary)]">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-secondary)] text-[var(--primary-ink)]">
             <History className="h-4.5 w-4.5" />
           </div>
           <div>

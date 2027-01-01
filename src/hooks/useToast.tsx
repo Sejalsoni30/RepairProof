@@ -68,7 +68,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--warning)]" />
               )}
               {toast.variant === 'info' && (
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]" />
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary-ink)]" />
               )}
               <span className="flex-1 leading-snug font-medium">{toast.message}</span>
               <button

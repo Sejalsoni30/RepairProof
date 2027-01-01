@@ -4,8 +4,8 @@ import { cn } from '../../lib/cn'
 export type BadgeTone = 'navy' | 'blue' | 'cyan' | 'emerald' | 'amber' | 'orange' | 'slate'
 
 const toneMap: Record<BadgeTone, string> = {
-  navy: 'bg-[var(--navy-btn)] text-white border-[var(--border-strong)]',
-  blue: 'bg-[var(--primary-soft)] text-[var(--primary)] border-[var(--primary-soft-border)]',
+  navy: 'bg-[var(--navy-btn)] text-[#F8FAFC] border-[var(--border-strong)]',
+  blue: 'bg-[var(--primary-soft)] text-[var(--primary-ink)] border-[var(--primary-soft-border)]',
   cyan: 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent-border)]',
   emerald: 'bg-[var(--success-bg)] text-[var(--success)] border-[var(--success-border)]',
   amber: 'bg-[var(--warning-bg)] text-[var(--warning)] border-[var(--warning-border)]',

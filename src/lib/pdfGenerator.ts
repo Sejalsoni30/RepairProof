@@ -6,14 +6,14 @@ import { formatDateTimeAscii, maskImei } from './format'
 import { blobToDataUrl, loadImage } from './imageUtils'
 import { buildShopPortalUrl, generateQrDataUrl } from './qr'
 
-const NAVY = [16, 27, 50] as const
-const ELECTRIC = [37, 99, 235] as const
-const CYAN = [56, 189, 248] as const
-const SLATE_900 = [15, 23, 42] as const
-const SLATE_600 = [71, 85, 105] as const
-const SLATE_400 = [148, 163, 184] as const
-const BORDER = [226, 232, 240] as const
-const SURFACE = [245, 247, 251] as const
+const NAVY = [17, 24, 39] as const
+const ELECTRIC = [5, 150, 105] as const
+const CYAN = [52, 211, 153] as const
+const SLATE_900 = [17, 24, 39] as const
+const SLATE_600 = [75, 85, 99] as const
+const SLATE_400 = [156, 163, 175] as const
+const BORDER = [229, 231, 235] as const
+const SURFACE = [248, 250, 252] as const
 const WHITE = [255, 255, 255] as const
 
 const GREEN_TEXT = [5, 150, 105] as const
@@ -22,8 +22,8 @@ const AMBER_TEXT = [180, 83, 9] as const
 const AMBER_BG = [255, 251, 235] as const
 const ORANGE_TEXT = [194, 65, 12] as const
 const ORANGE_BG = [255, 247, 237] as const
-const BLUE_TEXT = [29, 78, 216] as const
-const BLUE_BG = [239, 246, 255] as const
+const BLUE_TEXT = [4, 120, 87] as const
+const BLUE_BG = [209, 250, 229] as const
 const GRAY_BG = [241, 245, 249] as const
 
 const PAGE_W = 210
@@ -111,7 +111,7 @@ function renderUnicodeTextImage(
   text: string,
   maxWidthMm: number,
   fontSizePt = 8.5,
-  color = '#0F172A',
+  color = '#111827',
   bold = false,
 ): { dataUrl: string; widthMm: number; heightMm: number } {
   const pxPerMm = 11 // ~280 DPI
@@ -222,7 +222,7 @@ export async function generateRepairPdf(
   const measureSmartTextHeight = (text: string, maxW: number, size = 8.5, lineH?: number): number => {
     const clean = text.trim() || '-'
     if (hasNonLatin1(clean)) {
-      const rendered = renderUnicodeTextImage(clean, maxW, size, '#0F172A', false)
+      const rendered = renderUnicodeTextImage(clean, maxW, size, '#111827', false)
       return rendered.heightMm
     }
     doc.setFont('helvetica', 'normal')
@@ -292,11 +292,11 @@ export async function generateRepairPdf(
         ? 'BEFORE SIGNED'
         : 'DRAFT'
 
-  doc.setFillColor(24, 41, 74)
+  doc.setFillColor(31, 41, 55)
   doc.roundedRect(PAGE_W - MARGIN - 54, 10, 54, 19, 2, 2, 'F')
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(6.8)
-  doc.setTextColor(148, 163, 184)
+  doc.setTextColor(156, 163, 175)
   doc.text('RECORD ID', PAGE_W - MARGIN - 50, 15.2)
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(10.5)
@@ -311,7 +311,7 @@ export async function generateRepairPdf(
 
   if (record.isDemo) {
     doc.setFillColor(BLUE_BG[0], BLUE_BG[1], BLUE_BG[2])
-    doc.setDrawColor(191, 219, 254)
+    doc.setDrawColor(167, 243, 208)
     doc.roundedRect(MARGIN, y, CONTENT_W, 8, 1.5, 1.5, 'FD')
     doc.setFont('helvetica', 'bold')
     doc.setFontSize(7.6)

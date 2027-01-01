@@ -216,8 +216,8 @@ export function RecordsPage() {
                   className={cn(
                     'cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition',
                     statusFilter === key
-                      ? 'bg-[var(--primary)] text-white'
-                      : 'bg-[var(--surface-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                      ? 'bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)]'
+                      : 'bg-[var(--surface-secondary)] text-[var(--text-secondary)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary-ink-hover)]',
                   )}
                 >
                   {key === 'all' ? t.common.all : t.status[key]}
@@ -238,7 +238,7 @@ export function RecordsPage() {
             await loadDemoSamples()
             showToast(t.common.saved, 'success')
           }}
-          className="inline-flex cursor-pointer items-center gap-1 text-[var(--primary)] hover:underline"
+          className="inline-flex cursor-pointer items-center gap-1 text-[var(--primary-ink)] hover:text-[var(--primary-ink-hover)] hover:underline"
         >
           <Sparkles className="h-3.5 w-3.5" />
           {t.records.loadDemoBtn}

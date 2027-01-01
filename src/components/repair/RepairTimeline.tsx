@@ -121,7 +121,7 @@ export function RepairTimeline({
                   'relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 transition-all',
                   done && 'border-[var(--primary)] bg-[var(--primary)] text-white',
                   active &&
-                    'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)] ring-4 ring-[var(--primary-soft)]',
+                    'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-ink)] ring-4 ring-[var(--primary-soft)]',
                   !done &&
                     !active &&
                     'border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--text-muted)]',
@@ -151,7 +151,7 @@ export function RepairTimeline({
                 {log ? (
                   <p className="mt-0.5 text-xs leading-relaxed text-[var(--text-secondary)]">
                     {log.note && <span>{log.note} · </span>}
-                    <span className="font-semibold text-[var(--primary)]">{log.actorName}</span>
+                    <span className="font-semibold text-[var(--primary-ink)]">{log.actorName}</span>
                   </p>
                 ) : (
                   <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">

@@ -142,7 +142,7 @@ export function DashboardPage() {
                   : 'Local-First Mode (IndexedDB)'}
             </Badge>
             {!isSupabaseConfigured && (
-              <Link to="/auth" className="text-xs font-semibold text-[var(--primary)] hover:underline">
+              <Link to="/auth" className="text-xs font-semibold text-[var(--primary-ink)] hover:text-[var(--primary-ink-hover)] hover:underline">
                 {lang === 'hi' ? 'Supabase सेटअप →' : 'Configure Supabase →'}
               </Link>
             )}
@@ -176,7 +176,7 @@ export function DashboardPage() {
 
       {/* Honest Demo & Local Data Notice */}
       <div className="mt-6 flex items-start gap-3 rounded-2xl border border-[var(--primary-soft-border)] bg-[var(--primary-soft)] px-4 py-3.5 text-sm text-[var(--text-primary)]">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]" />
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary-ink)]" />
         <div className="text-xs leading-relaxed sm:text-sm">
           <span className="font-bold">{t.dashboard.demoDisclaimerTitle}: </span>
           <span className="text-[var(--text-secondary)]">{t.dashboard.demoDisclaimerBody}</span>
@@ -197,7 +197,7 @@ export function DashboardPage() {
             label: lang === 'hi' ? 'सक्रिय रिपेयर' : 'Active Repairs',
             value: counts.active,
             icon: Wrench,
-            iconStyle: 'bg-[var(--primary-soft)] text-[var(--primary)]',
+            iconStyle: 'bg-[var(--primary-soft)] text-[var(--primary-ink)]',
             target: 'active' as DashboardFilter,
           },
           {
@@ -269,7 +269,7 @@ export function DashboardPage() {
                 {t.dashboard.recentSubtitle}
               </p>
             </div>
-            <Link to="/records" className="text-sm font-semibold text-[var(--primary)] hover:underline">
+            <Link to="/records" className="text-sm font-semibold text-[var(--primary-ink)] hover:text-[var(--primary-ink-hover)] hover:underline">
               {t.nav.records} →
             </Link>
           </div>
@@ -304,8 +304,8 @@ export function DashboardPage() {
                       className={cn(
                         'cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition',
                         filter === key
-                          ? 'bg-[var(--primary)] text-white'
-                          : 'bg-[var(--surface-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                          ? 'bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)]'
+                          : 'bg-[var(--surface-secondary)] text-[var(--text-secondary)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary-ink-hover)]',
                       )}
                     >
                       {label}
@@ -367,7 +367,7 @@ export function DashboardPage() {
         {/* Live Recent Activity Feed */}
         <div className="space-y-4 xl:col-span-4">
           <div className="flex items-center gap-2">
-            <Activity className="h-4.5 w-4.5 text-[var(--primary)]" />
+            <Activity className="h-4.5 w-4.5 text-[var(--primary-ink)]" />
             <h2 className="text-lg font-bold text-[var(--text-primary)]">
               {t.dashboard.recentTitle}
             </h2>
@@ -387,7 +387,7 @@ export function DashboardPage() {
                   >
                     <Link to={`/repair/${ev.recordId}`} className="group block">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[11px] font-bold text-[var(--primary)] group-hover:underline">
+                        <span className="font-mono text-[11px] font-bold text-[var(--primary-ink)] group-hover:text-[var(--primary-ink-hover)] group-hover:underline">
                           {ev.recordCode}
                         </span>
                         <span className="text-[10px] text-[var(--text-muted)]">

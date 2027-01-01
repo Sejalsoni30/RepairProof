@@ -50,7 +50,7 @@ export function LandingPage() {
               transition={{ duration: 0.45 }}
               className="lg:col-span-7"
             >
-              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--primary-soft-border)] bg-[var(--primary-soft)] px-3.5 py-1 text-xs font-bold text-[var(--primary)]">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--primary-soft-border)] bg-[var(--primary-soft)] px-3.5 py-1 text-xs font-bold text-[var(--primary-ink)]">
                 <ShieldCheck className="h-3.5 w-3.5" />
                 {t.landing.heroEyebrow}
               </span>
@@ -83,7 +83,7 @@ export function LandingPage() {
 
               <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-[var(--text-muted)]">
                 <span className="inline-flex items-center gap-1.5">
-                  <HardDrive className="h-3.5 w-3.5 text-[var(--primary)]" />
+                  <HardDrive className="h-3.5 w-3.5 text-[var(--primary-ink)]" />
                   {t.landing.heroNote}
                 </span>
               </div>
@@ -99,7 +99,7 @@ export function LandingPage() {
       {/* ===== PROBLEM SECTION ===== */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-bold tracking-wider text-[var(--primary)] uppercase">
+          <p className="text-xs font-bold tracking-wider text-[var(--primary-ink)] uppercase">
             {t.landing.problemEyebrow}
           </p>
           <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
@@ -121,8 +121,8 @@ export function LandingPage() {
                 viewport={{ once: true, amount: 0.25 }}
                 transition={{ delay: idx * 0.06, duration: 0.35 }}
               >
-                <Card className="h-full" interactive>
-                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+                <Card className="group h-full" interactive>
+                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary-ink)] transition-colors group-hover:bg-[#047857] group-hover:text-white">
                     <Icon className="h-5 w-5" />
                   </div>
                   <h3 className="text-base font-bold text-[var(--text-primary)]">{item.title}</h3>
@@ -143,7 +143,7 @@ export function LandingPage() {
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-bold tracking-wider text-[var(--primary)] uppercase">
+            <p className="text-xs font-bold tracking-wider text-[var(--primary-ink)] uppercase">
               {t.landing.howEyebrow}
             </p>
             <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
@@ -164,13 +164,13 @@ export function LandingPage() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.25 }}
                   transition={{ delay: idx * 0.06, duration: 0.35 }}
-                  className="relative flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] p-5"
+                  className="group relative flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] p-5 transition-colors hover:border-[var(--border-hover)]"
                 >
                   <div className="mb-4 flex items-center justify-between">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#17233C] text-[#38BDF8] dark:bg-[var(--surface-muted)]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#111827] text-[#34D399] transition-colors group-hover:bg-[#047857] group-hover:text-white dark:bg-[var(--surface-muted)] dark:group-hover:bg-[#047857]">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <span className="text-xs font-extrabold tracking-wider text-[var(--primary)]">
+                    <span className="text-xs font-extrabold tracking-wider text-[var(--primary-ink)]">
                       {step.step}
                     </span>
                   </div>
@@ -190,7 +190,7 @@ export function LandingPage() {
       {/* ===== FEATURES (8 ITEMS) ===== */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-bold tracking-wider text-[var(--primary)] uppercase">
+          <p className="text-xs font-bold tracking-wider text-[var(--primary-ink)] uppercase">
             {t.landing.featuresEyebrow}
           </p>
           <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
@@ -205,8 +205,8 @@ export function LandingPage() {
           {t.landing.features.map((feat, idx) => {
             const Icon = featureIcons[idx % featureIcons.length]
             return (
-              <Card key={feat.title} className="h-full" interactive>
-                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--primary)]">
+              <Card key={feat.title} className="group h-full" interactive>
+                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--primary-ink)] transition-colors group-hover:border-[#047857] group-hover:bg-[#047857] group-hover:text-white">
                   <Icon className="h-5 w-5" />
                 </div>
                 <h3 className="text-[15px] font-bold text-[var(--text-primary)]">{feat.title}</h3>
@@ -220,26 +220,26 @@ export function LandingPage() {
       </section>
 
       {/* ===== TRUST & PRIVACY ===== */}
-      <section className="border-t border-[var(--border)] bg-[#17233C] py-16 text-white dark:bg-[#0F192B] lg:py-20">
+      <section className="border-t border-[var(--border)] bg-[#111827] py-16 text-[#F8FAFC] dark:bg-[#0B0F19] lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-4">
-              <p className="text-xs font-bold tracking-wider text-[#38BDF8] uppercase">
+              <p className="text-xs font-bold tracking-wider text-[#34D399] uppercase">
                 {t.landing.trustEyebrow}
               </p>
-              <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+              <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[#F8FAFC] sm:text-3xl">
                 {t.landing.trustTitle}
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+              <p className="mt-3 text-sm leading-relaxed text-gray-300 sm:text-base">
                 {t.landing.trustSubtitle}
               </p>
 
-              <div className="mt-6 rounded-2xl border border-[#38BDF8]/25 bg-white/5 p-4 text-xs leading-relaxed text-slate-200">
-                <div className="mb-1.5 flex items-center gap-2 font-bold text-[#38BDF8]">
+              <div className="mt-6 rounded-2xl border border-[#34D399]/25 bg-white/5 p-4 text-xs leading-relaxed text-gray-200">
+                <div className="mb-1.5 flex items-center gap-2 font-bold text-[#34D399]">
                   <Info className="h-4 w-4 shrink-0" />
                   <span>{t.landing.platformNoteTitle}</span>
                 </div>
-                <p className="text-slate-300">{t.landing.platformNoteDesc}</p>
+                <p className="text-gray-300">{t.landing.platformNoteDesc}</p>
               </div>
             </div>
 
@@ -249,13 +249,13 @@ export function LandingPage() {
                 return (
                   <div
                     key={point.title}
-                    className="rounded-2xl border border-white/10 bg-white/5 p-5 transition hover:border-white/20 hover:bg-white/[0.08]"
+                    className="group rounded-2xl border border-white/10 bg-white/5 p-5 transition hover:border-[#047857]/70 hover:bg-white/[0.08]"
                   >
-                    <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-[#2457D6]/30 text-[#38BDF8]">
+                    <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-[#059669]/25 text-[#34D399] transition-colors group-hover:bg-[#047857] group-hover:text-white">
                       <Icon className="h-4.5 w-4.5" />
                     </div>
-                    <h3 className="text-sm font-bold text-white sm:text-[15px]">{point.title}</h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                    <h3 className="text-sm font-bold text-[#F8FAFC] sm:text-[15px]">{point.title}</h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-gray-300 sm:text-sm">
                       {point.desc}
                     </p>
                   </div>
@@ -269,7 +269,7 @@ export function LandingPage() {
       {/* ===== FINAL CTA ===== */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center shadow-[var(--shadow-elevated)] sm:p-12">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)]">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary-ink)]">
             <ShieldCheck className="h-6 w-6" />
           </div>
           <h2 className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">

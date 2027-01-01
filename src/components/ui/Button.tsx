@@ -18,11 +18,11 @@ const variantClasses: Record<ButtonVariant, string> = {
   navy:
     'bg-[var(--navy-btn)] text-white hover:bg-[var(--navy-btn-hover)] shadow-xs border border-transparent dark:border-[var(--border-strong)]',
   secondary:
-    'bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] border border-[var(--border)] shadow-xs',
+    'bg-[var(--surface)] text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:bg-[var(--surface-secondary)] hover:text-[var(--primary-ink-hover)] border border-[var(--border)] shadow-xs',
   outline:
-    'bg-transparent text-[var(--primary)] hover:bg-[var(--primary-soft)] border border-[var(--primary-soft-border)]',
+    'bg-transparent text-[var(--primary-ink)] hover:bg-[var(--primary-soft-hover)] hover:text-[var(--primary-ink-hover)] hover:border-[var(--primary-hover)] border border-[var(--primary-soft-border)]',
   ghost:
-    'bg-transparent text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)] border border-transparent',
+    'bg-transparent text-[var(--text-secondary)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary-ink-hover)] border border-transparent',
   danger:
     'bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 border border-transparent shadow-xs',
 }

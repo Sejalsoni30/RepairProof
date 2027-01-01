@@ -45,7 +45,7 @@ export function Modal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-[#070D19]/60 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-[#111827]/65 backdrop-blur-[2px]"
           />
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: 8 }}

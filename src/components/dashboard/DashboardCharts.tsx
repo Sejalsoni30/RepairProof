@@ -74,7 +74,7 @@ export function DashboardCharts({ records }: { records: RepairRecord[] }) {
                   style={{
                     width: `${(item.count / maxStageCount) * 100}%`,
                     backgroundColor:
-                      item.stage === 'closed' ? 'var(--success)' : 'var(--primary)',
+                      item.stage === 'closed' ? '#047857' : 'var(--primary)',
                   }}
                 />
               </div>
@@ -117,7 +117,7 @@ export function DashboardCharts({ records }: { records: RepairRecord[] }) {
                     cy="55"
                     r={radius}
                     fill="none"
-                    stroke="#10B981"
+                    stroke="#059669"
                     strokeWidth="12"
                     strokeDasharray={`${workingDash} ${circumference}`}
                     strokeDashoffset={0}
@@ -157,7 +157,7 @@ export function DashboardCharts({ records }: { records: RepairRecord[] }) {
 
           <ul className="space-y-2 text-xs">
             <li className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#059669]" />
               <span className="text-[var(--text-secondary)]">
                 {lang === 'hi' ? 'पास' : 'Passed'}:
               </span>

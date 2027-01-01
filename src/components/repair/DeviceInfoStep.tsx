@@ -121,7 +121,7 @@ export function DeviceInfoStep({ initialValues, onSaveAndNext }: DeviceInfoStepP
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <Card className="space-y-6">
         <div className="flex items-start gap-3 border-b border-[var(--border)] pb-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary-ink)]">
             <Smartphone className="h-5 w-5" />
           </div>
           <div>
@@ -288,7 +288,7 @@ export function DeviceInfoStep({ initialValues, onSaveAndNext }: DeviceInfoStepP
             />
             <div>
               <span className="flex items-center gap-1.5 text-sm font-semibold text-[var(--text-primary)]">
-                <Shield className="h-4 w-4 text-[var(--primary)]" />
+                <Shield className="h-4 w-4 text-[var(--primary-ink)]" />
                 {t.wizard.device.imeiToggle}
               </span>
               <p className="mt-0.5 text-xs leading-relaxed text-[var(--text-secondary)]">

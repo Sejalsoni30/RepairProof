@@ -256,7 +256,7 @@ export function HardwareChecklistStep({
               <Button
                 size="sm"
                 variant="secondary"
-                icon={<Volume2 className="h-4 w-4 text-[var(--primary)]" />}
+                icon={<Volume2 className="h-4 w-4 text-[var(--primary-ink)]" />}
                 onClick={() => speak(currentText.voiceInstruction)}
                 disabled={!supported}
               >
