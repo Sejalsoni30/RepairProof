@@ -262,6 +262,20 @@ export function isRecordLocked(record: RepairRecord): boolean {
   return Boolean(record.lockedAt || (record.signatures?.owner && record.signatures?.shop))
 }
 
+export function isShareLinkExpired(
+  record: Pick<RepairRecord, 'shareExpiresAt'>,
+): boolean {
+  if (!record.shareExpiresAt) return false
+  const ms = new Date(record.shareExpiresAt).getTime()
+  return !Number.isNaN(ms) && ms <= Date.now()
+}
+
+export function isShareLinkActive(
+  record: Pick<RepairRecord, 'shareEnabled' | 'shareExpiresAt'>,
+): boolean {
+  return record.shareEnabled && !isShareLinkExpired(record)
+}
+
 export function isActiveRepair(record: RepairRecord): boolean {
   return record.lifecycleStage !== 'closed'
 }

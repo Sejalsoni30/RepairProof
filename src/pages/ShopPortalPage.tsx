@@ -18,7 +18,8 @@ import { HARDWARE_TESTS } from '../constants/hardwareTests'
 import { useToast } from '../hooks/useToast'
 import { useLanguage } from '../i18n/LanguageContext'
 import { fetchRepairByInviteToken, saveRecord, submitShopPortalUpdate } from '../lib/dataService'
-import { appendStatusEvent } from '../lib/lifecycle'
+import { formatDateTime } from '../lib/format'
+import { appendStatusEvent, isShareLinkActive } from '../lib/lifecycle'
 import type { DamageAttachment, LifecycleStage, RepairDetails, RepairRecord, ReplacementPartEntry } from '../types/repair'
 
 const SHOP_ALLOWED_STAGES: readonly LifecycleStage[] = [
@@ -239,6 +240,12 @@ export function ShopPortalPage() {
                 {lang === 'hi'
                   ? 'ग्राहक की प्रारंभिक जांच देखें, अनुमान व निरीक्षण नोट्स जोड़ें, और लाइव स्थिति अपडेट करें।'
                   : 'Review the customer’s before-repair condition, enter your inspection notes & estimate, upload evidence, and post live status updates.'}
+                {record.shareExpiresAt && isShareLinkActive(record) && (
+                  <span className="ml-2 inline-block font-semibold text-[#34D399]">
+                    · {lang === 'hi' ? 'समाप्ति:' : 'Expires:'}{' '}
+                    {formatDateTime(record.shareExpiresAt, lang)}
+                  </span>
+                )}
               </p>
             </div>
           </div>

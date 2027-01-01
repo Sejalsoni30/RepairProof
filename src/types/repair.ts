@@ -242,6 +242,7 @@ export interface RepairRecord {
   lifecycleStage: LifecycleStage
   shareToken: string
   shareEnabled: boolean
+  shareExpiresAt?: string
   version: number
   lockedAt?: string
   createdAt: string

@@ -47,6 +47,7 @@ export async function fetchRepairByInviteToken(token: string): Promise<{
         lifecycleStage: r.lifecycle_stage as LifecycleStage,
         shareToken: String(r.share_token),
         shareEnabled: Boolean(r.share_enabled),
+        shareExpiresAt: r.share_expires_at ? String(r.share_expires_at) : undefined,
         version: Number(r.version ?? 1),
         lockedAt: r.locked_at ? String(r.locked_at) : undefined,
         createdAt: String(r.created_at),

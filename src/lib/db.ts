@@ -1,6 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 import type { DamageAttachment, RepairRecord, SavedDeviceProfile } from '../types/repair'
-import { normalizeAttachment, normalizeRecord } from './lifecycle'
+import { isShareLinkActive, normalizeAttachment, normalizeRecord } from './lifecycle'
 
 interface RepairProofDB extends DBSchema {
   records: {
@@ -82,7 +82,7 @@ export async function getRecordByShareTokenLocal(
   token: string,
 ): Promise<RepairRecord | undefined> {
   const all = await getAllRecords()
-  return all.find((r) => r.shareToken === token && r.shareEnabled)
+  return all.find((r) => r.shareToken === token && isShareLinkActive(r))
 }
 
 export async function saveRecord(record: RepairRecord): Promise<RepairRecord> {

@@ -3,6 +3,7 @@ import {
   EyeOff,
   HardDrive,
   KeyRound,
+  Link2Off,
   Lock,
   MessageSquareOff,
   ShieldCheck,
@@ -10,6 +11,7 @@ import {
   WifiOff,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Modal } from '../components/ui/Modal'
@@ -18,7 +20,8 @@ import { useToast } from '../hooks/useToast'
 import { useLanguage } from '../i18n/LanguageContext'
 import { downloadBackupJson } from '../lib/backup'
 import { getStorageEstimate } from '../lib/db'
-import { formatBytes } from '../lib/format'
+import { formatBytes, formatDateTime } from '../lib/format'
+import { isShareLinkActive } from '../lib/lifecycle'
 
 const promiseIcons = [
   KeyRound,
@@ -31,9 +34,9 @@ const promiseIcons = [
 ]
 
 export function PrivacyPage() {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
   const { showToast } = useToast()
-  const { records, clearEverything } = useRecords()
+  const { records, updateRecord, clearEverything } = useRecords()
 
   const [estimate, setEstimate] = useState<{ usage: number; quota: number } | null | 'loading'>(
     'loading',
@@ -109,6 +112,86 @@ export function PrivacyPage() {
             </p>
           </div>
         </div>
+      </Card>
+
+      <Card className="mt-8 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-bold text-[var(--text-primary)]">
+              {lang === 'hi'
+                ? 'सक्रिय शॉप शेयर लिंक नियंत्रण'
+                : 'Active Repair Shop Share Links'}
+            </h2>
+            <p className="text-xs text-[var(--text-secondary)]">
+              {lang === 'hi'
+                ? 'किसी भी रिकॉर्ड का शॉप आमंत्रण लिंक तुरंत बंद (Revoke) करें।'
+                : 'Audit and revoke active shop invite tokens across your repair records.'}
+            </p>
+          </div>
+          {records.some(isShareLinkActive) && (
+            <Button
+              size="sm"
+              variant="outline"
+              icon={<Link2Off className="h-3.5 w-3.5" />}
+              onClick={async () => {
+                for (const r of records) {
+                  if (r.shareEnabled) {
+                    await updateRecord({ ...r, shareEnabled: false })
+                  }
+                }
+                showToast(
+                  lang === 'hi' ? 'सभी शेयर लिंक बंद किए गए' : 'All share links revoked',
+                  'info',
+                )
+              }}
+            >
+              {lang === 'hi' ? 'सभी लिंक बंद करें' : 'Revoke All Links'}
+            </Button>
+          )}
+        </div>
+
+        {records.filter((r) => isShareLinkActive(r)).length === 0 ? (
+          <p className="rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] px-4 py-3 text-xs text-[var(--text-muted)]">
+            {lang === 'hi' ? 'कोई सक्रिय शेयर लिंक नहीं है।' : 'No active shop share links currently enabled.'}
+          </p>
+        ) : (
+          <ul className="space-y-2">
+            {records
+              .filter((r) => isShareLinkActive(r))
+              .map((rec) => (
+                <li
+                  key={rec.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] px-3.5 py-2.5 text-xs"
+                >
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono font-bold text-[var(--text-primary)]">
+                        {rec.recordCode}
+                      </span>
+                      <Badge tone="emerald">Active</Badge>
+                    </div>
+                    <p className="mt-0.5 text-[var(--text-secondary)]">
+                      {rec.device.brand} {rec.device.model} ·{' '}
+                      {rec.shareExpiresAt
+                        ? `Expires ${formatDateTime(rec.shareExpiresAt, lang)}`
+                        : 'No expiry set'}
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    icon={<Link2Off className="h-3.5 w-3.5" />}
+                    onClick={async () => {
+                      await updateRecord({ ...rec, shareEnabled: false })
+                      showToast(`${rec.recordCode} link revoked`, 'info')
+                    }}
+                  >
+                    {lang === 'hi' ? 'बंद करें' : 'Revoke'}
+                  </Button>
+                </li>
+              ))}
+          </ul>
+        )}
       </Card>
 
       <Card className="mt-8 space-y-5">

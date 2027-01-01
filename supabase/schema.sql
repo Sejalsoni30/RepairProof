@@ -110,6 +110,7 @@ create table if not exists public.repair_records (
   shop_id uuid references public.shops (id) on delete set null,
   share_token text not null unique default encode(gen_random_bytes(24), 'hex'),
   share_enabled boolean not null default true,
+  share_expires_at timestamptz,
   is_demo boolean not null default false,
   version integer not null default 1 check (version >= 1),
   status text not null default 'draft' check (status in ('draft', 'before_signed', 'completed')),
@@ -431,7 +432,9 @@ begin
 
   select * into v_record
   from public.repair_records
-  where share_token = p_token and share_enabled = true;
+  where share_token = p_token
+    and share_enabled = true
+    and (share_expires_at is null or share_expires_at > now());
 
   if not found then
     return null;
@@ -502,7 +505,9 @@ begin
 
   select * into v_record
   from public.repair_records
-  where share_token = p_token and share_enabled = true;
+  where share_token = p_token
+    and share_enabled = true
+    and (share_expires_at is null or share_expires_at > now());
 
   if not found then
     return false;

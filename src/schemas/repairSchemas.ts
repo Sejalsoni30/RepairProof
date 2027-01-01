@@ -168,6 +168,7 @@ export const repairRecordSchema = z.object({
   lifecycleStage: lifecycleStageSchema.optional(),
   shareToken: z.string().optional(),
   shareEnabled: z.boolean().optional(),
+  shareExpiresAt: z.string().optional(),
   version: z.number().int().min(1).optional(),
   lockedAt: z.string().optional(),
   createdAt: z.string(),
