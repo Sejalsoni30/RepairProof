@@ -1,0 +1,365 @@
+import {
+  AlertTriangle,
+  ArrowLeft,
+  CheckCircle2,
+  FileText,
+  GitCompareArrows,
+  Info,
+  PenTool,
+  Save,
+} from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { CheckStatusBadge, ComparisonStatusBadge } from '../components/records/StatusBadge'
+import { HardwareChecklistStep } from '../components/repair/HardwareChecklistStep'
+import { Badge } from '../components/ui/Badge'
+import { Button } from '../components/ui/Button'
+import { Card } from '../components/ui/Card'
+import { EmptyState } from '../components/ui/EmptyState'
+import { TextAreaField } from '../components/ui/Input'
+import { HARDWARE_TESTS } from '../constants/hardwareTests'
+import { useToast } from '../hooks/useToast'
+import { useLanguage } from '../i18n/LanguageContext'
+import { buildComparisonSummary } from '../lib/comparison'
+import { getRecordById, saveRecord } from '../lib/db'
+import type { HardwareChecklistMap, RepairRecord } from '../types/repair'
+
+export function AfterRepairPage() {
+  const { id } = useParams<{ id: string }>()
+  const navigate = useNavigate()
+  const { lang, t } = useLanguage()
+  const { showToast } = useToast()
+
+  const [record, setRecord] = useState<RepairRecord | null>(null)
+  const [afterHardware, setAfterHardware] = useState<HardwareChecklistMap | null>(null)
+  const [afterNotes, setAfterNotes] = useState('')
+  const [viewMode, setViewMode] = useState<'checklist' | 'compare'>('checklist')
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    if (!id) return
+    let mounted = true
+    void getRecordById(id)
+      .then((rec) => {
+        if (!mounted) return
+        if (rec) {
+          setRecord(rec)
+          setAfterHardware(rec.afterHardware)
+          setAfterNotes(rec.afterNotes || '')
+          if (rec.status === 'completed') {
+            setViewMode('compare')
+          }
+        }
+      })
+      .finally(() => {
+        if (mounted) setLoading(false)
+      })
+    return () => {
+      mounted = false
+    }
+  }, [id])
+
+  const summary = useMemo(() => {
+    if (!record || !afterHardware) return null
+    return buildComparisonSummary(record.beforeHardware, afterHardware)
+  }, [record, afterHardware])
+
+  const handleAfterChange = (nextMap: HardwareChecklistMap) => {
+    setAfterHardware(nextMap)
+    if (record) {
+      void saveRecord({ ...record, afterHardware: nextMap, afterNotes })
+    }
+  }
+
+  const handleSaveProgress = async () => {
+    if (!record || !afterHardware) return
+    setSaving(true)
+    try {
+      const saved = await saveRecord({ ...record, afterHardware, afterNotes })
+      setRecord(saved)
+      showToast(t.common.saved, 'info')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleCompleteComparison = async () => {
+    if (!record || !afterHardware) return
+    setSaving(true)
+    try {
+      const saved = await saveRecord({
+        ...record,
+        status: 'completed',
+        afterHardware,
+        afterNotes,
+        completedAt: new Date().toISOString(),
+      })
+      setRecord(saved)
+      showToast(t.after.completedToast, 'success')
+      navigate(`/repair/${saved.id}`)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-5xl px-4 py-16">
+        <Card className="py-12 text-center text-sm text-slate-500">{t.common.loading}</Card>
+      </div>
+    )
+  }
+
+  if (!record || !afterHardware || !summary) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-16">
+        <EmptyState
+          icon={<GitCompareArrows className="h-6 w-6" />}
+          title={t.detail.notFoundTitle}
+          description={t.detail.notFoundDesc}
+          action={
+            <Button variant="primary" onClick={() => navigate('/records')}>
+              {t.detail.backToRecords}
+            </Button>
+          }
+        />
+      </div>
+    )
+  }
+
+  if (record.status === 'draft') {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-16">
+        <EmptyState
+          icon={<AlertTriangle className="h-6 w-6" />}
+          title={t.after.recordNotReadyTitle}
+          description={t.after.recordNotReadyDesc}
+          action={
+            <Link to={`/repair/${record.id}/sign`}>
+              <Button variant="primary" icon={<PenTool className="h-4 w-4" />}>
+                {t.after.goSignBtn}
+              </Button>
+            </Link>
+          }
+        />
+      </div>
+    )
+  }
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10 lg:px-8">
+      {/* Header */}
+      <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#101B32] sm:text-3xl">
+              {t.after.title}
+            </h1>
+            <Badge tone="navy">{record.recordCode}</Badge>
+            {record.isDemo && <Badge tone="cyan">{t.common.demoBadge}</Badge>}
+          </div>
+          <p className="mt-1 text-sm text-slate-600">
+            {record.device.brand} {record.device.model} — {t.after.subtitle}
+          </p>
+        </div>
+
+        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-xs">
+          <button
+            type="button"
+            onClick={() => setViewMode('checklist')}
+            className={`cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
+              viewMode === 'checklist'
+                ? 'bg-[#101B32] text-white'
+                : 'text-slate-600 hover:text-[#101B32]'
+            }`}
+          >
+            1. {t.wizard.stepLabels[1]}
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode('compare')}
+            className={`cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
+              viewMode === 'compare'
+                ? 'bg-[#101B32] text-white'
+                : 'text-slate-600 hover:text-[#101B32]'
+            }`}
+          >
+            2. {t.after.colDiff}
+          </button>
+        </div>
+      </div>
+
+      {/* Neutrality Banner */}
+      <div className="mb-6 flex items-start gap-2.5 rounded-2xl border border-blue-200 bg-blue-50/70 px-4 py-3 text-xs leading-relaxed text-[#101B32] sm:text-sm">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#2563EB]" />
+        <span>{t.comparison.neutralBanner}</span>
+      </div>
+
+      {viewMode === 'checklist' ? (
+        <HardwareChecklistStep
+          mode="after"
+          values={afterHardware}
+          referenceBefore={record.beforeHardware}
+          onChange={handleAfterChange}
+          onBack={() => navigate(`/repair/${record.id}`)}
+          onFinish={() => {
+            setViewMode('compare')
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+          }}
+        />
+      ) : (
+        <div className="space-y-6">
+          {/* Neutral Comparison Summary Counters */}
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <Card className="border-emerald-200/80 bg-emerald-50/60 p-4 sm:p-5">
+              <p className="text-2xl font-extrabold text-emerald-800 sm:text-3xl">
+                {summary.noChange}
+              </p>
+              <p className="mt-1 text-xs font-bold text-emerald-900 sm:text-sm">
+                {t.after.noChangeCount}
+              </p>
+            </Card>
+            <Card className="border-blue-200/80 bg-blue-50/60 p-4 sm:p-5">
+              <p className="text-2xl font-extrabold text-blue-800 sm:text-3xl">
+                {summary.changed}
+              </p>
+              <p className="mt-1 text-xs font-bold text-blue-900 sm:text-sm">
+                {t.after.changedCount}
+              </p>
+            </Card>
+            <Card className="border-orange-200/80 bg-orange-50/70 p-4 sm:p-5">
+              <p className="text-2xl font-extrabold text-orange-800 sm:text-3xl">
+                {summary.wasOkNowProblem}
+              </p>
+              <p className="mt-1 text-xs font-bold text-orange-900 sm:text-sm">
+                {t.after.wasOkNowProblemCount}
+              </p>
+            </Card>
+            <Card className="border-slate-200 bg-slate-100/80 p-4 sm:p-5">
+              <p className="text-2xl font-extrabold text-slate-800 sm:text-3xl">
+                {summary.unableToCheck}
+              </p>
+              <p className="mt-1 text-xs font-bold text-slate-700 sm:text-sm">
+                {t.after.unableCount}
+              </p>
+            </Card>
+          </div>
+
+          {/* Side-by-side comparison table */}
+          <Card className="overflow-hidden p-0">
+            <div className="border-b border-slate-100 px-5 py-4 sm:px-6">
+              <h2 className="text-lg font-bold text-[#101B32]">{t.after.compareTableTitle}</h2>
+              <p className="text-xs text-slate-500 sm:text-sm">{t.after.summarySubtitle}</p>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[680px] text-left text-sm">
+                <thead className="bg-[#F5F7FB] text-xs font-bold text-slate-600 uppercase">
+                  <tr>
+                    <th className="px-5 py-3">{t.after.colCheck}</th>
+                    <th className="px-4 py-3">{t.after.colBefore}</th>
+                    <th className="px-4 py-3">{t.after.colAfter}</th>
+                    <th className="px-4 py-3">{t.after.colDiff}</th>
+                    <th className="px-4 py-3">{t.after.colNotes}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {HARDWARE_TESTS.map((test, idx) => {
+                    const row = summary.rows[idx]
+                    return (
+                      <tr key={test.id} className="align-top hover:bg-slate-50/70">
+                        <td className="px-5 py-3.5">
+                          <p className="font-bold text-[#101B32]">
+                            {lang === 'hi' ? test.hi.label : test.en.label}
+                          </p>
+                          <p className="text-[11px] text-slate-500">
+                            {lang === 'hi' ? test.en.label : test.hi.label}
+                          </p>
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <CheckStatusBadge status={row.before.status} />
+                          {row.before.measuredValue && (
+                            <p className="mt-1 text-xs font-medium text-slate-600">
+                              {row.before.measuredValue}
+                            </p>
+                          )}
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <CheckStatusBadge status={row.after.status} />
+                          {row.after.measuredValue && (
+                            <p className="mt-1 text-xs font-medium text-slate-600">
+                              {row.after.measuredValue}
+                            </p>
+                          )}
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <ComparisonStatusBadge result={row.result} />
+                        </td>
+                        <td className="px-4 py-3.5 text-xs leading-relaxed text-slate-600">
+                          {row.after.status === 'skipped'
+                            ? row.after.skipReason || '—'
+                            : row.after.notes || row.before.notes || '—'}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+
+          {/* Overall after notes */}
+          <Card className="space-y-4">
+            <TextAreaField
+              label={t.after.overallNotesLabel}
+              placeholder={t.after.overallNotesPlaceholder}
+              rows={3}
+              value={afterNotes}
+              onChange={(e) => setAfterNotes(e.target.value)}
+            />
+            <p className="rounded-xl bg-[#F5F7FB] px-3.5 py-2.5 text-xs leading-relaxed text-slate-600">
+              {t.after.neutralFooterNote}
+            </p>
+          </Card>
+
+          {/* Footer actions */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Button
+              variant="secondary"
+              icon={<ArrowLeft className="h-4 w-4" />}
+              onClick={() => setViewMode('checklist')}
+            >
+              {t.common.back}
+            </Button>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Button
+                variant="outline"
+                loading={saving}
+                icon={<Save className="h-4 w-4" />}
+                onClick={() => void handleSaveProgress()}
+              >
+                {t.after.saveDraftBtn}
+              </Button>
+              <Link to={`/repair/${record.id}`}>
+                <Button variant="ghost" icon={<FileText className="h-4 w-4" />}>
+                  {t.after.viewReportBtn}
+                </Button>
+              </Link>
+              <Button
+                size="lg"
+                variant="primary"
+                loading={saving}
+                icon={<CheckCircle2 className="h-4 w-4" />}
+                onClick={() => void handleCompleteComparison()}
+              >
+                {t.after.completeBtn}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

@@ -1,0 +1,407 @@
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  HelpCircle,
+  Info,
+  MinusCircle,
+  Square,
+  Volume2,
+} from 'lucide-react'
+import { useState } from 'react'
+import { HARDWARE_TESTS } from '../../constants/hardwareTests'
+import { useSpeechGuidance } from '../../hooks/useSpeechGuidance'
+import { useLanguage } from '../../i18n/LanguageContext'
+import { cn } from '../../lib/cn'
+import { countChecklistProgress } from '../../lib/comparison'
+import type { CheckStatus, HardwareCheckEntry, HardwareChecklistMap, HardwareTestId } from '../../types/repair'
+import { CheckStatusBadge } from '../records/StatusBadge'
+import { Badge } from '../ui/Badge'
+import { Button } from '../ui/Button'
+import { Card } from '../ui/Card'
+import { TextAreaField, TextField } from '../ui/Input'
+import { Modal } from '../ui/Modal'
+
+interface HardwareChecklistStepProps {
+  mode: 'before' | 'after'
+  values: HardwareChecklistMap
+  referenceBefore?: HardwareChecklistMap
+  onChange: (next: HardwareChecklistMap) => void
+  onBack?: () => void
+  onFinish: () => void
+}
+
+export function HardwareChecklistStep({
+  mode,
+  values,
+  referenceBefore,
+  onChange,
+  onBack,
+  onFinish,
+}: HardwareChecklistStepProps) {
+  const { lang, t } = useLanguage()
+  const { speaking, voiceWarning, supported, speak, stop } = useSpeechGuidance(lang)
+
+  const [activeIdx, setActiveIdx] = useState(0)
+  const [skipModalOpen, setSkipModalOpen] = useState(false)
+  const [skipReasonInput, setSkipReasonInput] = useState('')
+
+  const currentTest = HARDWARE_TESTS[activeIdx]
+  const currentText = lang === 'hi' ? currentTest.hi : currentTest.en
+  const altText = lang === 'hi' ? currentTest.en : currentTest.hi
+  const entry = values[currentTest.id]
+  const progress = countChecklistProgress(values)
+
+  const updateEntry = (testId: HardwareTestId, patch: Partial<HardwareCheckEntry>) => {
+    const prev = values[testId]
+    onChange({
+      ...values,
+      [testId]: {
+        ...prev,
+        ...patch,
+        checkedAt: new Date().toISOString(),
+      },
+    })
+  }
+
+  const handleStatusSelect = (status: Exclude<CheckStatus, null | 'skipped'>) => {
+    updateEntry(currentTest.id, { status, skipReason: '' })
+  }
+
+  const openSkipDialog = () => {
+    setSkipReasonInput(entry.skipReason || '')
+    setSkipModalOpen(true)
+  }
+
+  const confirmSkip = () => {
+    updateEntry(currentTest.id, {
+      status: 'skipped',
+      skipReason: skipReasonInput.trim() || (lang === 'hi' ? 'कारण दर्ज नहीं' : 'No reason specified'),
+    })
+    setSkipModalOpen(false)
+    if (activeIdx < HARDWARE_TESTS.length - 1) {
+      stop()
+      setActiveIdx((i) => i + 1)
+    }
+  }
+
+  const goToIndex = (idx: number) => {
+    stop()
+    setActiveIdx(idx)
+  }
+
+  const handleNextItem = () => {
+    stop()
+    if (activeIdx < HARDWARE_TESTS.length - 1) {
+      setActiveIdx((i) => i + 1)
+    } else {
+      onFinish()
+    }
+  }
+
+  const handlePrevItem = () => {
+    stop()
+    if (activeIdx > 0) {
+      setActiveIdx((i) => i - 1)
+    } else if (onBack) {
+      onBack()
+    }
+  }
+
+  return (
+    <div className="space-y-5">
+      {/* Honest Browser Capability Notice */}
+      <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3.5 text-amber-950">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+        <div className="text-xs leading-relaxed sm:text-sm">
+          <p className="font-bold">{t.wizard.hardware.browserNoticeTitle}</p>
+          <p className="mt-0.5 text-amber-900/90">{t.wizard.hardware.browserNoticeBody}</p>
+        </div>
+      </div>
+
+      {/* Progress Strip */}
+      <Card className="p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-bold text-[#101B32] sm:text-lg">
+              {mode === 'before' ? t.wizard.hardware.title : t.after.title}
+            </h2>
+            <p className="text-xs text-slate-500">{t.wizard.hardware.markAllHint}</p>
+          </div>
+          <Badge tone="blue">
+            {t.wizard.hardware.progressLabel}: {progress.completed} / {progress.total}
+          </Badge>
+        </div>
+
+        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+          <div
+            className="h-full rounded-full bg-[#2563EB] transition-all duration-300"
+            style={{ width: `${(progress.completed / progress.total) * 100}%` }}
+          />
+        </div>
+
+        {/* Interactive test pills */}
+        <div
+          className="mt-4 flex gap-1.5 overflow-x-auto pb-1"
+          role="tablist"
+          aria-label={t.wizard.hardware.testNavLabel}
+        >
+          {HARDWARE_TESTS.map((test, idx) => {
+            const itemStatus = values[test.id].status
+            const active = idx === activeIdx
+            return (
+              <button
+                key={test.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => goToIndex(idx)}
+                className={cn(
+                  'inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition',
+                  active
+                    ? 'border-[#2563EB] bg-[#2563EB] text-white shadow-xs'
+                    : itemStatus === 'working'
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100/70'
+                      : itemStatus === 'problem'
+                        ? 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100/70'
+                        : itemStatus === 'unable' || itemStatus === 'skipped'
+                          ? 'border-slate-300 bg-slate-100 text-slate-700'
+                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50',
+                )}
+              >
+                <span>{idx + 1}.</span>
+                <span>{lang === 'hi' ? test.hi.label : test.en.label}</span>
+              </button>
+            )
+          })}
+        </div>
+      </Card>
+
+      {/* Active Guided Check Card */}
+      <Card className="space-y-6">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge tone="navy">
+                {activeIdx + 1} / {HARDWARE_TESTS.length}
+              </Badge>
+              <Badge tone="cyan">{t.common.userReportedBadge}</Badge>
+            </div>
+            <h3 className="text-xl font-extrabold text-[#101B32] sm:text-2xl">
+              {currentText.label}
+            </h3>
+            <p className="text-xs font-medium text-slate-500">{altText.label}</p>
+          </div>
+
+          {/* Voice Guidance Button */}
+          <div className="flex flex-col items-end gap-1.5">
+            {speaking ? (
+              <Button
+                size="sm"
+                variant="navy"
+                icon={<Square className="h-3.5 w-3.5 fill-current" />}
+                onClick={stop}
+              >
+                {t.common.stopVoice}
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                variant="secondary"
+                icon={<Volume2 className="h-4 w-4 text-[#2563EB]" />}
+                onClick={() => speak(currentText.voiceInstruction)}
+                disabled={!supported}
+              >
+                {t.common.replayVoice}
+              </Button>
+            )}
+            <span className="text-[11px] text-slate-500">{t.common.voiceHint}</span>
+          </div>
+        </div>
+
+        {/* Bilingual Clear Instructions */}
+        <div className="space-y-2 rounded-2xl border border-blue-100 bg-[#F5F7FB] p-4 sm:p-5">
+          <p className="text-base leading-relaxed font-semibold text-[#101B32]">
+            {currentText.shortInstruction}
+          </p>
+          <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
+            {altText.shortInstruction}
+          </p>
+          {voiceWarning && (
+            <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800">
+              {t.common.voiceUnavailable}
+            </p>
+          )}
+        </div>
+
+        {/* Reference Before Status when in After mode */}
+        {mode === 'after' && referenceBefore && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm">
+            <span className="font-semibold text-slate-700">{t.after.beforeRefLabel}</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <CheckStatusBadge status={referenceBefore[currentTest.id].status} />
+              {referenceBefore[currentTest.id].measuredValue && (
+                <Badge tone="slate">{referenceBefore[currentTest.id].measuredValue}</Badge>
+              )}
+              {referenceBefore[currentTest.id].notes && (
+                <span className="text-xs text-slate-500">
+                  ({referenceBefore[currentTest.id].notes})
+                </span>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Touch-friendly Status Selection */}
+        <div className="grid gap-3 sm:grid-cols-3">
+          <button
+            type="button"
+            onClick={() => handleStatusSelect('working')}
+            className={cn(
+              'flex min-h-16 cursor-pointer items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left transition',
+              entry.status === 'working'
+                ? 'border-emerald-600 bg-emerald-50 text-emerald-950 shadow-xs'
+                : 'border-slate-200 bg-white text-[#101B32] hover:border-emerald-300 hover:bg-emerald-50/40',
+            )}
+          >
+            <CheckCircle2
+              className={cn(
+                'h-6 w-6 shrink-0',
+                entry.status === 'working' ? 'text-emerald-600' : 'text-slate-400',
+              )}
+            />
+            <span className="text-sm font-bold">{t.checkStatus.working}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleStatusSelect('problem')}
+            className={cn(
+              'flex min-h-16 cursor-pointer items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left transition',
+              entry.status === 'problem'
+                ? 'border-amber-600 bg-amber-50 text-amber-950 shadow-xs'
+                : 'border-slate-200 bg-white text-[#101B32] hover:border-amber-300 hover:bg-amber-50/40',
+            )}
+          >
+            <AlertCircle
+              className={cn(
+                'h-6 w-6 shrink-0',
+                entry.status === 'problem' ? 'text-amber-600' : 'text-slate-400',
+              )}
+            />
+            <span className="text-sm font-bold">{t.checkStatus.problem}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleStatusSelect('unable')}
+            className={cn(
+              'flex min-h-16 cursor-pointer items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left transition',
+              entry.status === 'unable'
+                ? 'border-slate-600 bg-slate-100 text-[#101B32] shadow-xs'
+                : 'border-slate-200 bg-white text-[#101B32] hover:border-slate-400 hover:bg-slate-50',
+            )}
+          >
+            <HelpCircle
+              className={cn(
+                'h-6 w-6 shrink-0',
+                entry.status === 'unable' ? 'text-slate-700' : 'text-slate-400',
+              )}
+            />
+            <span className="text-sm font-bold">{t.checkStatus.unable}</span>
+          </button>
+        </div>
+
+        {/* If skipped, show reason badge */}
+        {entry.status === 'skipped' && (
+          <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-700">
+            <MinusCircle className="h-4 w-4 text-slate-500" />
+            <span>
+              <strong>{t.checkStatus.skipped}:</strong> {entry.skipReason}
+            </span>
+          </div>
+        )}
+
+        {/* Optional measured value (Battery level / temperature) */}
+        {currentTest.hasValueField && currentText.valueLabel && (
+          <div className="max-w-sm">
+            <TextField
+              label={currentText.valueLabel}
+              placeholder={currentText.valuePlaceholder}
+              value={entry.measuredValue}
+              onChange={(e) => updateEntry(currentTest.id, { measuredValue: e.target.value })}
+            />
+          </div>
+        )}
+
+        {/* Notes */}
+        <TextAreaField
+          label={t.wizard.hardware.notesLabel}
+          placeholder={t.wizard.hardware.notesPlaceholder}
+          rows={2}
+          value={entry.notes}
+          onChange={(e) => updateEntry(currentTest.id, { notes: e.target.value })}
+        />
+
+        {/* Navigation Footer */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
+          <div className="flex items-center gap-2">
+            <Button
+              variant="secondary"
+              icon={<ArrowLeft className="h-4 w-4" />}
+              onClick={handlePrevItem}
+            >
+              {t.common.back}
+            </Button>
+            <Button
+              variant="ghost"
+              icon={<MinusCircle className="h-4 w-4" />}
+              onClick={openSkipDialog}
+            >
+              {t.common.skip}
+            </Button>
+          </div>
+
+          <Button
+            variant="primary"
+            size="lg"
+            iconRight={<ArrowRight className="h-4 w-4" />}
+            onClick={handleNextItem}
+          >
+            {activeIdx < HARDWARE_TESTS.length - 1
+              ? t.common.next
+              : mode === 'before'
+                ? `${t.common.next}: ${t.wizard.stepLabels[2]}`
+                : `${t.common.next}: ${t.after.colDiff}`}
+          </Button>
+        </div>
+      </Card>
+
+      {/* Skip Reason Modal */}
+      <Modal
+        open={skipModalOpen}
+        title={t.wizard.hardware.skipDialogTitle}
+        description={t.wizard.hardware.skipDialogDesc}
+        onClose={() => setSkipModalOpen(false)}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setSkipModalOpen(false)}>
+              {t.common.cancel}
+            </Button>
+            <Button variant="navy" onClick={confirmSkip}>
+              {t.wizard.hardware.skipConfirmBtn}
+            </Button>
+          </>
+        }
+      >
+        <TextField
+          label={t.wizard.hardware.skipReasonLabel}
+          placeholder={t.wizard.hardware.skipReasonPlaceholder}
+          value={skipReasonInput}
+          onChange={(e) => setSkipReasonInput(e.target.value)}
+        />
+      </Modal>
+    </div>
+  )
+}

@@ -1,0 +1,182 @@
+import {
+  Download,
+  EyeOff,
+  HardDrive,
+  KeyRound,
+  Lock,
+  MessageSquareOff,
+  ShieldCheck,
+  Trash2,
+  WifiOff,
+} from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Button } from '../components/ui/Button'
+import { Card } from '../components/ui/Card'
+import { Modal } from '../components/ui/Modal'
+import { useRecords } from '../hooks/useRecords'
+import { useToast } from '../hooks/useToast'
+import { useLanguage } from '../i18n/LanguageContext'
+import { downloadBackupJson } from '../lib/backup'
+import { getStorageEstimate } from '../lib/db'
+import { formatBytes } from '../lib/format'
+
+const promiseIcons = [
+  KeyRound,
+  Lock,
+  MessageSquareOff,
+  EyeOff,
+  ShieldCheck,
+  HardDrive,
+  WifiOff,
+]
+
+export function PrivacyPage() {
+  const { t } = useLanguage()
+  const { showToast } = useToast()
+  const { records, clearEverything } = useRecords()
+
+  const [estimate, setEstimate] = useState<{ usage: number; quota: number } | null | 'loading'>(
+    'loading',
+  )
+  const [clearOpen, setClearOpen] = useState(false)
+
+  const loadEstimate = async () => {
+    const est = await getStorageEstimate()
+    setEstimate(est)
+  }
+
+  useEffect(() => {
+    let mounted = true
+    void getStorageEstimate().then((est) => {
+      if (mounted) setEstimate(est)
+    })
+    return () => {
+      mounted = false
+    }
+  }, [records.length])
+
+  const handleExport = async () => {
+    const { fileName } = await downloadBackupJson()
+    showToast(`${t.records.exportSuccessToast}: ${fileName}`, 'success')
+  }
+
+  const handleClear = async () => {
+    await clearEverything()
+    setClearOpen(false)
+    await loadEstimate()
+    showToast(t.privacyPage.clearedToast, 'success')
+  }
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+      <div className="mx-auto max-w-3xl text-center">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#101B32] text-[#38BDF8]">
+          <ShieldCheck className="h-7 w-7" />
+        </div>
+        <h1 className="text-3xl font-extrabold tracking-tight text-[#101B32] sm:text-4xl">
+          {t.privacyPage.title}
+        </h1>
+        <p className="mt-3 text-base leading-relaxed text-slate-600">
+          {t.privacyPage.subtitle}
+        </p>
+      </div>
+
+      {/* 7 Privacy Commitments */}
+      <h2 className="mt-12 text-xl font-bold text-[#101B32]">{t.privacyPage.promisesTitle}</h2>
+      <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {t.privacyPage.promises.map((item, idx) => {
+          const Icon = promiseIcons[idx % promiseIcons.length]
+          return (
+            <Card key={item.title} className="space-y-2.5">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB]">
+                <Icon className="h-5 w-5" />
+              </div>
+              <h3 className="text-base font-bold text-[#101B32]">{item.title}</h3>
+              <p className="text-sm leading-relaxed text-slate-600">{item.desc}</p>
+            </Card>
+          )
+        })}
+      </div>
+
+      {/* Zero external servers */}
+      <Card className="mt-8 border-[#101B32]/10 bg-[#101B32] text-white">
+        <div className="flex items-start gap-3">
+          <WifiOff className="mt-1 h-5 w-5 shrink-0 text-[#38BDF8]" />
+          <div>
+            <h2 className="text-lg font-bold">{t.privacyPage.noExternalTitle}</h2>
+            <p className="mt-1 text-sm leading-relaxed text-slate-300">
+              {t.privacyPage.noExternalBody}
+            </p>
+          </div>
+        </div>
+      </Card>
+
+      {/* Local Storage Usage & Controls */}
+      <Card className="mt-8 space-y-5">
+        <div>
+          <h2 className="text-lg font-bold text-[#101B32]">{t.privacyPage.localStorageTitle}</h2>
+          <p className="mt-1 text-sm text-slate-600">{t.privacyPage.localStorageBody}</p>
+        </div>
+
+        <div className="rounded-xl border border-slate-200 bg-[#F5F7FB] p-4">
+          <p className="text-xs font-semibold text-slate-500 uppercase">
+            {t.privacyPage.estimatedUsageLabel}
+          </p>
+          {estimate === 'loading' ? (
+            <p className="mt-1 text-sm text-slate-500">{t.common.loading}</p>
+          ) : estimate === null ? (
+            <p className="mt-1 text-sm text-slate-600">{t.privacyPage.storageNotSupported}</p>
+          ) : (
+            <p className="mt-1 text-xl font-extrabold text-[#101B32]">
+              {formatBytes(estimate.usage)}
+              {estimate.quota > 0 && (
+                <span className="ml-2 text-xs font-medium text-slate-500">
+                  / {formatBytes(estimate.quota)}
+                </span>
+              )}
+            </p>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            variant="secondary"
+            icon={<Download className="h-4 w-4" />}
+            disabled={records.length === 0}
+            onClick={() => void handleExport()}
+          >
+            {t.privacyPage.exportBackupBtn}
+          </Button>
+          <Button
+            variant="danger"
+            icon={<Trash2 className="h-4 w-4" />}
+            onClick={() => setClearOpen(true)}
+          >
+            {t.privacyPage.clearDataBtn}
+          </Button>
+        </div>
+      </Card>
+
+      <Modal
+        open={clearOpen}
+        title={t.privacyPage.clearModalTitle}
+        description={t.privacyPage.clearModalBody}
+        onClose={() => setClearOpen(false)}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setClearOpen(false)}>
+              {t.common.cancel}
+            </Button>
+            <Button variant="danger" onClick={() => void handleClear()}>
+              {t.privacyPage.clearDataBtn}
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-slate-600">
+          {records.length} {t.records.recordCountLabel}
+        </p>
+      </Modal>
+    </div>
+  )
+}
